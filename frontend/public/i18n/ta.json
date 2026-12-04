@@ -210,10 +210,8 @@
     "EXTERNAL_URL": "வெளிப்புற URL",
     "TITLE": "தலைப்பு"
   },
-  "ACHIEVEMENTS": "சாதனைகள்",
   "ACTIVE": "செயலில்",
   "ACTIVE_COURSES": "செயலில் உள்ள பாடங்கள்",
-  "BADGES_UNLOCKED": "பதக்கங்கள் பெறப்பட்டன",
   "CERTIFICATES": "சான்றிதழ்கள்",
   "CERTIFICATES_EARNED": "பெறப்பட்ட சான்றிதழ்கள்",
   "COURSES": "பாடங்கள்",
@@ -221,7 +219,6 @@
   "CURRENT_STREAK": "தற்போதைய தொடர்ச்சி",
   "DASHBOARD": "முகப்பு",
   "GENERAL": "பொதுவானவை",
-  "GOLD_BADGES": "தங்கப் பதக்கங்கள்",
   "HELLO": "வணக்கம்",
   "LAST_ACCESSED": "சமீபத்தில் அணுகப்பட்டது",
   "CONTINUE_LEARNING": "தொடர்ந்து கற்க",

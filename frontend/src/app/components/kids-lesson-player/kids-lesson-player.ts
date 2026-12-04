@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
 import { AudioService } from '../../services/audio.service';
-import confetti from 'canvas-confetti';
-import { gsap } from 'gsap';
+import { LearnerShellService } from '../../services/learner-shell.service';
 
 export interface LessonStep {
   type: 'video' | 'pdf' | 'reading' | 'activity' | 'assessment';
@@ -43,13 +42,23 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
   @Output() activityAnswered = new EventEmitter<any>();
   @Output() continueFeedback = new EventEmitter<void>();
   @Output() jumpToStep = new EventEmitter<number>();
-  @Output() toggleNavMenu = new EventEmitter<void>();
 
   // Adventure Steps drawer collapse state (Shown by default as requested: "nan circle pannirukurathu kamikanum")
   isStepsDrawerCollapsed = signal<boolean>(false);
 
+  protected shell = inject(LearnerShellService);
+
+  /** Opening the steps panel hides the main sidebar, and vice versa. */
   toggleStepsDrawer() {
     this.isStepsDrawerCollapsed.update(v => !v);
+    if (!this.isStepsDrawerCollapsed()) {
+      this.shell.collapse();
+    }
+  }
+
+  showMainMenu() {
+    this.shell.expand();
+    this.isStepsDrawerCollapsed.set(true);
   }
 
   private audioService = inject(AudioService);
@@ -70,6 +79,15 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
     } else {
       this.onActivityAnswered({ isCorrect: true });
     }
+  }
+
+  /** PDF steps carry the content's attachments (or a plain URL). */
+  documentUrl(step: LessonStep): string | null {
+    const data = step?.data;
+    if (!data) return null;
+    if (typeof data === 'string') return data;
+    const first = Array.isArray(data) ? data[0] : data;
+    return first?.url || first?.file_url || null;
   }
 
   goToActivities() {
@@ -115,10 +133,10 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
         if (!pageData) return '';
 
         const renderBlock = (block: any) => {
-          if (block.type === 'paragraph') return `<div class="mb-3 kids-reading-paragraph text-white">${block.data.text}</div>`;
+          if (block.type === 'paragraph') return `<div class="mb-3 kids-reading-paragraph">${block.data.text}</div>`;
           else if (block.type === 'header') return `<h4 class="fw-bold mb-3 kids-reading-heading">${block.data.text}</h4>`;
           else if (block.type === 'list') {
-            return `<ul class="mb-3 ps-3 text-start d-inline-block kids-reading-list text-white">` + block.data.items.map((i: any) => `<li class="mb-2">${typeof i === 'string' ? i : (i.content || '')}</li>`).join('') + `</ul>`;
+            return `<ul class="mb-3 ps-3 text-start d-inline-block kids-reading-list">` + block.data.items.map((i: any) => `<li class="mb-2">${typeof i === 'string' ? i : (i.content || '')}</li>`).join('') + `</ul>`;
           }
           else if (block.type === 'image') {
             const url = block.data.file?.url || block.data.url || '';
@@ -128,13 +146,13 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
           else if (block.type === 'table') {
             const withHeadings = block.data.withHeadings;
             const rows = block.data.content || [];
-            let html = `<div class="table-responsive w-100 mb-2 kids-reading-table-wrap"><table class="table table-bordered table-sm shadow-sm m-0" style="border-radius: 8px; overflow: hidden; background: white;">`;
+            let html = `<div class="table-responsive w-100 mb-2 kids-reading-table-wrap"><table class="table table-bordered table-sm m-0">`;
             rows.forEach((row: string[], index: number) => {
               if (index === 0 && withHeadings) {
-                html += `<thead style="background: #fef08a;"><tr>` + row.map(cell => `<th class="py-1 px-2 text-dark fw-bold border-bottom-0">${cell}</th>`).join('') + `</tr></thead><tbody>`;
+                html += `<thead><tr>` + row.map(cell => `<th class="py-2 px-3 fw-semibold">${cell}</th>`).join('') + `</tr></thead><tbody>`;
               } else {
                 if (index === 0 && !withHeadings) html += `<tbody>`;
-                html += `<tr>` + row.map(cell => `<td class="py-1 px-2 opacity-75">${cell}</td>`).join('') + `</tr>`;
+                html += `<tr>` + row.map(cell => `<td class="py-2 px-3">${cell}</td>`).join('') + `</tr>`;
               }
             });
             if (rows.length > 0) html += `</tbody>`;
@@ -150,7 +168,7 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
           return renderBlock(pageData);
         }
       } else {
-        return `<div class="fw-bold opacity-75" style="font-size: 1.8rem; line-height: 1.6; font-family: 'Nunito', 'Comic Sans MS', sans-serif;">${step.data.text}</div>`;
+        return `<div class="kids-reading-paragraph">${step.data.text}</div>`;
       }
     }
     return '';
@@ -177,33 +195,6 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
       }
     });
 
-    effect(() => {
-      const state = this.activityFeedbackState();
-      if (state === 'correct') {
-        setTimeout(() => {
-          gsap.fromTo('.stat-badge',
-            { scale: 1.3, boxShadow: '0 0 20px #fcd34d' },
-            { scale: 1, boxShadow: 'none', duration: 0.8, ease: 'elastic.out(1, 0.3)', stagger: 0.1 }
-          );
-          gsap.fromTo('.mascot-happy',
-            { y: 50, scaleY: 0.7, rotation: -15 },
-            { y: 0, scaleY: 1.1, rotation: 10, duration: 0.6, ease: 'back.out(1.7)' }
-          );
-          gsap.to('.mascot-happy', {
-            y: -8, rotation: 0, scaleY: 1, duration: 1.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6
-          });
-        }, 50);
-      } else if (state === 'incorrect') {
-        setTimeout(() => {
-          gsap.fromTo('.mascot-sad',
-            { x: -15, rotation: -20 },
-            { x: 15, rotation: 20, duration: 0.1, repeat: 5, yoyo: true, ease: 'sine.inOut' }
-          );
-          gsap.to('.mascot-sad', { x: 0, rotation: 0, duration: 0.3, delay: 0.6 });
-        }, 50);
-      }
-    });
-
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.getVoices();
       window.speechSynthesis.onvoiceschanged = () => {
@@ -213,10 +204,12 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.shell.enterFocusMode();
     this.currentContentPage.set(0);
   }
 
   ngOnDestroy() {
+    this.shell.exitFocusMode();
     this.stopSpeech();
     clearTimeout(this.typingTimeout);
   }
@@ -461,8 +454,9 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
         }
       }
 
-      utterance.rate = isTamil ? 0.82 : 0.85;
-      utterance.pitch = 1.35;
+      // 1.5x slower than before (0.82 / 0.85) so learners can follow clearly
+      utterance.rate = isTamil ? 0.55 : 0.57;
+      utterance.pitch = 1.0;
 
       this.activeUtterances.push(utterance);
 

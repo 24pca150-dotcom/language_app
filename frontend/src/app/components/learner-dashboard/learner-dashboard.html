@@ -1,1514 +1,857 @@
-<div class="langnest-layout d-flex w-100 min-vh-100 position-relative">
+<div class="lx-page">
 
-  <!-- 🌅 FIXED FULL-PAGE 3D COZY STUDY ROOM SCENERY -->
-  <div class="fullpage-bg learner-study-room-bg">
-    <!-- ✨ Ambient Golden Blinking Stars (7 particles) -->
-    <div class="sparkles-container pointer-events-none" aria-hidden="true">
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-      <div class="sparkle font-sparkle">✨</div>
-    </div>
-  </div>
-
-  <!-- 🎮 FLOATING DOCK LEFT (4 Buttons: Home, Learn, Games, Profile) -->
-  <aside class="floating-dock dock-left" aria-label="Learning Navigation">
-    <div class="dock-item" [class.active]="activeTab() === 'home'" (click)="setTab('home')">
-      <button class="floating-game-btn game-icon-home" [class.active]="activeTab() === 'home'" title="Home">
-        <i class="bi bi-house-door-fill"></i>
+  <!-- ================================================================ -->
+  <!-- DASHBOARD                                                        -->
+  <!-- ================================================================ -->
+  @if (activeTab() === 'home') {
+    <!-- Header -->
+    <header class="lx-page-header">
+      <div class="lx-min-w-0">
+        <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-grid-1x2-fill"></i></span><span class="lx-min-w-0">Welcome back, {{ learnerName() }}</span></h1>
+        <p class="lx-page-subtitle">
+          Here is an overview of your learning
+          @if (tenantInfo()?.tenant_name) {
+            at <strong class="text-dark fw-semibold">{{ tenantInfo()?.tenant_name }}</strong>
+          }
+        </p>
+      </div>
+      <button type="button" class="lx-btn lx-btn-primary" (click)="setTab('learn')">
+        <i class="bi bi-journal-bookmark"></i> Browse courses
       </button>
-      <span class="dock-label">Home</span>
-    </div>
+    </header>
 
-    <div class="dock-item" [class.active]="activeTab() === 'learn'" (click)="setTab('learn')">
-      <button class="floating-game-btn game-icon-learn" [class.active]="activeTab() === 'learn'" title="Learn">
-        <i class="bi bi-book-half"></i>
-      </button>
-      <span class="dock-label">Learn</span>
-    </div>
-
-    <div class="dock-item">
-      <a class="floating-game-btn game-icon-games text-decoration-none" routerLink="/learn/games" title="Games">
-        <i class="bi bi-controller"></i>
-      </a>
-      <a routerLink="/learn/games" class="dock-label text-decoration-none">Games</a>
-    </div>
-
-    <div class="dock-item" [class.active]="activeTab() === 'profile'" (click)="setTab('profile')">
-      <button class="floating-game-btn game-icon-profile" [class.active]="activeTab() === 'profile'" title="Profile">
-        <i class="bi bi-person-fill"></i>
-      </button>
-      <span class="dock-label">Profile</span>
-    </div>
-  </aside>
-
-  <!-- 🎮 FLOATING DOCK RIGHT (4 Buttons: Assessments, Progress, Settings, Logout) -->
-  <aside class="floating-dock dock-right" aria-label="Account Navigation">
-    <div class="dock-item" [class.active]="activeTab() === 'assessments'" (click)="setTab('assessments')">
-      <button class="floating-game-btn game-icon-assessments" [class.active]="activeTab() === 'assessments'" title="Assessments">
-        <i class="bi bi-clipboard-check-fill"></i>
-      </button>
-      <span class="dock-label">Assessments</span>
-    </div>
-
-    <div class="dock-item" [class.active]="activeTab() === 'progress'" (click)="setTab('progress')">
-      <button class="floating-game-btn game-icon-progress" [class.active]="activeTab() === 'progress'" title="Progress">
-        <i class="bi bi-bar-chart-fill"></i>
-      </button>
-      <span class="dock-label">Progress</span>
-    </div>
-
-    <div class="dock-item" [class.active]="activeTab() === 'settings'" (click)="setTab('settings')">
-      <button class="floating-game-btn game-icon-settings" [class.active]="activeTab() === 'settings'" title="Settings">
-        <i class="bi bi-gear-fill"></i>
-      </button>
-      <span class="dock-label">Settings</span>
-    </div>
-
-    <!-- Logout placed in Badges position as requested -->
-    <div class="dock-item" (click)="logout()">
-      <button class="floating-game-btn game-icon-logout" title="Logout">
-        <i class="bi bi-box-arrow-right"></i>
-      </button>
-      <span class="dock-label">Logout</span>
-    </div>
-  </aside>
-
-  <!-- 🌟 MAIN CONTENT AREA (FULL SCREEN OVER FIXED FULL-PAGE BACKGROUND) -->
-  <main class="langnest-main flex-grow-1 position-relative d-flex flex-column z-2 w-100">
-    <!-- Content Area (Centered cleanly between the 4-left and 4-right floating buttons) -->
-    <div class="content-container position-relative z-2">
-
-      <!-- ================================================================ -->
-      <!-- ================================================================ -->
-      <!-- 🏠 TAB 1: HOME (SIMPLE & NEAT LEARNER DASHBOARD)                 -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'home') {
-        <div class="tab-fade-in pt-2">
-
-          <!-- 🌟 Top Header: Welcome Pill (Interactive 5) + Gamified Badges (1) + School Tenant -->
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 learner-top-header-row">
-            
-            <!-- Left: Mascot + Welcome Pill (Clickable with Speech Bubble) -->
-            <div class="position-relative">
-              <div class="home-student-hero d-inline-flex align-items-center gap-3 cursor-pointer"
-                   (click)="speakMascotGreeting()"
-                   role="button"
-                   tabindex="0"
-                   title="Click me to say hello!">
-                <div class="mascot-cartoon-jumper">
-                  <img src="/assets/images/mascot.png" alt="Happy Mascot" class="mascot-cartoon-img">
-                </div>
-                <div class="d-flex flex-column justify-content-center">
-                  <span class="home-student-badge">Welcome back! ✨</span>
-                  <h1 class="home-student-name">{{ learnerName() }}</h1>
-                </div>
-                <div class="mascot-sound-indicator" title="Tap to talk!">
-                  <i class="bi bi-volume-up-fill text-warning"></i>
-                </div>
-              </div>
-
-              <!-- 💬 Speech Bubble for Mascot (Item 5) -->
-              @if (mascotSpeechBubble()) {
-                <div class="mascot-speech-bubble-pop">
-                  <i class="bi bi-chat-quote-fill me-1 text-warning"></i>
-                  <span>{{ mascotSpeechBubble() }}</span>
-                  <div class="mascot-bubble-tail"></div>
-                </div>
-              }
-            </div>
-
-            <!-- Right: Item 1 - Gamified Badges (Streak, Stars, Level) + Tenant Chip -->
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <div class="gamified-stats-cluster d-inline-flex align-items-center gap-2">
-                <!-- 🔥 Daily Streak -->
-                <div class="stat-pill streak-pill" title="Daily Streak: Keep learning every day!">
-                  <span class="stat-pill-icon flame-bounce">🔥</span>
-                  <div class="d-flex flex-column text-start">
-                    <span class="stat-pill-val">{{ effectiveStreak() }} Days</span>
-                    <span class="stat-pill-lbl">Streak</span>
-                  </div>
-                </div>
-
-                <!-- ⭐ Stars / XP -->
-                <div class="stat-pill star-pill" title="Total XP Earned">
-                  <span class="stat-pill-icon star-glow">⚡</span>
-                  <div class="d-flex flex-column text-start">
-                    <span class="stat-pill-val">{{ effectiveStars() }}</span>
-                    <span class="stat-pill-lbl">Total XP</span>
-                  </div>
-                </div>
-
-                <!-- 🪙 Coins -->
-                <div class="stat-pill coin-pill" title="Total Coins Collected">
-                  <span class="stat-pill-icon coin-shine">🪙</span>
-                  <div class="d-flex flex-column text-start">
-                    <span class="stat-pill-val">{{ effectiveCoins() }}</span>
-                    <span class="stat-pill-lbl">Coins</span>
-                  </div>
-                </div>
-
-                <!-- 👑 Level Rank -->
-                <div class="stat-pill rank-pill" title="Explorer Level">
-                  <span class="stat-pill-icon">👑</span>
-                  <div class="d-flex flex-column text-start">
-                    <span class="stat-pill-val">Lvl {{ learnerLevel() }}</span>
-                    <span class="stat-pill-lbl">Explorer</span>
-                  </div>
-                </div>
-              </div>
-
-              @if (tenantInfo()) {
-                <div class="school-tenant-chip d-inline-flex align-items-center gap-3 px-3 py-2">
-                  @if (tenantInfo()?.logo_url) {
-                    <img [src]="tenantInfo()?.logo_url" [alt]="tenantInfo()?.tenant_name" class="school-chip-logo" />
-                  } @else {
-                    <div class="school-chip-crest">
-                      <i class="bi bi-mortarboard-fill"></i>
-                    </div>
-                  }
-                  <div class="d-flex flex-column text-start">
-                    <span class="school-chip-name text-truncate">
-                      {{ tenantInfo()?.tenant_name }}
-                    </span>
-                    <span class="school-chip-sub">Enrolled Campus</span>
-                  </div>
-                </div>
-              }
-            </div>
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="lx-stat-card tone-warning">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Streak</span>
+            <span class="lx-icon-tile sm lx-tone-warning"><i class="bi bi-fire"></i></span>
           </div>
-
-          <!-- 🌟 2 Simple & Neat Cards: Balance Course + Live Class -->
-          <div class="row g-4 justify-content-center mb-3" style="max-width: 960px; margin: 0 auto;">
-
-            <!-- ========================================================== -->
-            <!-- 📚 CARD 1: BALANCE COURSE (Simple & Neat)                  -->
-            <!-- ========================================================== -->
-            <div class="col-12 col-md-6">
-              <div class="neat-home-card">
-                @if (isLoading()) {
-                  <div class="py-4 text-center text-white-50">
-                    <div class="spinner-border text-warning spinner-border-sm mb-2" role="status"></div>
-                    <p class="small mb-0">Loading course balance...</p>
-                  </div>
-                } @else if (activeCourseProgress(); as cp) {
-                  <div>
-                    <!-- Header -->
-                    <div class="neat-card-header">
-                      <span class="neat-card-tag tag-course">
-                        <i class="bi bi-journal-bookmark-fill"></i> Balance Course
-                      </span>
-                    </div>
-
-                    <!-- Course Switcher if multiple courses -->
-                    @if (balanceCourses().length > 1) {
-                      <div class="d-flex gap-1 overflow-x-auto pb-1 mb-2">
-                        @for (b of balanceCourses(); track b.id) {
-                          <button type="button" 
-                                  class="btn btn-sm py-0.5 px-2 rounded-pill fw-bold text-truncate"
-                                  style="font-size: 0.72rem; max-width: 140px;"
-                                  [ngClass]="cp.id === b.id ? 'btn-warning text-dark' : 'btn-outline-light text-white-50'"
-                                  (click)="selectActiveCourse(b.id)">
-                            {{ b.name }}
-                          </button>
-                        }
-                      </div>
-                    }
-
-                    <!-- Course Info -->
-                    <div class="d-flex align-items-start gap-3 my-2">
-                      <img [src]="getCourseImage(cp.name)" [alt]="cp.name" class="neat-thumb-img mt-1">
-                      <div class="flex-grow-1 min-w-0">
-                        <h4 class="neat-card-title text-truncate mb-1" style="font-size: 1.05rem;" [title]="cp.name">{{ cp.name }}</h4>
-                        <div class="neat-card-sub mb-1">
-                          {{ cp.completedChapters }} of {{ cp.totalChapters }} Chapters • {{ cp.percentage }}%
-                        </div>
-                        <div class="progress rounded-pill mt-1" style="height: 6px; background: rgba(255,255,255,0.15);">
-                          <div class="progress-bar bg-warning rounded-pill"
-                               role="progressbar"
-                               [style.width.%]="cp.percentage > 0 ? cp.percentage : 6">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Action -->
-                  <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-white border-opacity-10">
-                    <span class="text-white-50 small">
-                      @if (balanceCourses().length > 1) {
-                        {{ balanceCourses().length }} Courses Active
-                      } @else {
-                        In Progress
-                      }
-                    </span>
-                    <button type="button" class="neat-btn-resume" (click)="playCourse(cp.course, $event)">
-                      <span>Resume Course</span>
-                      <i class="bi bi-play-circle-fill fs-6"></i>
-                    </button>
-                  </div>
-                } @else {
-                  <!-- 0 Pending Balance Courses -->
-                  <div class="py-4 text-center">
-                    <i class="bi bi-check-circle-fill text-success fs-2 mb-2 d-block"></i>
-                    <h4 class="neat-card-title mb-1">All Caught Up! 🎉</h4>
-                    <p class="neat-card-sub mb-3">You have 0 pending balance courses.</p>
-                    <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3" (click)="setTab('learn')">
-                      View Curriculum
-                    </button>
-                  </div>
-                }
-              </div>
-            </div>
-
-            <!-- ========================================================== -->
-            <!-- 🎥 CARD 2: LIVE CLASS (Simple & Neat)                      -->
-            <!-- ========================================================== -->
-            <div class="col-12 col-md-6">
-              <div class="neat-home-card">
-                @if (isLoadingLiveClass()) {
-                  <div class="py-4 text-center text-white-50">
-                    <div class="spinner-border text-danger spinner-border-sm mb-2" role="status"></div>
-                    <p class="small mb-0">Checking live schedule...</p>
-                  </div>
-                } @else if (upcomingLiveClass(); as liveSession) {
-                  <div>
-                    <!-- Header -->
-                    <div class="neat-card-header d-flex justify-content-between align-items-center">
-                      <span class="neat-card-tag tag-live">
-                        <i class="bi bi-broadcast"></i> Live Class
-                      </span>
-                      <button type="button" 
-                              class="btn btn-sm btn-link text-white-50 p-0 text-decoration-none d-inline-flex align-items-center gap-1"
-                              style="font-size: 0.76rem;"
-                              (click)="loadUpcomingLiveClasses()" 
-                              title="Refresh Schedule">
-                        <i class="bi bi-arrow-clockwise"></i> Refresh
-                      </button>
-                    </div>
-
-                    <!-- Live Class Info -->
-                    <div class="d-flex align-items-start gap-3 my-2">
-                      <div class="neat-thumb-icon icon-live mt-1">
-                        <i class="bi bi-camera-video-fill fs-3"></i>
-                      </div>
-                      <div class="flex-grow-1 min-w-0">
-                        <h4 class="neat-card-title text-truncate mb-1" style="font-size: 1.05rem;" [title]="liveSession.title">{{ liveSession.title }}</h4>
-                        <div class="neat-card-sub text-truncate mb-1">
-                          <i class="bi bi-person-fill text-warning me-1"></i>{{ liveSession.instructor_name || 'Language Coach' }}
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <span class="badge rounded-pill bg-white bg-opacity-10 text-info fw-semibold px-2 py-1 border border-info border-opacity-25" style="font-size: 0.74rem;">
-                            <i class="bi bi-clock-fill me-1"></i>{{ formatClassTime(liveSession.start_time) }}
-                          </span>
-                          @if (liveSession.status === 'live') {
-                            <span class="badge rounded-pill bg-danger bg-opacity-25 text-danger fw-bold px-2 py-1 border border-danger border-opacity-30" style="font-size: 0.74rem;">
-                              ● LIVE NOW
-                            </span>
-                          }
-                          @if (liveSession.attachments && liveSession.attachments.length > 0) {
-                            <a [href]="liveSession.attachments[0].file_url" target="_blank" class="text-warning text-decoration-none small d-inline-flex align-items-center" style="font-size: 0.74rem;">
-                              <i class="bi bi-paperclip me-1"></i>{{ liveSession.attachments.length }} Material{{ liveSession.attachments.length > 1 ? 's' : '' }}
-                            </a>
-                          }
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Action -->
-                  <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-white border-opacity-10">
-                    <span class="text-white-50 small d-inline-flex align-items-center gap-2">
-                      @if (liveSession.status === 'live') {
-                        <span class="live-pulse-dot"></span>
-                        <span class="text-danger fw-bold">Live Now</span>
-                      } @else {
-                        <span class="dot-scheduled"></span>
-                        <span class="text-info fw-semibold">Scheduled</span>
-                      }
-                    </span>
-
-                    <button type="button" 
-                            [class]="liveSession.status === 'live' ? 'neat-btn-join' : 'neat-btn-scheduled'"
-                            (click)="joinLiveClass(liveSession)">
-                      <span>{{ liveSession.status === 'live' ? 'Join Live Now' : 'Enter Meeting Room' }}</span>
-                      <i class="bi bi-arrow-right-circle-fill fs-6"></i>
-                    </button>
-                  </div>
-                } @else {
-                  <!-- No Live Class Today -->
-                  <div class="py-4 text-center">
-                    <i class="bi bi-camera-video text-warning fs-2 mb-2 d-block opacity-75"></i>
-                    <h4 class="neat-card-title mb-1">No Live Class Today</h4>
-                    <p class="neat-card-sub mb-3">Check back soon for new sessions!</p>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" (click)="loadUpcomingLiveClasses()">
-                      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                    </button>
-                  </div>
-                }
-              </div>
-            </div>
-
-          </div>
-
-          <!-- 📝 ASSESSMENTS & QUIZZES (Home Dashboard Section) -->
-          <div class="row g-4 justify-content-center mb-3" style="max-width: 960px; margin: 0 auto;">
-            <div class="col-12">
-              <div class="neat-home-card assessment-home-card">
-                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="neat-card-tag tag-assessment">
-                      <i class="bi bi-clipboard-check-fill text-warning"></i> Active Assessments & Quizzes
-                    </span>
-                    @if (allAssessments().length > 0) {
-                      <span class="badge rounded-pill bg-warning text-dark fw-bold px-2 py-1" style="font-size: 0.72rem;">
-                        {{ allAssessments().length }} Total
-                      </span>
-                    }
-                  </div>
-                  <button type="button" class="btn btn-sm btn-link text-warning text-decoration-none fw-bold p-0 d-inline-flex align-items-center" (click)="setTab('assessments')">
-                    Open Assessments Hub <i class="bi bi-arrow-right ms-1"></i>
-                  </button>
-                </div>
-
-                @if (allAssessments().length === 0) {
-                  <div class="py-3 text-center text-white-50">
-                    <i class="bi bi-patch-check text-success fs-3 mb-1 d-block"></i>
-                    <p class="mb-1 fw-bold text-white">No active assessments right now!</p>
-                    <p class="small mb-0">Check back after finishing your upcoming lesson chapters.</p>
-                  </div>
-                } @else {
-                  <div class="row g-3">
-                    @for (item of allAssessments(); track item.id) {
-                      <div class="col-12 col-md-6">
-                        <div class="assessment-mini-tile p-3 rounded-4 h-100 d-flex flex-column justify-content-between"
-                             style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
-                          <div>
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                              <span class="badge rounded-pill px-2 py-1"
-                                    [ngClass]="item.is_passed ? 'bg-success text-white' : (item.latest_score !== null ? 'bg-warning text-dark' : 'bg-primary text-white')"
-                                    style="font-size: 0.72rem;">
-                                {{ item.is_passed ? 'Passed 🎉' : (item.latest_score !== null ? 'Score: ' + (item.latest_score | number:'1.0-1') + '% (Needs 60%)' : 'Not Attempted') }}
-                              </span>
-                              <span class="text-white-50 small">
-                                <i class="bi bi-clock me-1 text-warning"></i>{{ item.duration_minutes || 15 }}m • {{ item.questions_count }} Qs
-                              </span>
-                            </div>
-                            <h5 class="text-white fw-bold mb-1 fs-6 text-truncate" [title]="item.title">{{ item.title }}</h5>
-                            <p class="text-white-50 small mb-2 text-truncate">{{ item.course_name }} • {{ item.chapter_title }}</p>
-
-                            <!-- Score / Mastery Bar -->
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                              <div class="progress rounded-pill flex-grow-1" style="height: 6px; background: rgba(255,255,255,0.12);">
-                                <div class="progress-bar rounded-pill"
-                                     [ngClass]="item.is_passed ? 'bg-success' : 'bg-warning'"
-                                     role="progressbar"
-                                     [style.width.%]="item.latest_score || 0">
-                                </div>
-                              </div>
-                              <span class="fw-bold small" [ngClass]="item.is_passed ? 'text-success' : (item.latest_score !== null ? 'text-warning' : 'text-white-50')" style="font-size: 0.78rem;">
-                                {{ item.latest_score !== null ? (item.latest_score | number:'1.0-1') + '%' : '0%' }}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-10 mt-2">
-                            <span class="text-white-50 small" style="font-size: 0.75rem;">
-                              <i class="bi bi-check2-circle text-info me-1"></i>Required: {{ item.pass_percentage }}%
-                            </span>
-                            <button type="button" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-dark d-inline-flex align-items-center gap-1 shadow-sm"
-                                    (click)="openAssessmentFromProgress(item.id)">
-                              <span>{{ item.latest_score !== null ? 'Retake Test' : 'Start Test' }}</span>
-                              <i class="bi bi-arrow-right-short fs-6"></i>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-
-          <!-- 🌟 Item 4 (Recent Badges Showcase) & Item 5 (Interactive Owl Companion) -->
-          <div class="home-bottom-row d-flex flex-wrap align-items-center justify-content-between gap-3 mx-auto" style="max-width: 960px;">
-            
-            <!-- Item 4: Recent Badges Shelf -->
-            <div class="recent-badges-shelf flex-grow-1">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="shelf-label">
-                  <i class="bi bi-trophy-fill text-warning me-1"></i>RECENT ACHIEVEMENTS
-                </span>
-                <button type="button" class="shelf-view-all btn btn-link p-0 text-decoration-none" (click)="setTab('badges')">
-                  View All (6) <i class="bi bi-arrow-right-short"></i>
-                </button>
-              </div>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <!-- Badge 1: First Step -->
-                <div class="shelf-badge-card unlocked" title="First Step: Completed your first lesson!">
-                  <div class="shelf-badge-icon badge-gold">🥇</div>
-                  <div class="d-flex flex-column text-start">
-                    <span class="shelf-badge-title">First Step</span>
-                    <span class="shelf-badge-sub text-success">Unlocked ✨</span>
-                  </div>
-                </div>
-
-                <!-- Badge 2: Speed Hero -->
-                <div class="shelf-badge-card unlocked" title="Speed Hero: Fast correct answers!">
-                  <div class="shelf-badge-icon badge-cyan">⚡</div>
-                  <div class="d-flex flex-column text-start">
-                    <span class="shelf-badge-title">Speed Hero</span>
-                    <span class="shelf-badge-sub text-info">Unlocked ✨</span>
-                  </div>
-                </div>
-
-                <!-- Badge 3: Word Master (In Progress) -->
-                <div class="shelf-badge-card progress-badge" title="Word Master: Learn 20 words!">
-                  <div class="shelf-badge-icon badge-purple">🌟</div>
-                  <div class="d-flex flex-column text-start">
-                    <span class="shelf-badge-title">Word Master</span>
-                    <span class="shelf-badge-sub text-warning">12/20 Words</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Item 5: Owl Companion Interactive Bubble Widget -->
-            <div class="owl-companion-container position-relative">
-              <button type="button" class="btn-owl-companion" (click)="speakOwlTip()" title="Tap the Owl for today's secret tip!">
-                <span class="owl-animated-icon">🦉</span>
-                <div class="d-flex flex-column text-start">
-                  <span class="owl-companion-title">Owl's Secret Tip</span>
-                  <span class="owl-companion-sub">Tap to listen 🔊</span>
-                </div>
-              </button>
-
-              @if (owlSpeechBubble()) {
-                <div class="owl-speech-bubble-pop">
-                  <i class="bi bi-stars text-warning me-1"></i>
-                  <span>{{ owlSpeechBubble() }}</span>
-                  <div class="owl-bubble-tail"></div>
-                </div>
-              }
-            </div>
-
-          </div>
-
+          <div class="lx-stat-card-value">{{ effectiveStreak() }} <span>{{ effectiveStreak() === 1 ? 'day' : 'days' }}</span></div>
+          <div class="lx-stat-card-foot">Days in a row with activity</div>
         </div>
-      }
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="lx-stat-card tone-primary">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Total XP</span>
+            <span class="lx-icon-tile sm lx-tone-primary"><i class="bi bi-lightning-charge"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ effectiveStars() }}</div>
+          <div class="lx-stat-card-foot">{{ 100 - (effectiveStars() % 100) }} XP to level {{ learnerLevel() + 1 }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="lx-stat-card tone-success">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Coins</span>
+            <span class="lx-icon-tile sm lx-tone-success"><i class="bi bi-coin"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ effectiveCoins() }}</div>
+          <div class="lx-stat-card-foot">Earned from lessons and activities</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="lx-stat-card tone-info">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Level</span>
+            <span class="lx-icon-tile sm lx-tone-info"><i class="bi bi-trophy"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ learnerLevel() }}</div>
+          <div class="lx-stat-card-foot gap-2">
+            <span class="text-nowrap">{{ effectiveStars() % 100 }}%</span>
+            <div class="lx-progress">
+              <div class="lx-progress-bar info" [style.width.%]="effectiveStars() % 100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <!-- ================================================================ -->
-      <!-- 📖 TAB 2: LEARN (COURSES PAGE - STATIC CARDS REMOVED)             -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'learn') {
-        <div class="tab-fade-in">
-          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 learner-top-header-row">
-            <div class="d-flex align-items-center gap-3">
-              <button class="btn-back-circle shadow-sm" (click)="setTab('home')" title="Back to Dashboard">
-                <i class="bi bi-arrow-left"></i>
-              </button>
-              <div>
-                <h2 class="fw-bold text-white mb-0"><i class="bi bi-book-half text-warning me-2"></i>Curriculum & Courses</h2>
-                <p class="text-white-50 mb-0 small">Explore language courses and structured learning tracks.</p>
-              </div>
+    <div class="row g-3 mb-4">
+      <!-- Continue learning -->
+      <div class="col-12 col-lg-7">
+        <section class="db-panel h-100">
+          <div class="db-panel-head">
+            <div>
+              <h2 class="lx-section-title">Continue learning</h2>
+              <p class="lx-section-subtitle">Pick up where you left off.</p>
             </div>
-            <div class="badge rounded-pill bg-warning text-dark px-3 py-2 fw-bold">
-              {{ courses().length }} Active Courses Enrolled
-            </div>
+            @if (balanceCourses().length > 1) {
+              <span class="lx-badge lx-badge-primary">{{ balanceCourses().length }} in progress</span>
+            }
           </div>
 
           @if (isLoading()) {
-            <!-- 🐰 Kid-Friendly Mascot Loader (Matching Image 1) -->
-            <div class="mascot-loader-container py-5 my-4">
-              <div class="mascot-loading-wrapper mb-3 animate-bounce">
-                <img src="/assets/images/mascot.png" alt="Loading Mascot" style="width: 140px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));">
-              </div>
-              <h3 class="mascot-loading-title animate-pulse">Loading curriculum & courses...</h3>
-              <p class="mascot-loading-sub">Getting your magical learning adventure ready!</p>
-            </div>
-          } @else if (courses().length > 0) {
-            <!-- 🌟 Gamified Adventure Portals (2 Per Row, Corner Aligned, Clean & Boxless) -->
-            <div class="row g-4 justify-content-start py-2">
-              @for (c of courses(); track c.id; let idx = $index) {
-                <div class="col-12 col-md-6">
-                  <div class="adventure-portal-stage cursor-pointer d-flex align-items-center gap-3 position-relative"
-                       (click)="playCourse(c, $event)"
-                       title="Click to start {{ c.name }}">
-                    
-                    <!-- Circular 3D Adventure Portal Avatar -->
-                    <div class="adventure-portal-avatar-wrap position-relative flex-shrink-0">
-                      <div class="adventure-portal-glow-ring"></div>
-                      <div class="adventure-portal-circle">
-                        <img [src]="(idx % 2 === 0) ? '/assets/images/kid_adventure_banner.jpg' : '/assets/images/kid_adventure_banner_2.jpg'"
-                             alt="Course Adventure"
-                             class="adventure-portal-img">
-                      </div>
-                      <span class="adventure-level-badge">
-                        <i class="bi bi-star-fill text-warning me-1"></i>{{ c.no_of_levels || 6 }} Levels
-                      </span>
-                    </div>
-
-                    <!-- Floating Info (Zero Box / Left-Aligned) -->
-                    <div class="adventure-portal-details flex-grow-1 text-start">
-                      <!-- Big Playful Course Title -->
-                      <h3 class="adventure-portal-title mb-2 text-truncate">{{ c.name }}</h3>
-
-                      <!-- Cute Skill Stickers -->
-                      <div class="adventure-skills-strip d-flex align-items-center gap-2 mb-3 flex-wrap">
-                        <span class="adventure-skill-pill"><i class="bi bi-pencil-fill text-warning me-1"></i>Writing</span>
-                        <span class="adventure-skill-pill"><i class="bi bi-headphones text-info me-1"></i>Listening</span>
-                        <span class="adventure-skill-pill"><i class="bi bi-book-half text-success me-1"></i>Reading</span>
-                        <span class="adventure-skill-pill"><i class="bi bi-mic-fill text-danger me-1"></i>Speaking</span>
-                      </div>
-
-                      <!-- Bottom Action Launch Button -->
-                      <div class="adventure-portal-action d-flex align-items-center pt-1">
-                        <button class="btn btn-adventure-start d-flex align-items-center gap-2"
-                                (click)="playCourse(c, $event)">
-                          <span>Start Learning</span>
-                          <i class="bi bi-play-circle-fill"></i>
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-              }
-            </div>
-          } @else {
-            <!-- Clean 0 Courses Empty State (Only shown when not loading AND genuinely 0 courses) -->
-            <div class="empty-notice-glass p-5 rounded-4 text-center mx-auto shadow-lg my-5" style="max-width: 580px;">
-              <div class="empty-icon-circle mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 72px; height: 72px; background: rgba(255, 199, 39, 0.15); border: 1px solid rgba(255, 199, 39, 0.3);">
-                <i class="bi bi-journal-x fs-1 text-warning"></i>
-              </div>
-              <h3 class="fw-bold text-white mb-2">0 Courses Available</h3>
-              <p class="text-white-50 mb-0" style="font-size: 0.95rem; line-height: 1.6;">
-                You currently have 0 active courses assigned to your account. Once courses are created and assigned in the admin panel, they will appear right here!
-              </p>
-            </div>
-          }
-        </div>
-      }
-
-      <!-- ================================================================ -->
-      <!-- 📝 TAB: ASSESSMENTS (SUPER ADMIN & ADMIN CREATED EVALUATIONS)    -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'assessments') {
-        <app-learner-assessment></app-learner-assessment>
-      }
-
-      <!-- ================================================================ -->
-      <!-- 🏆 TAB 4: BADGES (ACHIEVEMENTS & REWARDS)                         -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'badges') {
-        <div class="tab-fade-in">
-          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 learner-top-header-row">
-            <div class="d-flex align-items-center gap-3">
-              <button class="btn-back-circle shadow-sm" (click)="setTab('home')" title="Back to Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-              </button>
-              <div>
-                <h2 class="fw-bold text-white mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>Badges & Achievements</h2>
-                <p class="text-white-50 mb-0 small">Collect badges, hit learning streaks, and celebrate milestones!</p>
+            <div class="db-panel-body">
+              <div class="lx-loading py-4">
+                <div class="spinner-border" role="status"></div>
+                <span>Loading your courses...</span>
               </div>
             </div>
-            <button class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow" (click)="triggerAchievement()">
-              <i class="bi bi-stars me-1"></i>Celebrate Progress!
-            </button>
-          </div>
-
-          <!-- XP Level Card -->
-          <div class="dashboard-glass-card p-4 rounded-4 mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="fw-bold text-white mb-0">Level 1: Novice Explorer</h5>
-              <span class="text-warning fw-bold">{{ xp() }} / 500 XP</span>
-            </div>
-            <div class="progress rounded-pill mb-2" style="height: 12px; background: rgba(255,255,255,0.15);">
-              <div class="progress-bar bg-warning rounded-pill" role="progressbar" [style.width]="((xp() / 500) * 100) + '%'"></div>
-            </div>
-            <small class="text-white-50">Complete lessons to earn XP and level up!</small>
-          </div>
-
-          <!-- 6 Badge Cards Grid -->
-          <div class="row g-4">
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-award-fill fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">First Step</h5>
-                <p class="text-white-50 small mb-2">Complete your first lesson in the academy.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked (0%)</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-lightning-charge-fill fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">Speed Demon</h5>
-                <p class="text-white-50 small mb-2">Answer 5 questions under 30 seconds.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked (0%)</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-fire fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">Week Warrior</h5>
-                <p class="text-white-50 small mb-2">Maintain a 5-day continuous learning streak.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked (0/5)</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-mortarboard-fill fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">Grammar Guru</h5>
-                <p class="text-white-50 small mb-2">Score 100% in a comprehensive grammar quiz.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked (0%)</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-mic-fill fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">Speaking Star</h5>
-                <p class="text-white-50 small mb-2">Complete 10 interactive speaking exercises.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked (0/10)</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="badge-card locked p-4 rounded-4 text-center">
-                <div class="badge-icon-box mx-auto mb-3"><i class="bi bi-gem fs-1 text-secondary"></i></div>
-                <h5 class="text-white fw-bold mb-1">LangNest Champion</h5>
-                <p class="text-white-50 small mb-2">Accumulate 5,000 XP in your learning career.</p>
-                <span class="badge bg-secondary rounded-pill px-3 py-1">Locked</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-
-      <!-- ================================================================ -->
-      <!-- 📈 TAB 5: PROGRESS (ZEROED METRICS AS REQUESTED IN 4th IMAGE)    -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'progress') {
-        <div class="tab-fade-in progress-analytics-wrapper">
-          <!-- Top Header -->
-          <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3 learner-top-header-row">
-            <div class="d-flex align-items-center gap-3">
-              <button class="btn-back-circle shadow-sm" (click)="setTab('home')" title="Back to Dashboard">
-                <i class="bi bi-arrow-left fs-5"></i>
-              </button>
-              <div>
-                <h2 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
-                  <i class="bi bi-bar-chart-fill text-warning"></i>
-                  Fluency & Progress Analytics
-                </h2>
-                <p class="text-white-50 mb-0 small">Comprehensive mastery breakdown of your assessments, practice, games & course syllabus.</p>
-              </div>
-            </div>
-
-            <!-- Mobile & Desktop Quick Filter Pills -->
-            <div class="progress-filter-bar d-flex align-items-center gap-2 overflow-x-auto py-1">
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold progress-filter-btn"
-                      [class.btn-warning]="progressFilter() === 'all'"
-                      [class.text-dark]="progressFilter() === 'all'"
-                      [class.btn-outline-light]="progressFilter() !== 'all'"
-                      (click)="setProgressFilter('all')">
-                <i class="bi bi-grid-fill me-1"></i>Overview
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold progress-filter-btn"
-                      [class.btn-warning]="progressFilter() === 'assessments'"
-                      [class.text-dark]="progressFilter() === 'assessments'"
-                      [class.btn-outline-light]="progressFilter() !== 'assessments'"
-                      (click)="setProgressFilter('assessments')">
-                <i class="bi bi-clipboard-check-fill me-1"></i>Assessments ({{ allAssessments().length }})
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold progress-filter-btn"
-                      [class.btn-warning]="progressFilter() === 'games'"
-                      [class.text-dark]="progressFilter() === 'games'"
-                      [class.btn-outline-light]="progressFilter() !== 'games'"
-                      (click)="setProgressFilter('games')">
-                <i class="bi bi-controller me-1"></i>Games ({{ gamesList().length || 5 }})
-              </button>
-              <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold progress-filter-btn"
-                      [class.btn-warning]="progressFilter() === 'courses'"
-                      [class.text-dark]="progressFilter() === 'courses'"
-                      [class.btn-outline-light]="progressFilter() !== 'courses'"
-                      (click)="setProgressFilter('courses')">
-                <i class="bi bi-journal-bookmark-fill me-1"></i>Courses ({{ courses().length }})
-              </button>
-            </div>
-          </div>
-
-          <!-- ================================================================ -->
-          <!-- 🌟 TOP KPI MASTERY CARDS (Assessments, Practice, Games, Courses)  -->
-          <!-- ================================================================ -->
-          <div class="row g-3 g-md-4 mb-4">
-            <!-- 1. Assessments KPI -->
-            <div class="col-12 col-md-4">
-              <div class="dashboard-glass-card progress-kpi-card p-3 p-md-4 rounded-4 h-100 cursor-pointer"
-                   (click)="setProgressFilter('assessments')">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <span class="badge bg-warning bg-opacity-25 text-warning rounded-pill px-2.5 py-1 small fw-bold">
-                    <i class="bi bi-award-fill me-1"></i>Tests
-                  </span>
-                  <div class="kpi-icon-wrap bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-clipboard-check fs-5"></i>
-                  </div>
-                </div>
-                <div class="display-6 fw-bold text-white mb-1">
-                  {{ accuracyRate() }}<span class="fs-5 text-warning">%</span>
-                </div>
-                <div class="text-white-50 small mb-2 text-truncate">Average Assessment Mark</div>
-                <div class="progress rounded-pill mb-2" style="height: 6px;">
-                  <div class="progress-bar bg-warning rounded-pill" [style.width]="accuracyRate() + '%'"></div>
-                </div>
-                <div class="d-flex justify-content-between text-white-50 extra-small">
-                  <span>{{ quizzesPassed() }} / {{ totalAssessmentsCount() }} Passed</span>
-                  <span class="text-warning fw-semibold">{{ assessmentCompletionPercent() }}% Done</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. Arcade Games KPI -->
-            <div class="col-12 col-md-4">
-              <div class="dashboard-glass-card progress-kpi-card p-3 p-md-4 rounded-4 h-100 cursor-pointer"
-                   (click)="setProgressFilter('games')">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <span class="badge bg-danger bg-opacity-25 text-danger rounded-pill px-2.5 py-1 small fw-bold">
-                    <i class="bi bi-controller me-1"></i>Arcade
-                  </span>
-                  <div class="kpi-icon-wrap bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-joystick fs-5"></i>
-                  </div>
-                </div>
-                <div class="display-6 fw-bold text-white mb-1">
-                  {{ gamesAvgPercent() }}<span class="fs-5 text-danger">%</span>
-                </div>
-                <div class="text-white-50 small mb-2 text-truncate">Game Challenges Won</div>
-                <div class="progress rounded-pill mb-2" style="height: 6px;">
-                  <div class="progress-bar bg-danger rounded-pill" [style.width]="gamesAvgPercent() + '%'"></div>
-                </div>
-                <div class="d-flex justify-content-between text-white-50 extra-small">
-                  <span>⭐ {{ gamesTotalStars() }} Stars</span>
-                  <span class="text-danger fw-semibold">{{ gamesPlayedCount() }} Active Games</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4. Course Syllabus KPI -->
-            <div class="col-12 col-md-4">
-              <div class="dashboard-glass-card progress-kpi-card p-3 p-md-4 rounded-4 h-100 cursor-pointer"
-                   (click)="setProgressFilter('courses')">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-2.5 py-1 small fw-bold">
-                    <i class="bi bi-book-half me-1"></i>Syllabus
-                  </span>
-                  <div class="kpi-icon-wrap bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-mortarboard fs-5"></i>
-                  </div>
-                </div>
-                <div class="display-6 fw-bold text-white mb-1">
-                  {{ overallCompletionPercentage() }}<span class="fs-5 text-success">%</span>
-                </div>
-                <div class="text-white-50 small mb-2 text-truncate">Overall Syllabus Finished</div>
-                <div class="progress rounded-pill mb-2" style="height: 6px;">
-                  <div class="progress-bar bg-success rounded-pill" [style.width]="overallCompletionPercentage() + '%'"></div>
-                </div>
-                <div class="d-flex justify-content-between text-white-50 extra-small">
-                  <span>{{ lessonsFinished() }} / {{ totalLessonsCount() }} Chapters</span>
-                  <span class="text-success fw-semibold">On Track</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ================================================================ -->
-          <!-- 📊 CORE SKILLS & FLUENCY MILESTONES (Zero-free Dynamic Metrics)   -->
-          <!-- ================================================================ -->
-          @if (progressFilter() === 'all') {
-            <div class="row g-4 mb-4">
-              <!-- 4 Skill Breakdown Bars (Dynamic Real Values) -->
-              <div class="col-lg-6">
-                <div class="dashboard-glass-card p-4 rounded-4 h-100">
-                  <div class="d-flex align-items-center justify-content-between mb-4">
-                    <h5 class="fw-bold text-white mb-0"><i class="bi bi-pie-chart text-info me-2"></i>Core Skills Competency</h5>
-                    <span class="badge bg-info-subtle text-info rounded-pill px-3 py-1 small fw-semibold">Real-Time Evaluation</span>
-                  </div>
-
-                  <div class="mb-4">
-                    <div class="d-flex justify-content-between text-white small mb-1">
-                      <span><i class="bi bi-headphones me-2 text-info"></i>Listening Comprehension</span>
-                      <span class="text-warning fw-bold">{{ listeningScore() }}%</span>
-                    </div>
-                    <div class="progress rounded-pill" style="height: 10px; background: rgba(255,255,255,0.15);">
-                      <div class="progress-bar bg-info rounded-pill progress-bar-striped progress-bar-animated" [style.width]="listeningScore() + '%'"></div>
-                    </div>
-                  </div>
-
-                  <div class="mb-4">
-                    <div class="d-flex justify-content-between text-white small mb-1">
-                      <span><i class="bi bi-book me-2 text-success"></i>Reading & Vocabulary</span>
-                      <span class="text-warning fw-bold">{{ readingScore() }}%</span>
-                    </div>
-                    <div class="progress rounded-pill" style="height: 10px; background: rgba(255,255,255,0.15);">
-                      <div class="progress-bar bg-success rounded-pill progress-bar-striped progress-bar-animated" [style.width]="readingScore() + '%'"></div>
-                    </div>
-                  </div>
-
-                  <div class="mb-4">
-                    <div class="d-flex justify-content-between text-white small mb-1">
-                      <span><i class="bi bi-spellcheck me-2 text-warning"></i>Grammar & Syntax</span>
-                      <span class="text-warning fw-bold">{{ grammarScore() }}%</span>
-                    </div>
-                    <div class="progress rounded-pill" style="height: 10px; background: rgba(255,255,255,0.15);">
-                      <div class="progress-bar bg-warning rounded-pill progress-bar-striped progress-bar-animated" [style.width]="grammarScore() + '%'"></div>
-                    </div>
-                  </div>
-
-                  <div class="mb-2">
-                    <div class="d-flex justify-content-between text-white small mb-1">
-                      <span><i class="bi bi-mic me-2 text-danger"></i>Speaking & Pronunciation</span>
-                      <span class="text-warning fw-bold">{{ speakingScore() }}%</span>
-                    </div>
-                    <div class="progress rounded-pill" style="height: 10px; background: rgba(255,255,255,0.15);">
-                      <div class="progress-bar bg-danger rounded-pill progress-bar-striped progress-bar-animated" [style.width]="speakingScore() + '%'"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Milestone Numbers (Dynamic Real Values) -->
-              <div class="col-lg-6">
-                <div class="dashboard-glass-card p-4 rounded-4 h-100 d-flex flex-column justify-content-between">
-                  <div>
-                    <div class="d-flex align-items-center justify-content-between mb-4">
-                      <h5 class="fw-bold text-white mb-0"><i class="bi bi-activity text-success me-2"></i>Fluency Milestones</h5>
-                      <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 small fw-semibold">🔥 {{ streakDays() }} Day Streak</span>
-                    </div>
-
-                    <div class="row g-3 mb-4">
-                      <div class="col-6">
-                        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-center progress-milestone-box">
-                          <div class="display-6 fw-bold text-warning mb-1">{{ wordsMastered() }}</div>
-                          <div class="text-white-50 small">Words Mastered</div>
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-center progress-milestone-box">
-                          <div class="display-6 fw-bold text-info mb-1">{{ lessonsFinished() }}</div>
-                          <div class="text-white-50 small">Lessons Finished</div>
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-center progress-milestone-box">
-                          <div class="display-6 fw-bold text-success mb-1">{{ quizzesPassed() }}</div>
-                          <div class="text-white-50 small">Quizzes Passed</div>
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="p-3 rounded-3 bg-white bg-opacity-10 text-center progress-milestone-box">
-                          <div class="display-6 fw-bold text-danger mb-1">{{ formattedStudyTime() }}</div>
-                          <div class="text-white-50 small">Total Study Time</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="p-3 rounded-3 border border-warning border-opacity-50 text-white small bg-warning bg-opacity-10 d-flex align-items-center gap-2">
-                    <span class="fs-4">🦉</span>
-                    <div>
-                      <strong>Coach Tip:</strong>
-                      @if (quizzesPassed() === 0 && totalAssessmentsCount() > 0) {
-                        <span> Retake your test to score 70%+ and unlock your official Chapter Champion badge!</span>
-                      } @else if (quizzesPassed() > 0) {
-                        <span> Fantastic job passing assessments! Continue daily practice drills to keep your streak burning! 🔥</span>
-                      } @else {
-                        <span> Start practicing your first lesson to build up your fluency statistics and stars!</span>
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-
-          <!-- ================================================================ -->
-          <!-- 📝 SECTION 1: ASSESSMENT MARKS & SCORECARD TABLE / CARDS         -->
-          <!-- ================================================================ -->
-          @if (progressFilter() === 'all' || progressFilter() === 'assessments') {
-            <div class="dashboard-glass-card p-3 p-md-4 rounded-4 mb-4">
-              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <div>
-                  <h4 class="fw-bold text-white mb-1 d-flex align-items-center gap-2">
-                    <i class="bi bi-clipboard-check-fill text-warning"></i>
-                    Assessment Marks & Scorecards
-                  </h4>
-                  <p class="text-white-50 mb-0 small">Review exact scores, pass requirements, and test statuses for all assessments.</p>
-                </div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <span class="badge bg-warning bg-opacity-25 text-warning rounded-pill px-3 py-1.5 fw-semibold">
-                    Avg Score: {{ accuracyRate() }}%
-                  </span>
-                  <button type="button" class="btn btn-sm btn-warning rounded-pill px-3 py-1.5 fw-bold text-dark shadow-sm"
-                          (click)="openAssessmentFromProgress()">
-                    <i class="bi bi-arrow-right-circle me-1"></i>Go to Assessments
-                  </button>
-                </div>
-              </div>
-
-              @if (allAssessments().length === 0) {
-                <div class="p-4 rounded-3 text-center bg-white bg-opacity-5 text-white-50">
-                  <i class="bi bi-clipboard-x fs-1 d-block mb-2 text-warning"></i>
-                  No assessments available yet for your course.
-                </div>
-              } @else {
-                <!-- DESKTOP TABLE VIEW (Screens >= 768px) -->
-                <div class="d-none d-md-block table-responsive">
-                  <table class="table table-hover align-middle mb-0 progress-table-glass">
-                    <thead class="text-white-50 small text-uppercase">
-                      <tr>
-                        <th class="ps-3 py-3">Assessment Title</th>
-                        <th class="py-3">Course</th>
-                        <th class="py-3 text-center">Score / Marks</th>
-                        <th class="py-3 text-center">Pass Req.</th>
-                        <th class="py-3 text-center">Status</th>
-                        <th class="py-3 text-center">Attempts</th>
-                        <th class="pe-3 py-3 text-end">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (asm of allAssessments(); track asm.id) {
-                        <tr>
-                          <td class="ps-3 py-3">
-                            <div class="d-flex align-items-center gap-2.5">
-                              <div class="assessment-status-dot"
-                                   [class.bg-success]="asm.is_passed"
-                                   [class.bg-warning]="asm.has_attempted && !asm.is_passed"
-                                   [class.bg-secondary]="!asm.has_attempted"></div>
-                              <div>
-                                <span class="fw-bold text-white d-block">{{ asm.title }}</span>
-                                <small class="text-white-50">Duration: {{ asm.duration_minutes || 15 }} mins</small>
-                              </div>
-                            </div>
-                          </td>
-                          <td class="py-3 text-white-50 small">
-                            {{ asm.course_name || 'English for Beginner' }}
-                          </td>
-                          <td class="py-3 text-center">
-                            @if (asm.has_attempted) {
-                              <span class="fw-bold fs-6 px-2.5 py-1 rounded-pill"
-                                    [class.bg-success-subtle]="asm.is_passed"
-                                    [class.text-success]="asm.is_passed"
-                                    [class.bg-danger-subtle]="!asm.is_passed"
-                                    [class.text-danger]="!asm.is_passed">
-                                {{ asm.latest_score }}%
-                              </span>
-                            } @else {
-                              <span class="text-white-50">—</span>
-                            }
-                          </td>
-                          <td class="py-3 text-center text-white-50 small">
-                            <span class="badge bg-white bg-opacity-10 text-white px-2.5 py-1 rounded-pill">
-                              {{ asm.pass_percentage }}%
-                            </span>
-                          </td>
-                          <td class="py-3 text-center">
-                            @if (asm.is_passed) {
-                              <span class="badge bg-success text-white rounded-pill px-3 py-1.5 fw-semibold shadow-sm">
-                                <i class="bi bi-check-circle-fill me-1"></i>Passed
-                              </span>
-                            } @else if (asm.has_attempted) {
-                              <span class="badge bg-danger text-white rounded-pill px-3 py-1.5 fw-semibold shadow-sm">
-                                <i class="bi bi-arrow-repeat me-1"></i>Needs Practice
-                              </span>
-                            } @else {
-                              <span class="badge bg-secondary text-white rounded-pill px-3 py-1.5 fw-normal">
-                                Not Started
-                              </span>
-                            }
-                          </td>
-                          <td class="py-3 text-center text-white-50 small">
-                            {{ asm.total_attempts || 0 }}
-                          </td>
-                          <td class="pe-3 py-3 text-end">
-                            <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold shadow-sm"
-                                    [class.btn-warning]="asm.has_attempted && !asm.is_passed"
-                                    [class.text-dark]="asm.has_attempted && !asm.is_passed"
-                                    [class.btn-outline-success]="asm.is_passed"
-                                    [class.btn-outline-light]="!asm.has_attempted"
-                                    (click)="openAssessmentFromProgress(asm.id)">
-                              @if (asm.is_passed) {
-                                <i class="bi bi-eye me-1"></i>Review
-                              } @else if (asm.has_attempted) {
-                                <i class="bi bi-play-circle-fill me-1"></i>Retake Test
-                              } @else {
-                                <i class="bi bi-play-circle-fill me-1"></i>Start Test
-                              }
-                            </button>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- MOBILE CARDS VIEW (Screens < 768px) -->
-                <div class="d-block d-md-none">
-                  <div class="d-flex flex-column gap-3">
-                    @for (asm of allAssessments(); track asm.id) {
-                      <div class="progress-mobile-card p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-15">
-                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                          <div>
-                            <h6 class="fw-bold text-white mb-0">{{ asm.title }}</h6>
-                            <small class="text-white-50">{{ asm.course_name || 'English for Beginner' }}</small>
-                          </div>
-                          @if (asm.is_passed) {
-                            <span class="badge bg-success rounded-pill px-2.5 py-1 extra-small">
-                              <i class="bi bi-check-circle-fill me-1"></i>Passed
-                            </span>
-                          } @else if (asm.has_attempted) {
-                            <span class="badge bg-danger rounded-pill px-2.5 py-1 extra-small">
-                              <i class="bi bi-arrow-repeat me-1"></i>Needs Practice
-                            </span>
-                          } @else {
-                            <span class="badge bg-secondary rounded-pill px-2.5 py-1 extra-small">
-                              Not Started
-                            </span>
-                          }
-                        </div>
-
-                        <!-- Score & Pass Req Grid -->
-                        <div class="row g-2 mb-3 mt-1">
-                          <div class="col-6">
-                            <div class="p-2 rounded-3 bg-white bg-opacity-10 text-center">
-                              <div class="extra-small text-white-50">Your Score</div>
-                              <div class="fs-5 fw-bold"
-                                   [class.text-success]="asm.is_passed"
-                                   [class.text-danger]="asm.has_attempted && !asm.is_passed"
-                                   [class.text-white-50]="!asm.has_attempted">
-                                {{ asm.has_attempted ? asm.latest_score + '%' : '—' }}
-                              </div>
-                            </div>
-                          </div>
-                          <div class="col-6">
-                            <div class="p-2 rounded-3 bg-white bg-opacity-10 text-center">
-                              <div class="extra-small text-white-50">Pass Mark</div>
-                              <div class="fs-5 fw-bold text-warning">{{ asm.pass_percentage }}%</div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="d-flex align-items-center justify-content-between extra-small text-white-50 mb-3">
-                          <span>Attempts: {{ asm.total_attempts || 0 }}</span>
-                          <span>Duration: {{ asm.duration_minutes || 15 }}m</span>
-                        </div>
-
-                        <button type="button" class="btn btn-sm w-100 rounded-pill py-2 fw-bold"
-                                [class.btn-warning]="asm.has_attempted && !asm.is_passed"
-                                [class.text-dark]="asm.has_attempted && !asm.is_passed"
-                                [class.btn-outline-success]="asm.is_passed"
-                                [class.btn-outline-light]="!asm.has_attempted"
-                                (click)="openAssessmentFromProgress(asm.id)">
-                          @if (asm.is_passed) {
-                            <i class="bi bi-eye me-1"></i>Review Result
-                          } @else if (asm.has_attempted) {
-                            <i class="bi bi-play-circle-fill me-1"></i>Retake Test (70% to Pass)
-                          } @else {
-                            <i class="bi bi-play-circle-fill me-1"></i>Take Test Now
-                          }
-                        </button>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          }
-
-          <!-- ================================================================ -->
-          <!-- 🎮 SECTION 3: ARCADE LEARNING GAMES PROGRESS                     -->
-          <!-- ================================================================ -->
-          @if (progressFilter() === 'all' || progressFilter() === 'games') {
-            <div class="dashboard-glass-card p-3 p-md-4 rounded-4 mb-4">
-              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <div>
-                  <h4 class="fw-bold text-white mb-1 d-flex align-items-center gap-2">
-                    <i class="bi bi-controller text-danger"></i>
-                    Arcade Learning Games Progress
-                  </h4>
-                  <p class="text-white-50 mb-0 small">Gamified missions, star rewards, and high score tracking.</p>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <span class="badge bg-danger bg-opacity-25 text-danger rounded-pill px-3 py-1.5 fw-semibold">
-                    ⭐ {{ gamesTotalStars() }} Stars Earned
-                  </span>
-                  <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm"
-                          (click)="openGameFromProgress()">
-                    <i class="bi bi-play-fill me-1"></i>Play Games
-                  </button>
-                </div>
-              </div>
-
-              <div class="row g-3">
-                @for (game of gamesList(); track game.id) {
-                  <div class="col-12 col-md-6 col-lg-4">
-                    <div class="progress-game-card p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-15 h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                          <div class="d-flex align-items-center gap-2">
-                            <span class="fs-4">{{ game.id === 'car_racer' ? '🏎️' : (game.id === 'word_ninja' ? '🥷' : (game.id === 'flappy_word' ? '🐦' : (game.id === 'space_defender' ? '🚀' : '🎈'))) }}</span>
-                            <h6 class="fw-bold text-white mb-0">{{ game.title }}</h6>
-                          </div>
-                          <span class="fw-bold fs-6 text-warning">{{ game.percentage }}%</span>
-                        </div>
-                        <p class="text-white-50 small mb-2">{{ game.description }}</p>
-                        
-                        <div class="d-flex align-items-center justify-content-between mb-3 extra-small">
-                          <span class="text-white-50">High Score: <strong class="text-white">{{ game.high_score }}</strong></span>
-                          <span>
-                            @for (s of [1,2,3]; track s) {
-                              <span [class.text-warning]="s <= game.stars" [class.text-white-50]="s > game.stars">★</span>
-                            }
-                          </span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div class="progress rounded-pill mb-3" style="height: 8px;">
-                          <div class="progress-bar rounded-pill bg-danger" [style.width]="game.percentage + '%'"></div>
-                        </div>
-
-                        <button type="button" class="btn btn-sm w-100 rounded-pill py-1.5 fw-semibold btn-outline-danger text-white border-danger"
-                                (click)="openGameFromProgress()">
-                          <i class="bi bi-joystick me-1"></i>Launch Game
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- ================================================================ -->
-          <!-- 📚 SECTION 4: ENROLLED COURSES & SYLLABUS PROGRESSION            -->
-          <!-- ================================================================ -->
-          @if (progressFilter() === 'all' || progressFilter() === 'courses') {
-            <div class="dashboard-glass-card p-3 p-md-4 rounded-4 mb-4">
-              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <div>
-                  <h4 class="fw-bold text-white mb-1 d-flex align-items-center gap-2">
-                    <i class="bi bi-journal-bookmark-fill text-success"></i>
-                    Course Syllabus Progression
-                  </h4>
-                  <p class="text-white-50 mb-0 small">Chapter completions and curriculum milestones for all assigned courses.</p>
-                </div>
-                <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3 py-1.5 fw-semibold">
-                  {{ overallCompletionPercentage() }}% Overall Progress
-                </span>
-              </div>
-
-              <div class="row g-3">
-                @for (cp of allCoursesProgress(); track cp.id) {
-                  <div class="col-12 col-md-6">
-                    <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-15 h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                          <div>
-                            <h6 class="fw-bold text-white mb-0">{{ cp.name }}</h6>
-                            <small class="text-white-50">{{ cp.completedChapters }} of {{ cp.totalChapters }} Chapters Finished</small>
-                          </div>
-                          <span class="badge rounded-pill px-2.5 py-1 extra-small fw-bold"
-                                [class.bg-success]="cp.percentage === 100"
-                                [class.bg-warning]="cp.percentage > 0 && cp.percentage < 100"
-                                [class.text-dark]="cp.percentage > 0 && cp.percentage < 100"
-                                [class.bg-secondary]="cp.percentage === 0">
-                            {{ cp.percentage }}% Done
-                          </span>
-                        </div>
-
-                        <div class="progress rounded-pill my-3" style="height: 10px;">
-                          <div class="progress-bar rounded-pill bg-success progress-bar-striped progress-bar-animated"
-                               [style.width]="cp.percentage + '%'"></div>
-                        </div>
-                      </div>
-
-                      <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-10">
-                        <span class="extra-small text-white-50">
-                          <i class="bi bi-clock me-1"></i>{{ cp.remainingChapters }} Chapters remaining
-                        </span>
-                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold"
-                                (click)="openCourseFromProgress(cp.course)">
-                          <i class="bi bi-play-circle-fill me-1"></i>Resume Course
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      }
-
-      <!-- ================================================================ -->
-      <!-- 👤 TAB 7: PROFILE                                                 -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'profile') {
-        <div class="tab-fade-in" style="max-width: 780px;">
-          <div class="d-flex align-items-center gap-3 mb-4 learner-top-header-row">
-            <button class="btn-back-circle shadow-sm" (click)="setTab('home')" title="Back to Dashboard">
-              <i class="bi bi-arrow-left fs-5"></i>
-            </button>
-            <div>
-              <h2 class="fw-bold text-white mb-0"><i class="bi bi-person-fill text-warning me-2"></i>My Profile</h2>
-              <p class="text-white-50 mb-0 small">View your learning stats and update your account details.</p>
-            </div>
-          </div>
-
-          @if (profileSavedNotice()) {
-            <div class="alert alert-success rounded-4 shadow-sm" role="alert">
-              <i class="bi bi-check-circle-fill me-2"></i> Profile saved successfully!
-            </div>
-          }
-          @if (profileError()) {
-            <div class="alert alert-danger rounded-4 shadow-sm" role="alert">
-              <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ profileError() }}
-            </div>
-          }
-
-          <div class="dashboard-glass-card p-4 p-md-5 rounded-4 mb-4">
-            <div class="d-flex align-items-center gap-3 mb-4 pb-4 border-bottom border-secondary border-opacity-25">
-              <div class="profile-avatar" aria-hidden="true">{{ (profileUsername() || learnerName() || 'L').charAt(0).toUpperCase() }}</div>
-              <div class="min-w-0">
-                <h4 class="fw-bold text-white mb-1 text-truncate">{{ profileUsername() || learnerName() }}</h4>
-                @if (profileUsername()) {
-                  <div class="profile-subname small text-truncate">{{ learnerName() }}</div>
-                }
-              </div>
-            </div>
-
-            <div class="row g-3 mb-4 pb-4 border-bottom border-secondary border-opacity-25">
-              <div class="col-6 col-md-3">
-                <div class="profile-stat">
-                  <i class="bi bi-trophy-fill text-warning"></i>
-                  <span class="fw-bold text-white">Lvl {{ learnerLevel() }}</span>
-                  <small class="text-white-50">Level</small>
-                </div>
-              </div>
-              <div class="col-6 col-md-3">
-                <div class="profile-stat">
-                  <i class="bi bi-star-fill text-warning"></i>
-                  <span class="fw-bold text-white">{{ effectiveStars() }}</span>
-                  <small class="text-white-50">Stars</small>
-                </div>
-              </div>
-              <div class="col-6 col-md-3">
-                <div class="profile-stat">
-                  <i class="bi bi-fire text-danger"></i>
-                  <span class="fw-bold text-white">{{ effectiveStreak() }} Days</span>
-                  <small class="text-white-50">Streak</small>
-                </div>
-              </div>
-              <div class="col-6 col-md-3">
-                <div class="profile-stat">
-                  <i class="bi bi-gem text-info"></i>
-                  <span class="fw-bold text-white">{{ coins() }}</span>
-                  <small class="text-white-50">Coins</small>
-                </div>
-              </div>
-            </div>
-
-            <h5 class="fw-bold text-white mb-3"><i class="bi bi-person-badge text-primary me-2"></i>Account Details</h5>
-            <div class="row g-3 mb-4">
-              <div class="col-md-6">
-                <label class="form-label text-white-50 small" for="profileNameInput">Name</label>
-                <input id="profileNameInput" type="text" maxlength="255" class="form-control bg-dark bg-opacity-50 text-white border-secondary" [(ngModel)]="profileName">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label text-white-50 small" for="profileEmailInput">Email</label>
-                <input id="profileEmailInput" type="email" class="form-control bg-dark bg-opacity-50 text-white border-secondary" [(ngModel)]="profileEmail">
-              </div>
-            </div>
-
-            <button class="btn btn-warning rounded-pill px-5 py-2 fw-bold text-dark shadow" [disabled]="profileSaving()" (click)="saveProfile()">
-              <i class="bi bi-check2 me-1"></i>{{ profileSaving() ? 'Saving...' : 'Save Profile' }}
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- ================================================================ -->
-      <!-- ⚙️ TAB 6: SETTINGS (PROFILE & PREFERENCES)                       -->
-      <!-- ================================================================ -->
-      @if (activeTab() === 'settings') {
-        <div class="tab-fade-in" style="max-width: 780px;">
-          <div class="d-flex align-items-center gap-3 mb-4 learner-top-header-row">
-            <button class="btn-back-circle shadow-sm" (click)="setTab('home')" title="Back to Dashboard">
-              <i class="bi bi-arrow-left fs-5"></i>
-            </button>
-            <div>
-              <h2 class="fw-bold text-white mb-0"><i class="bi bi-gear-fill text-warning me-2"></i>Settings & Preferences</h2>
-              <p class="text-white-50 mb-0 small">Configure your learning profile, notification goals, and preferences.</p>
-            </div>
-          </div>
-
-          <div class="dashboard-glass-card p-4 p-md-5 rounded-4 mb-4">
-            <!-- Account Info -->
-            <div class="mb-4 pb-4 border-bottom border-secondary border-opacity-25">
-              <h5 class="fw-bold text-white mb-3"><i class="bi bi-person-badge text-primary me-2"></i>Account Details</h5>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label text-white-50 small">Learner Name</label>
-                  <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary" [(ngModel)]="learnerName">
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label text-white-50 small">Target Primary Language</label>
-                  <select class="form-select bg-dark bg-opacity-50 text-white border-secondary" [(ngModel)]="targetLanguage">
-                    <option value="English">English</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="German">German</option>
-                    <option value="Tamil">Tamil (தமிழ்)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Streak Motivation Banner -->
-            <div class="reminder-streak-banner mb-4">
-              <span class="reminder-streak-icon" aria-hidden="true">🔥</span>
-              <div>
-                <div class="fw-bold">Protect Your Learning Streak!</div>
-                <div class="small">Practicing just 10 minutes a day boosts retention by 80% and unlocks exclusive championship badges.</div>
-              </div>
-            </div>
-
-            <!-- Notification Master Toggle -->
-            <div class="reminder-card d-flex align-items-center gap-3 mb-4">
-              <span class="reminder-card-icon" aria-hidden="true"><i class="bi bi-bell-fill"></i></span>
-              <div class="flex-grow-1">
-                <label class="fw-bold text-white d-block" for="notifSwitch">Daily Practice Alerts</label>
-                <small class="text-white-50">Send friendly reminders every day</small>
-              </div>
-              <div class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="notifSwitch" [checked]="notificationsEnabled()" (change)="notificationsEnabled.set(!notificationsEnabled())">
-              </div>
-            </div>
-
-            @if (notificationsEnabled()) {
-              <!-- Daily Learning Goal -->
-              <div class="reminder-section-title">Daily Learning Goal</div>
-              <div class="reminder-card mb-4">
-                <p class="reminder-hint small mb-3">How much time would you like to dedicate each day?</p>
-                <div class="d-flex flex-wrap gap-2">
-                  @for (goal of dailyGoalOptions; track goal.mins) {
-                    <button type="button" class="reminder-goal-chip" [class.selected]="dailyGoal() === goal.mins" [attr.aria-pressed]="dailyGoal() === goal.mins" (click)="dailyGoal.set(goal.mins)">
-                      <span class="reminder-goal-label">
-                        {{ goal.mins }} Mins
-                        @if (dailyGoal() === goal.mins) {
-                          <i class="bi bi-check-circle-fill ms-1"></i>
-                        }
-                      </span>
-                      <span class="reminder-goal-badge">{{ goal.badge }}</span>
+          } @else if (activeCourseProgress(); as cp) {
+            <div class="db-panel-body">
+              @if (balanceCourses().length > 1) {
+                <div class="lx-tabs mb-3">
+                  @for (b of balanceCourses(); track b.id) {
+                    <button type="button" class="lx-tab" [class.active]="cp.id === b.id" (click)="selectActiveCourse(b.id)">
+                      {{ b.name }}
                     </button>
                   }
                 </div>
+              }
+
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="lx-icon-tile lg lx-tone-primary"><i class="bi bi-journal-text"></i></span>
+                <div class="flex-grow-1 lx-min-w-0">
+                  <h3 class="lx-row-title text-truncate" [title]="cp.name">{{ cp.name }}</h3>
+                  <p class="lx-row-meta">Course progress</p>
+                </div>
+                <span class="db-percent">{{ cp.percentage }}%</span>
+              </div>
+              <div class="lx-progress lg">
+                <div class="lx-progress-bar" [style.width.%]="cp.percentage"></div>
               </div>
 
-              <!-- Reminder Time -->
-              <div class="reminder-section-title">Reminder Time</div>
-              <div class="reminder-card mb-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
-                  <div>
-                    <small class="text-white-50 d-block">Selected Alarm Time</small>
-                    <span class="reminder-time-value">{{ reminderTime() }}</span>
-                  </div>
-                  <div>
-                    <label class="text-white-50 small d-block mb-1" for="customReminderTime">Custom Time</label>
-                    <input id="customReminderTime" type="time" class="form-control reminder-time-input" [value]="reminderTime24h()" (change)="setCustomReminderTime($any($event.target).value)">
-                  </div>
+              <div class="db-metrics">
+                <div class="db-metric">
+                  <span class="db-metric-value">{{ cp.completedChapters }}</span>
+                  <span class="db-metric-label">Completed</span>
                 </div>
-                <small class="text-white-50 d-block mb-2">Quick Time Presets:</small>
-                <div class="d-flex flex-wrap gap-2">
-                  @for (time of reminderTimePresets; track time) {
-                    <button type="button" class="reminder-time-chip" [class.selected]="reminderTime() === time" [attr.aria-pressed]="reminderTime() === time" (click)="reminderTime.set(time)">{{ time }}</button>
-                  }
+                <div class="db-metric">
+                  <span class="db-metric-value">{{ cp.remainingChapters }}</span>
+                  <span class="db-metric-label">Remaining</span>
+                </div>
+                <div class="db-metric">
+                  <span class="db-metric-value">{{ cp.totalChapters }}</span>
+                  <span class="db-metric-label">Total chapters</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="db-panel-foot">
+              <span class="lx-muted small">
+                <i class="bi bi-flag me-1"></i>{{ cp.remainingChapters === 0 ? 'Course complete' : cp.remainingChapters + ' chapters to go' }}
+              </span>
+              <button type="button" class="lx-btn lx-btn-primary lx-btn-sm" (click)="playCourse(cp.course, $event)">
+                Resume <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          } @else {
+            <div class="db-panel-body">
+              <div class="db-empty">
+                <span class="lx-icon-tile lx-tone-success"><i class="bi bi-check2-circle"></i></span>
+                <div>
+                  <div class="lx-row-title">You're all caught up</div>
+                  <p class="lx-row-meta mb-2">There are no courses in progress right now.</p>
+                  <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="setTab('learn')">View courses</button>
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- Live class -->
+      <div class="col-12 col-lg-5">
+        <section class="db-panel h-100">
+          <div class="db-panel-head">
+            <div>
+              <h2 class="lx-section-title">Live class</h2>
+              <p class="lx-section-subtitle">Your next scheduled session.</p>
+            </div>
+            <button type="button" class="lx-btn lx-btn-ghost lx-btn-sm" (click)="loadUpcomingLiveClasses()" title="Refresh schedule">
+              <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+          </div>
+
+          @if (isLoadingLiveClass()) {
+            <div class="db-panel-body">
+              <div class="lx-loading py-4">
+                <div class="spinner-border" role="status"></div>
+                <span>Checking schedule...</span>
+              </div>
+            </div>
+          } @else if (upcomingLiveClass(); as liveSession) {
+            <div class="db-panel-body">
+              <div class="d-flex align-items-start gap-3">
+                <span class="lx-icon-tile lx-tone-danger"><i class="bi bi-camera-video"></i></span>
+                <div class="flex-grow-1 lx-min-w-0">
+                  <h3 class="lx-row-title text-truncate" [title]="liveSession.title">{{ liveSession.title }}</h3>
+                  <p class="lx-row-meta">
+                    <i class="bi bi-person me-1"></i>{{ liveSession.instructor_name || 'Instructor' }}
+                  </p>
                 </div>
               </div>
 
-              <!-- Frequency & Alert Preferences -->
-              <div class="reminder-section-title">Alert Preferences</div>
-              <div class="reminder-card reminder-list mb-4">
-                <div class="reminder-list-row reminder-schedule-row">
-                  <i class="bi bi-arrow-repeat reminder-list-icon text-primary"></i>
-                  <label class="fw-bold text-white flex-grow-1" for="reminderSchedule">Reminder Schedule</label>
-                  <select id="reminderSchedule" class="form-select reminder-schedule-select" [(ngModel)]="reminderFrequency">
-                    @for (freq of reminderFrequencies; track freq) {
-                      <option [value]="freq">{{ freq }}</option>
+              <dl class="db-details">
+                <div>
+                  <dt>Time</dt>
+                  <dd>{{ formatClassTime(liveSession.start_time) }}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    @if (liveSession.status === 'live') {
+                      <span class="lx-badge lx-badge-danger"><span class="lx-dot danger"></span>Live now</span>
+                    } @else {
+                      <span class="lx-badge lx-badge-info">Scheduled</span>
                     }
-                  </select>
+                  </dd>
                 </div>
-                <div class="reminder-list-row">
-                  <i class="bi bi-volume-up-fill reminder-list-icon text-success"></i>
-                  <div class="flex-grow-1">
-                    <label class="fw-bold text-white d-block" for="soundSwitch">Sound Alerts</label>
-                    <small class="text-white-50">Play gentle chime when alert triggers</small>
+                @if (liveSession.attachments && liveSession.attachments.length > 0) {
+                  <div>
+                    <dt>Materials</dt>
+                    <dd>
+                      <a [href]="liveSession.attachments[0].file_url" target="_blank" rel="noopener" class="db-link">
+                        <i class="bi bi-paperclip"></i>{{ liveSession.attachments.length }} file{{ liveSession.attachments.length > 1 ? 's' : '' }}
+                      </a>
+                    </dd>
                   </div>
-                  <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="soundSwitch" [checked]="soundEnabled()" (change)="soundEnabled.set(!soundEnabled())">
+                }
+              </dl>
+            </div>
+
+            <div class="db-panel-foot">
+              <span class="lx-muted small">{{ liveSession.status === 'live' ? 'Session in progress' : 'Join when it starts' }}</span>
+              <button type="button" class="lx-btn lx-btn-sm" [ngClass]="liveSession.status === 'live' ? 'lx-btn-danger' : 'lx-btn-outline'" (click)="joinLiveClass(liveSession)">
+                {{ liveSession.status === 'live' ? 'Join now' : 'Open room' }} <i class="bi bi-box-arrow-up-right"></i>
+              </button>
+            </div>
+          } @else {
+            <div class="db-panel-body">
+              <div class="db-empty">
+                <span class="lx-icon-tile lx-tone-neutral"><i class="bi bi-calendar-x"></i></span>
+                <div>
+                  <div class="lx-row-title">No live class today</div>
+                  <p class="lx-row-meta mb-0">New sessions will appear here once scheduled.</p>
+                </div>
+              </div>
+            </div>
+            <div class="db-panel-foot">
+              <span class="lx-muted small">Check the full schedule</span>
+              <a routerLink="/live-classes" class="lx-btn lx-btn-outline lx-btn-sm">
+                Live classes <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+
+    <!-- Assessments -->
+    <section class="db-panel">
+      <div class="db-panel-head">
+        <div>
+          <h2 class="lx-section-title">Assessments</h2>
+          <p class="lx-section-subtitle">Tests and quizzes assigned to you.</p>
+        </div>
+        <button type="button" class="lx-btn lx-btn-ghost lx-btn-sm" (click)="setTab('learn')">
+          View all <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+
+      @if (allAssessments().length === 0) {
+        <div class="db-panel-body">
+          <div class="db-empty">
+            <span class="lx-icon-tile lx-tone-neutral"><i class="bi bi-clipboard-check"></i></span>
+            <div>
+              <div class="lx-row-title">No active assessments</div>
+              <p class="lx-row-meta mb-0">New assessments appear here as you progress through your chapters.</p>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="db-rows">
+          @for (item of allAssessments(); track item.id) {
+            <div class="db-row">
+              <span class="lx-icon-tile sm" [ngClass]="item.is_passed ? 'lx-tone-success' : (item.latest_score !== null ? 'lx-tone-warning' : 'lx-tone-neutral')">
+                <i class="bi" [ngClass]="item.is_passed ? 'bi-check2' : 'bi-clipboard'"></i>
+              </span>
+              <div class="flex-grow-1 lx-min-w-0">
+                <h3 class="lx-row-title text-truncate" [title]="item.title">{{ item.title }}</h3>
+                <p class="lx-row-meta text-truncate">
+                  {{ item.course_name || 'Assessment' }}@if (item.chapter_title) { · {{ item.chapter_title }} }@if (item.duration_minutes) { · {{ item.duration_minutes }} min }@if (item.questions_count) { · {{ item.questions_count }} questions }
+                </p>
+              </div>
+              <div class="d-flex align-items-center gap-3 ms-auto">
+                @if (item.is_passed) {
+                  <span class="lx-badge lx-badge-success">Passed · {{ item.latest_score | number:'1.0-1' }}%</span>
+                } @else if (item.latest_score !== null) {
+                  <span class="lx-badge lx-badge-warning">{{ item.latest_score | number:'1.0-1' }}% · needs {{ item.pass_percentage }}%</span>
+                } @else {
+                  <span class="lx-badge">Not started</span>
+                }
+                <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="openAssessmentFromProgress(item.id)">
+                  {{ item.latest_score !== null ? 'Retake' : 'Start' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- ================================================================ -->
+  <!-- MY COURSES                                                       -->
+  <!-- ================================================================ -->
+  @if (activeTab() === 'learn') {
+    <div class="lx-page-header">
+      <div>
+        <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-journal-bookmark-fill"></i></span><span class="lx-min-w-0">My Courses</span></h1>
+        <p class="lx-page-subtitle">Courses assigned to your account.</p>
+      </div>
+      <span class="lx-badge lx-badge-primary">{{ courses().length }} enrolled</span>
+    </div>
+
+    @if (isLoading()) {
+      <div class="lx-card">
+        <div class="lx-loading">
+          <div class="spinner-border" role="status"></div>
+          <span>Loading courses...</span>
+        </div>
+      </div>
+    } @else if (courses().length > 0) {
+      <div class="row g-3">
+        @for (c of courses(); track c.id; let i = $index) {
+          @let cp = courseProgressFor(c.id);
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="lx-ccard is-link lx-theme-{{ i % 6 }}" (click)="playCourse(c, $event)" [title]="'Open ' + c.name">
+              <div class="lx-ccard-body">
+                <div class="lx-ccard-head">
+                  <span class="lx-ccard-icon"><i class="bi bi-journal-bookmark-fill"></i></span>
+                  <div class="lx-min-w-0">
+                    <h3 class="lx-ccard-title text-truncate" [title]="c.name">{{ c.name }}</h3>
+                    <p class="lx-ccard-meta">{{ c.no_of_levels || 0 }} {{ c.no_of_levels === 1 ? 'level' : 'levels' }}</p>
                   </div>
                 </div>
-                <div class="reminder-list-row">
-                  <i class="bi bi-phone-vibrate-fill reminder-list-icon text-info"></i>
-                  <div class="flex-grow-1">
-                    <label class="fw-bold text-white d-block" for="vibrationSwitch">Vibration</label>
-                    <small class="text-white-50">Vibrate phone on reminder</small>
+
+                @if (courseLevelChips(c.id).length > 0) {
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    @for (chip of courseLevelChips(c.id); track chip.label) {
+                      <span class="lx-skill {{ chip.cls }}"><i class="bi {{ chip.icon }}"></i>{{ chip.label }}</span>
+                    }
                   </div>
-                  <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="vibrationSwitch" [checked]="vibrationEnabled()" (change)="vibrationEnabled.set(!vibrationEnabled())">
+                }
+
+                <div class="lx-ccard-progress-row">
+                  <span>{{ cp ? (cp.completedChapters + ' of ' + cp.totalChapters + ' chapters') : 'Not started' }}</span>
+                  <span class="lx-ccard-percent">{{ cp?.percentage || 0 }}%</span>
+                </div>
+                <div class="lx-ccard-progress"><div [style.width.%]="cp?.percentage || 0"></div></div>
+              </div>
+
+              <div class="lx-ccard-foot">
+                <span class="lx-ccard-status">
+                  @if ((cp?.percentage || 0) >= 100) {
+                    <i class="bi bi-check-circle-fill"></i> Completed
+                  } @else if ((cp?.percentage || 0) > 0) {
+                    <i class="bi bi-play-circle-fill"></i> In progress
+                  } @else {
+                    <i class="bi bi-stars"></i> Ready to start
+                  }
+                </span>
+                <button type="button" class="lx-ccard-btn" (click)="playCourse(c, $event); $event.stopPropagation()">
+                  {{ (cp?.percentage || 0) > 0 ? 'Continue' : 'Start course' }} <i class="bi bi-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="lx-card">
+        <div class="lx-empty">
+          <div class="lx-empty-icon"><i class="bi bi-journal-x"></i></div>
+          <div class="lx-empty-title">No courses yet</div>
+          <p class="lx-empty-text mb-0">Once courses are assigned to your account they will appear here.</p>
+        </div>
+      </div>
+    }
+
+    <div class="mt-4">
+      <app-learner-assessment [embedded]="true"></app-learner-assessment>
+    </div>
+  }
+
+  <!-- ================================================================ -->
+  <!-- PROGRESS                                                         -->
+  <!-- ================================================================ -->
+  @if (activeTab() === 'progress') {
+    <div class="lx-page-header">
+      <div>
+        <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-bar-chart-line-fill"></i></span><span class="lx-min-w-0">Progress</span></h1>
+        <p class="lx-page-subtitle">Your assessments, activities and course completion in one place.</p>
+      </div>
+      <div class="lx-tabs">
+        <button type="button" class="lx-tab" [class.active]="progressFilter() === 'all'" (click)="setProgressFilter('all')">Overview</button>
+        <button type="button" class="lx-tab" [class.active]="progressFilter() === 'assessments'" (click)="setProgressFilter('assessments')">Assessments ({{ allAssessments().length }})</button>
+        <button type="button" class="lx-tab" [class.active]="progressFilter() === 'games'" (click)="setProgressFilter('games')">Activities ({{ gamesList().length }})</button>
+        <button type="button" class="lx-tab" [class.active]="progressFilter() === 'courses'" (click)="setProgressFilter('courses')">Courses ({{ courses().length }})</button>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <div class="lx-stat-card tone-warning lx-card-link" (click)="setProgressFilter('assessments')">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Average assessment score</span>
+            <span class="lx-icon-tile sm lx-tone-warning"><i class="bi bi-clipboard-check"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ accuracyRate() }}%</div>
+          <div class="lx-progress mb-3"><div class="lx-progress-bar warning" [style.width.%]="accuracyRate()"></div></div>
+          <div class="lx-stat-card-foot justify-content-between">
+            <span>{{ quizzesPassed() }} / {{ totalAssessmentsCount() }} passed</span>
+            <span>{{ assessmentCompletionPercent() }}% attempted</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="lx-stat-card tone-danger lx-card-link" (click)="setProgressFilter('games')">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Activities average score</span>
+            <span class="lx-icon-tile sm lx-tone-danger"><i class="bi bi-controller"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ gamesAvgPercent() }}%</div>
+          <div class="lx-progress mb-3"><div class="lx-progress-bar danger" [style.width.%]="gamesAvgPercent()"></div></div>
+          <div class="lx-stat-card-foot justify-content-between">
+            <span>{{ gamesTotalStars() }} stars</span>
+            <span>{{ gamesPlayedCount() }} activity types played</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="lx-stat-card tone-success lx-card-link" (click)="setProgressFilter('courses')">
+          <div class="lx-stat-card-top">
+            <span class="lx-stat-label">Course completion</span>
+            <span class="lx-icon-tile sm lx-tone-success"><i class="bi bi-mortarboard"></i></span>
+          </div>
+          <div class="lx-stat-card-value">{{ overallCompletionPercentage() }}%</div>
+          <div class="lx-progress mb-3"><div class="lx-progress-bar success" [style.width.%]="overallCompletionPercentage()"></div></div>
+          <div class="lx-stat-card-foot justify-content-between">
+            <span>{{ lessonsFinished() }} / {{ totalLessonsCount() }} chapters</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (progressFilter() === 'all') {
+      <div class="row g-3 mb-4">
+        <!-- Level progress: real completed / total chapters per level -->
+        <div class="col-lg-6">
+          <div class="lx-card h-100">
+            <div class="lx-card-header">
+              <div>
+                <h2 class="lx-section-title">Level progress</h2>
+                <p class="lx-section-subtitle">Chapters completed in each level of your courses.</p>
+              </div>
+            </div>
+            @if (levelProgress().length === 0) {
+              <p class="lx-muted small mb-0">No levels assigned to your courses yet.</p>
+            } @else {
+              @for (lvl of levelProgress(); track lvl.level_id + '-' + lvl.course_name; let last = $last; let li = $index) {
+                <div class="lx-theme-{{ li % 6 }}" [class.mb-3]="!last">
+                  <div class="d-flex justify-content-between gap-2 small mb-1">
+                    <span class="fw-semibold text-truncate">{{ lvl.level_name }} <span class="lx-muted fw-normal">· {{ lvl.course_name }}</span></span>
+                    <span class="fw-bold text-nowrap">{{ lvl.completed }} / {{ lvl.total }}</span>
+                  </div>
+                  <div class="lx-ccard-progress"><div [style.width.%]="lvl.percentage"></div></div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Milestones: real counts -->
+        <div class="col-lg-6">
+          <div class="lx-card h-100">
+            <div class="lx-card-header">
+              <h2 class="lx-section-title">Milestones</h2>
+              <span class="lx-badge lx-badge-warning"><i class="bi bi-fire"></i>{{ streakDays() }} day streak</span>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="lx-milestone">
+                  <div class="lx-stat-value">{{ lessonsFinished() }}</div>
+                  <div class="lx-stat-meta">Chapters completed</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="lx-milestone">
+                  <div class="lx-stat-value">{{ gamesPlayedCount() }}</div>
+                  <div class="lx-stat-meta">Activity types played</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="lx-milestone">
+                  <div class="lx-stat-value">{{ assessmentsAttempted() }}</div>
+                  <div class="lx-stat-meta">Assessments attempted</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="lx-milestone">
+                  <div class="lx-stat-value">{{ quizzesPassed() }}</div>
+                  <div class="lx-stat-meta">Assessments passed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Assessment scores -->
+    @if (progressFilter() === 'all' || progressFilter() === 'assessments') {
+      <div class="lx-card mb-4">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title">Assessment scores</h2>
+            <p class="lx-section-subtitle">Average score: {{ accuracyRate() }}%</p>
+          </div>
+          <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="openAssessmentFromProgress()">
+            Go to assessments <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        @if (allAssessments().length === 0) {
+          <div class="lx-empty py-3">
+            <p class="lx-empty-text mb-0">No assessments available for your courses yet.</p>
+          </div>
+        } @else {
+          <div class="lx-table-wrap">
+            <table class="lx-table">
+              <thead>
+                <tr>
+                  <th>Assessment</th>
+                  <th class="d-none d-md-table-cell">Course</th>
+                  <th class="text-center">Score</th>
+                  <th class="text-center d-none d-sm-table-cell">Pass mark</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center d-none d-md-table-cell">Attempts</th>
+                  <th class="text-end"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (asm of allAssessments(); track asm.id) {
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ asm.title }}</div>
+                      <div class="lx-row-meta">{{ asm.duration_minutes ? asm.duration_minutes + ' min' : 'Untimed' }}</div>
+                    </td>
+                    <td class="d-none d-md-table-cell lx-muted">{{ asm.course_name || '—' }}</td>
+                    <td class="text-center fw-semibold">{{ asm.has_attempted ? asm.latest_score + '%' : '—' }}</td>
+                    <td class="text-center d-none d-sm-table-cell lx-muted">{{ asm.pass_percentage }}%</td>
+                    <td class="text-center">
+                      @if (asm.is_passed) {
+                        <span class="lx-badge lx-badge-success">Passed</span>
+                      } @else if (asm.has_attempted) {
+                        <span class="lx-badge lx-badge-danger">Needs practice</span>
+                      } @else {
+                        <span class="lx-badge">Not started</span>
+                      }
+                    </td>
+                    <td class="text-center d-none d-md-table-cell lx-muted">{{ asm.total_attempts || 0 }}</td>
+                    <td class="text-end">
+                      <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="openAssessmentFromProgress(asm.id)">
+                        {{ asm.is_passed ? 'Review' : (asm.has_attempted ? 'Retake' : 'Start') }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Activities -->
+    @if (progressFilter() === 'all' || progressFilter() === 'games') {
+      <div class="lx-card mb-4">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title">Activities</h2>
+            <p class="lx-section-subtitle">{{ gamesTotalStars() }} stars earned</p>
+          </div>
+          <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="openGameFromProgress()">
+            Open activities <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        @if (gamesList().length === 0) {
+          <div class="lx-empty py-3">
+            <p class="lx-empty-text mb-0">You haven't done any activities yet.</p>
+          </div>
+        } @else {
+          <div class="row g-3">
+            @for (game of gamesList(); track game.id; let gi = $index) {
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="lx-tile h-100 lx-theme-{{ gi % 6 }}">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h3 class="lx-row-title">{{ game.title }}</h3>
+                    <span class="lx-ccard-percent small">{{ game.best_score }}%</span>
+                  </div>
+                  <p class="lx-row-meta mb-3">
+                    @if (game.last_played_at) { Last played {{ game.last_played_at | date:'d MMM y' }} }
+                  </p>
+                  <div class="lx-ccard-progress mb-2"><div [style.width.%]="game.best_score"></div></div>
+                  <div class="d-flex justify-content-between lx-stat-meta">
+                    <span>XP earned: <strong class="text-dark">{{ game.xp_earned }}</strong></span>
+                    <span>{{ game.stars }} / 3 stars</span>
                   </div>
                 </div>
               </div>
             }
-
-            <button class="btn reminder-save-btn w-100" (click)="saveSettings()">
-              <i class="bi bi-check-circle-fill me-2"></i>Save Reminder &amp; Learning Goal
-            </button>
           </div>
+        }
+      </div>
+    }
+
+    <!-- Courses -->
+    @if (progressFilter() === 'all' || progressFilter() === 'courses') {
+      <div class="lx-card mb-4">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title">Course completion</h2>
+            <p class="lx-section-subtitle">{{ overallCompletionPercentage() }}% overall</p>
+          </div>
+        </div>
+
+        @if (allCoursesProgress().length === 0) {
+          <div class="lx-empty py-3">
+            <p class="lx-empty-text mb-0">No courses assigned yet.</p>
+          </div>
+        } @else {
+          <div class="lx-list">
+            @for (cp of allCoursesProgress(); track cp.id) {
+              <div class="lx-list-row flex-wrap">
+                <span class="lx-icon-tile sm lx-tone-success"><i class="bi bi-journal-text"></i></span>
+                <div class="flex-grow-1 lx-min-w-0" style="min-width: 180px;">
+                  <div class="d-flex justify-content-between gap-2">
+                    <h3 class="lx-row-title text-truncate">{{ cp.name }}</h3>
+                    <span class="fw-bold small">{{ cp.percentage }}%</span>
+                  </div>
+                  <div class="lx-progress my-2"><div class="lx-progress-bar success" [style.width.%]="cp.percentage"></div></div>
+                  <p class="lx-row-meta mb-0">{{ cp.completedChapters }} of {{ cp.totalChapters }} chapters · {{ cp.remainingChapters }} remaining</p>
+                </div>
+                <button type="button" class="lx-btn lx-btn-outline lx-btn-sm ms-auto" (click)="openCourseFromProgress(cp.course)">Resume</button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- ================================================================ -->
+  <!-- PROFILE                                                          -->
+  <!-- ================================================================ -->
+  @if (activeTab() === 'profile') {
+    <div class="lx-narrow">
+      <div class="lx-page-header">
+        <div>
+          <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-person-fill"></i></span><span class="lx-min-w-0">Profile</span></h1>
+          <p class="lx-page-subtitle">Your account, learning preferences and study reminders.</p>
+        </div>
+      </div>
+
+      @if (profileSavedNotice()) {
+        <div class="alert alert-success" role="alert">
+          <i class="bi bi-check-circle me-2"></i>Profile saved successfully.
+        </div>
+      }
+      @if (profileError()) {
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle me-2"></i>{{ profileError() }}
         </div>
       }
 
-    </div>
-  </main>
+      <div class="lx-card mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="lx-profile-avatar" aria-hidden="true">{{ (profileUsername() || learnerName() || 'L').charAt(0).toUpperCase() }}</div>
+          <div class="lx-min-w-0">
+            <h2 class="lx-row-title fs-5 text-truncate">{{ profileUsername() || learnerName() }}</h2>
+            @if (profileUsername()) {
+              <p class="lx-row-meta text-truncate">{{ learnerName() }}</p>
+            }
+          </div>
+        </div>
 
-  <!-- Settings saved toast, kept outside the animated tab so it stays fixed to the viewport -->
-  @if (settingsSavedNotice()) {
-    <div class="alert rounded-4 shadow reminder-toast" [ngClass]="settingsSaveFailed() ? 'alert-danger' : 'alert-success'" role="status">
-      <i class="bi me-2" [ngClass]="settingsSaveFailed() ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i> {{ settingsSavedMessage() }}
-    </div>
-  }
+        <div class="row g-3 mt-2">
+          <div class="col-6 col-md-3">
+            <div class="lx-milestone">
+              <div class="lx-stat-value">{{ learnerLevel() }}</div>
+              <div class="lx-stat-meta">Level</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="lx-milestone">
+              <div class="lx-stat-value">{{ effectiveStars() }}</div>
+              <div class="lx-stat-meta">XP</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="lx-milestone">
+              <div class="lx-stat-value">{{ effectiveStreak() }}</div>
+              <div class="lx-stat-meta">Day streak</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="lx-milestone">
+              <div class="lx-stat-value">{{ coins() }}</div>
+              <div class="lx-stat-meta">Coins</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  <!-- Lottie Achievement Modal -->
-  @if (showAchievementModal()) {
-  <div class="achievement-modal-overlay position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center z-3"
-    style="background: rgba(0,0,0,0.75); backdrop-filter: blur(12px);">
-    <div class="achievement-card text-center p-5 rounded-4 shadow-lg"
-      style="background: #FFF9C4; border: 6px solid #FBC02D; width: 90%; max-width: 440px;">
-      <ng-lottie [options]="achievementLottieOptions" style="width: 170px; height: 170px; margin: 0 auto;"></ng-lottie>
-      <h2 class="fw-bold text-dark mb-2 mt-3" style="font-family: 'Fredoka', sans-serif;">Great Job!</h2>
-      <p class="fs-6 text-secondary mb-4">You have achieved points on your learning journey! Keep going!</p>
-      <button class="btn btn-success btn-lg rounded-pill px-5 py-2 fw-bold shadow" (click)="showAchievementModal.set(false)">
-        Awesome!
-      </button>
+      <div class="lx-card mb-3">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title">Account details</h2>
+            <p class="lx-section-subtitle">Your name and email address.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="lx-label" for="profileNameInput">Name</label>
+            <input id="profileNameInput" type="text" maxlength="255" class="form-control lx-input" [(ngModel)]="profileName">
+          </div>
+          <div class="col-md-6">
+            <label class="lx-label" for="profileEmailInput">Email</label>
+            <input id="profileEmailInput" type="email" class="form-control lx-input" [(ngModel)]="profileEmail">
+          </div>
+        </div>
+        <div class="lx-card-footer">
+          <span class="lx-muted small">Changes apply to your learner account.</span>
+          <button type="button" class="lx-btn lx-btn-primary" [disabled]="profileSaving()" (click)="saveProfile()">
+            <i class="bi bi-check2"></i>{{ profileSaving() ? 'Saving...' : 'Save changes' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="lx-card mb-3">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title">Learning preferences</h2>
+            <p class="lx-section-subtitle">How you appear and what you are learning.</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="lx-label">Display name</label>
+            <input type="text" class="form-control lx-input" [(ngModel)]="learnerName">
+          </div>
+          <div class="col-md-6">
+            <label class="lx-label">Target language</label>
+            <select class="form-select lx-input" [(ngModel)]="targetLanguage">
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Tamil">Tamil (தமிழ்)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="lx-card">
+        <div class="lx-card-header">
+          <div>
+            <h2 class="lx-section-title"><label for="notifSwitch" class="m-0">Daily practice reminders</label></h2>
+            <p class="lx-section-subtitle">Get a reminder to practise every day.</p>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="notifSwitch" [checked]="notificationsEnabled()" (change)="notificationsEnabled.set(!notificationsEnabled())">
+          </div>
+        </div>
+
+        @if (!notificationsEnabled()) {
+          <p class="lx-muted small mb-0"><i class="bi bi-bell-slash me-1"></i>Reminders are turned off.</p>
+        }
+
+        @if (notificationsEnabled()) {
+          <div class="mb-4">
+            <div class="lx-label">Daily goal</div>
+            <div class="d-flex flex-wrap gap-2">
+              @for (goal of dailyGoalOptions; track goal.mins) {
+                <button type="button" class="lx-chip" [class.selected]="dailyGoal() === goal.mins" [attr.aria-pressed]="dailyGoal() === goal.mins" (click)="dailyGoal.set(goal.mins)">
+                  {{ goal.mins }} min
+                  <span class="lx-chip-sub">{{ goal.badge }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-2">
+              <div>
+                <div class="lx-label mb-1">Reminder time</div>
+                <div class="lx-stat-value">{{ reminderTime() }}</div>
+              </div>
+              <div>
+                <label class="lx-label" for="customReminderTime">Custom time</label>
+                <input id="customReminderTime" type="time" class="form-control lx-input" [value]="reminderTime24h()" (change)="setCustomReminderTime($any($event.target).value)">
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              @for (time of reminderTimePresets; track time) {
+                <button type="button" class="lx-chip" [class.selected]="reminderTime() === time" [attr.aria-pressed]="reminderTime() === time" (click)="reminderTime.set(time)">{{ time }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="lx-list">
+            <div class="lx-list-row">
+              <i class="bi bi-arrow-repeat lx-muted"></i>
+              <label class="lx-row-title flex-grow-1" for="reminderSchedule">Schedule</label>
+              <select id="reminderSchedule" class="form-select lx-input w-auto" [(ngModel)]="reminderFrequency">
+                @for (freq of reminderFrequencies; track freq) {
+                  <option [value]="freq">{{ freq }}</option>
+                }
+              </select>
+            </div>
+            <div class="lx-list-row">
+              <i class="bi bi-volume-up lx-muted"></i>
+              <div class="flex-grow-1">
+                <label class="lx-row-title d-block" for="soundSwitch">Sound</label>
+                <p class="lx-row-meta mb-0">Play a chime with the reminder.</p>
+              </div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="soundSwitch" [checked]="soundEnabled()" (change)="soundEnabled.set(!soundEnabled())">
+              </div>
+            </div>
+            <div class="lx-list-row">
+              <i class="bi bi-phone-vibrate lx-muted"></i>
+              <div class="flex-grow-1">
+                <label class="lx-row-title d-block" for="vibrationSwitch">Vibration</label>
+                <p class="lx-row-meta mb-0">Vibrate your phone with the reminder.</p>
+              </div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="vibrationSwitch" [checked]="vibrationEnabled()" (change)="vibrationEnabled.set(!vibrationEnabled())">
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="lx-card-footer">
+          <span class="lx-muted small">Saves your preferences and reminders.</span>
+          <button type="button" class="lx-btn lx-btn-primary" (click)="saveSettings()">
+            <i class="bi bi-check2"></i> Save settings
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
   }
 
 </div>
+
+<!-- Settings saved toast -->
+@if (settingsSavedNotice()) {
+  <div class="alert shadow lx-toast" [ngClass]="settingsSaveFailed() ? 'alert-danger' : 'alert-success'" role="status">
+    <i class="bi me-2" [ngClass]="settingsSaveFailed() ? 'bi-exclamation-triangle' : 'bi-check-circle'"></i>{{ settingsSavedMessage() }}
+  </div>
+}

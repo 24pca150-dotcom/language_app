@@ -188,25 +188,27 @@ export const routes: Routes = [
     redirectTo: 'learn/dashboard',
     pathMatch: 'full'
   },
-  { 
-    path: 'learn/assessments', 
-    component: LearnerDashboard, 
-    canActivate: [roleGuard(['student', 'super_admin', 'admin', 'staff']), cloudTransitionGuard] 
-  },
-  { 
-    path: 'learn/assessment', 
-    redirectTo: 'learn/assessments',
+  // Assessments are shown inside My Courses
+  {
+    path: 'learn/assessments',
+    redirectTo: 'learn/courses',
     pathMatch: 'full'
   },
-  { 
-    path: 'learn/badges', 
-    component: LearnerDashboard, 
-    canActivate: [roleGuard(['student', 'super_admin', 'admin', 'staff']), cloudTransitionGuard] 
+  {
+    path: 'learn/assessment',
+    redirectTo: 'learn/courses',
+    pathMatch: 'full'
   },
-  { 
-    path: 'learn/achievements', 
-    component: LearnerDashboard, 
-    canActivate: [roleGuard(['student', 'super_admin', 'admin', 'staff']), cloudTransitionGuard] 
+  // Achievements page was removed; old links go to the dashboard
+  {
+    path: 'learn/badges',
+    redirectTo: 'learn/dashboard',
+    pathMatch: 'full'
+  },
+  {
+    path: 'learn/achievements',
+    redirectTo: 'learn/dashboard',
+    pathMatch: 'full'
   },
   { 
     path: 'learn/progress', 
@@ -218,10 +220,11 @@ export const routes: Routes = [
     component: LearnerDashboard, 
     canActivate: [roleGuard(['student', 'super_admin', 'admin', 'staff']), cloudTransitionGuard] 
   },
-  { 
-    path: 'learn/settings', 
-    component: LearnerDashboard, 
-    canActivate: [roleGuard(['student', 'super_admin', 'admin', 'staff']), cloudTransitionGuard] 
+  // Settings now live inside the Profile page
+  {
+    path: 'learn/settings',
+    redirectTo: 'learn/profile',
+    pathMatch: 'full'
   },
   { 
     path: 'learn/play/:courseId', 

@@ -8,7 +8,7 @@
         </span>
         Live Classes & Study Materials
       </h2>
-      <p class="text-secondary mb-0">Schedule live interactive classes and attach PDFs, videos, images, or audio materials.</p>
+      <p class="text-secondary mb-0">{{ authService.hasRole(['super_admin', 'admin', 'staff']) ? 'Schedule live interactive classes and attach PDFs, videos, images, or audio materials.' : 'Join your scheduled classes and open the study materials.' }}</p>
     </div>
     
     @if (authService.hasRole(['super_admin', 'admin', 'staff']) && (liveClasses().length > 0 || showForm())) {
@@ -382,7 +382,7 @@
             <i class="bi bi-camera-video text-secondary opacity-50 display-4"></i>
           </div>
           <h4 class="fw-bold text-dark mb-1">No Live Classes Found</h4>
-          <p class="text-secondary mb-3">There are no live classes under this filter. Click the button below to schedule one.</p>
+          <p class="text-secondary mb-3">There are no live classes under this filter.{{ authService.hasRole(['super_admin', 'admin', 'staff']) ? ' Click the button below to schedule one.' : ' New sessions will appear here once your teacher schedules them.' }}</p>
           @if (authService.hasRole(['super_admin', 'admin', 'staff'])) {
             <button class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" (click)="showForm.set(true)">
               <i class="bi bi-plus-lg me-1"></i> Schedule First Live Class

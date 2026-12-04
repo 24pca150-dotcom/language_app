@@ -558,7 +558,7 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
 
       // Word Text
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px "Segoe UI", Roboto, sans-serif';
+      ctx.font = 'bold 15px "Times New Roman", Times, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(a.text, 0, 0);
@@ -630,11 +630,11 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
 
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 22px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.fillText('🚀 Space Word Defender', canvas.width / 2, canvas.height / 2 - 35);
 
-    ctx.font = '13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = '13px "Times New Roman", Times, serif';
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('Move Left & Right • Space to Fire Lasers!', canvas.width / 2, canvas.height / 2 - 8);
     ctx.fillText('Shoot the correct answer alien pod', canvas.width / 2, canvas.height / 2 + 15);

@@ -35,3 +35,8 @@ app-activity-balloon-pop {
   justify-content: center;
   overflow: hidden;
 }
+
+/* Match activity uses the full width of the stage so it fits without scrolling */
+app-activity-match {
+  width: 100%;
+}

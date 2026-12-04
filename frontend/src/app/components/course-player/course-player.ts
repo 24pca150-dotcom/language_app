@@ -20,8 +20,6 @@ import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-
 import { CourseService } from '../../services/course';
 import { KidsDashboard } from '../kids-dashboard/kids-dashboard';
 import { KidsLessonPlayer } from '../kids-lesson-player/kids-lesson-player';
-import confetti from 'canvas-confetti';
-import { gsap } from 'gsap';
 import { AudioService } from '../../services/audio.service';
 import { AuthService } from '../../services/auth';
 
@@ -75,17 +73,6 @@ export class CoursePlayer implements OnInit, OnDestroy {
 
   // ⚡ Memory cache for instant chapter loading (0ms latency on revisiting or clicking)
   private static chapterCache = new Map<number, any>();
-
-  // 🌿 Left Navigation Sidebar Sliding State (Auto-collapsed on course player page)
-  isNavSidebarOpen = signal<boolean>(false);
-
-  toggleNavSidebar() {
-    this.isNavSidebarOpen.update(v => !v);
-  }
-
-  closeNavSidebar() {
-    this.isNavSidebarOpen.set(false);
-  }
 
   constructor() {
     // Keep highestStepIndex synchronized with the maximum reached index
@@ -653,42 +640,14 @@ export class CoursePlayer implements OnInit, OnDestroy {
       this.activityFeedbackState.set(event.isCorrect ? 'correct' : 'incorrect');
       if (event.isCorrect) {
         this.audioService.playSuccess();
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.8 },
-          colors: ['#4ade80', '#fcd34d', '#3b82f6']
-        });
 
         this.coins.update(c => c + 5);
         this.xp.update(x => x + 10);
         this.isStepCompleted.set(true);
-
-        setTimeout(() => {
-          gsap.fromTo('.stat-badge',
-            { scale: 1.3, boxShadow: '0 0 20px #fcd34d' },
-            { scale: 1, boxShadow: 'none', duration: 0.8, ease: 'elastic.out(1, 0.3)', stagger: 0.1 }
-          );
-
-          gsap.fromTo('.mascot-happy',
-            { y: 50, scaleY: 0.7, rotation: -15 },
-            { y: 0, scaleY: 1.1, rotation: 10, duration: 0.6, ease: 'back.out(1.7)' }
-          );
-          gsap.to('.mascot-happy', {
-            y: -8, rotation: 0, scaleY: 1, duration: 1.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.6
-          });
-        }, 50);
       } else {
         this.audioService.playError();
         this.hearts.update(h => Math.max(0, h - 1));
 
-        setTimeout(() => {
-          gsap.fromTo('.mascot-sad',
-            { x: -15, rotation: -20 },
-            { x: 15, rotation: 20, duration: 0.1, repeat: 5, yoyo: true, ease: 'sine.inOut' }
-          );
-          gsap.to('.mascot-sad', { x: 0, rotation: 0, duration: 0.3, delay: 0.6 });
-        }, 50);
         if (this.hearts() === 0) {
           this.showGameOver.set(true);
         }
@@ -775,18 +734,6 @@ export class CoursePlayer implements OnInit, OnDestroy {
     }
   }
 
-  logout() {
-    this.authService.logout().subscribe({
-      complete: () => {
-        window.location.href = '/login';
-      },
-      error: () => {
-        this.authService.clearSession();
-        window.location.href = '/login';
-      }
-    });
-  }
-
 
   ngOnDestroy() { }
 
@@ -795,34 +742,9 @@ export class CoursePlayer implements OnInit, OnDestroy {
     // This method only handles celebration and navigation.
     this.audioService.playSuccess();
 
-    const duration = 3 * 1000;
-    const end = Date.now() + duration;
-
-    const frame = () => {
-      confetti({
-        particleCount: 5,
-        angle: 60,
-        spread: 55,
-        origin: { x: 0 },
-        colors: ['#4ade80', '#fcd34d', '#3b82f6', '#ec4899', '#8b5cf6']
-      });
-      confetti({
-        particleCount: 5,
-        angle: 120,
-        spread: 55,
-        origin: { x: 1 },
-        colors: ['#4ade80', '#fcd34d', '#3b82f6', '#ec4899', '#8b5cf6']
-      });
-
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      }
-    };
-    frame();
-
     setTimeout(() => {
       this.goToMap();
-    }, 3500);
+    }, 1200);
   }
 
   completeActiveChapterAndGoToMap() {

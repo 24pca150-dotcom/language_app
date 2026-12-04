@@ -1,233 +1,42 @@
-<div class="langnest-shell d-flex w-100 position-relative overflow-hidden" style="height: 100vh;">
+<div class="cp-root" [class.cp-lesson]="currentView() === 'content'">
 
-  <!-- 🌿 SLIDING LEFT SIDEBAR (Collapsed by default on this page, slides out when arrow is clicked) -->
-  <aside class="langnest-sidebar d-flex flex-column p-3" [class.player-sidebar-open]="isNavSidebarOpen()"
-    [class.player-sidebar-collapsed]="!isNavSidebarOpen()">
-    <!-- Brand / Logo -->
-    <div class="brand-block d-flex align-items-center justify-content-between mb-3">
-      <div class="d-flex align-items-center gap-3">
-        <div class="logo-box d-flex align-items-center justify-content-center rounded-3">
-          <i class="bi bi-journal-bookmark-fill text-warning fs-4"></i>
-        </div>
-        <div>
-          <h3 class="fw-bold text-white mb-0 fs-5 letter-spacing-tight">LangNest</h3>
-          <span class="text-white-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Learn • Practice •
-            Grow</span>
-        </div>
-      </div>
-      <!-- Close arrow button inside sidebar -->
-      <button class="btn btn-sm text-white-50 p-1 border-0 hover-text-white" (click)="closeNavSidebar()"
-        title="Close Navigation Menu">
-        <i class="bi bi-chevron-left fs-5"></i>
-      </button>
+  <!-- Progression notice -->
+  @if (showMascotWarning()) {
+    <div class="cp-notice" role="alert">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>{{ mascotWarning() }}</span>
     </div>
-
-    <!-- Navigation Items -->
-    <nav class="sidebar-nav d-flex flex-column gap-1 mt-2 flex-grow-1">
-      <a class="nav-item-btn" routerLink="/learn/dashboard">
-        <div class="game-nav-icon game-icon-home">
-          <i class="bi bi-house-door-fill"></i>
-        </div>
-        <span>Home</span>
-      </a>
-
-      <a class="nav-item-btn active" routerLink="/learn/courses">
-        <div class="game-nav-icon game-icon-learn">
-          <i class="bi bi-book-half"></i>
-        </div>
-        <span>Learn</span>
-      </a>
-
-      <a class="nav-item-btn" routerLink="/learn/games">
-        <div class="game-nav-icon game-icon-games">
-          <i class="bi bi-controller"></i>
-        </div>
-        <span>Games</span>
-      </a>
-
-      <a class="nav-item-btn" routerLink="/learn/profile">
-        <div class="game-nav-icon game-icon-profile">
-          <i class="bi bi-person-fill"></i>
-        </div>
-        <span>Profile</span>
-      </a>
-
-      <a class="nav-item-btn" routerLink="/learn/assessments">
-        <div class="game-nav-icon game-icon-assessments">
-          <i class="bi bi-clipboard-check-fill"></i>
-        </div>
-        <span>Assessments</span>
-      </a>
-
-
-      <a class="nav-item-btn" routerLink="/learn/progress">
-        <div class="game-nav-icon game-icon-progress">
-          <i class="bi bi-bar-chart-fill"></i>
-        </div>
-        <span>Progress</span>
-      </a>
-
-      <a class="nav-item-btn" routerLink="/learn/settings">
-        <div class="game-nav-icon game-icon-settings">
-          <i class="bi bi-gear-fill"></i>
-        </div>
-        <span>Settings</span>
-      </a>
-    </nav>
-    <!-- Navigation Items End -->
-
-    <!-- 🚪 Logout Button (at bottom of sidebar) -->
-    <div class="sidebar-footer mt-auto pt-3">
-      <button class="nav-item-btn btn-logout-sidebar w-100" (click)="logout()">
-        <div class="game-nav-icon game-icon-logout">
-          <i class="bi bi-box-arrow-right"></i>
-        </div>
-        <span>Logout</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Sliding Backdrop when sidebar is open on this page -->
-  @if (isNavSidebarOpen()) {
-  <div class="player-nav-backdrop" (click)="closeNavSidebar()"></div>
   }
 
-  <!-- 🎮 COURSE PLAYER MAIN WORKSPACE (Scenic study room with dark theme) -->
-  <main class="course-player-main flex-grow-1 position-relative h-100 overflow-hidden">
-
-    <!-- Mascot Progression Warning Bubble -->
-    @if (showMascotWarning()) {
-    <div
-      class="mascot-warning-toast position-fixed top-0 start-50 translate-middle-x mt-5 p-3 rounded-4 shadow-lg border border-3 border-danger d-flex align-items-center gap-3 animate-pop-in z-5"
-      style="background: #FFF9C4; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important;">
-      <div style="font-size: 2.2rem;">🦉</div>
-      <div>
-        <p class="mb-0 fw-bold text-dark fs-6" style="line-height: 1.3;">{{ mascotWarning() }}</p>
+  @if (!courseStructure()) {
+    <div class="lx-page">
+      <div class="lx-card">
+        <div class="lx-loading">
+          <div class="spinner-border" role="status"></div>
+          <span>Loading course...</span>
+        </div>
       </div>
     </div>
-    }
+  }
 
-    <!-- Mascot Loader when Course Structure is loading -->
-    @if (!courseStructure()) {
-      <div class="d-flex flex-column align-items-center justify-content-center h-100 text-center p-4">
-        <div class="mascot-loading-wrapper mb-3 animate-bounce">
-          <img src="/assets/images/mascot.png" alt="Loading Mascot" style="width: 140px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));">
-        </div>
-        <h3 class="mascot-loading-title animate-pulse text-dark" style="color: #0f172a !important;">Loading course adventure...</h3>
-        <p class="text-secondary small">Gathering lessons and chapter paths for you!</p>
-      </div>
-    }
-
-    <!-- DASHBOARD VIEW: Green Game World Map with Winding SVG Path & Chapter Nodes -->
-    @if (courseStructure() && (currentView() === 'levels' || currentView() === 'map')) {
+  <!-- Levels & chapters -->
+  @if (courseStructure() && (currentView() === 'levels' || currentView() === 'map')) {
     <app-kids-dashboard [structure]="courseStructure()" [currentView]="currentView()" [activeLevelId]="activeLevelId()"
       [activeChapterId]="activeChapterId()" [completedLevels]="completedLevelIds()"
       [completedChapters]="completedChapterIds()" (selectLevel)="selectLevel($event)"
       (selectChapterNode)="selectChapterNode($event)" (backToLevels)="goToLevels()" (backToCourses)="goBack()">
     </app-kids-dashboard>
-    }
+  }
 
-    <!-- LESSON PLAYER OVERLAY -->
-    @if (currentView() === 'content') {
+  <!-- Lesson player -->
+  @if (currentView() === 'content') {
     <app-kids-lesson-player [lessonSequence]="lessonSequence()" [currentStepIndex]="currentStepIndex()"
       [highestStepIndex]="highestStepIndex()" [isChapterCompleted]="isChapterCompleted(activeChapterId() || 0)"
       [lessonFinished]="lessonFinished()" [showGameOver]="showGameOver()" [hearts]="hearts()" [xp]="xp()"
       [coins]="coins()" [activityFeedbackState]="activityFeedbackState()" [courseId]="courseId()" [activeChapterId]="activeChapterId()" (quit)="goToMap()" (retry)="retryActivity()"
       (finish)="finishLesson()" (stepCompleted)="handleStepCompleted($event)" (nextStep)="nextLessonStep()"
       (prevStep)="prevLessonStep()" (activityAnswered)="onActivityAnswered($event)"
-      (continueFeedback)="continueFromFeedback()" (jumpToStep)="currentStepIndex.set($event)"
-      (toggleNavMenu)="toggleNavSidebar()">
+      (continueFeedback)="continueFromFeedback()" (jumpToStep)="currentStepIndex.set($event)">
     </app-kids-lesson-player>
-    }
-
-    <!-- Top HUD on Map View (Back to Levels & Fullscreen) -->
-    @if (currentView() === 'map') {
-      <header class="course-map-top-bar position-absolute top-0 start-0 w-100 d-flex justify-content-between align-items-center pe-none" style="z-index: 1050;">
-        <!-- Left Navigation Action: Compact Circular Back Button -->
-        <div class="pe-auto">
-          <button
-            class="btn btn-warning rounded-circle shadow-md border border-2 border-white text-dark d-flex align-items-center justify-content-center hover-lift"
-            style="width: 36px; height: 36px; padding: 0;"
-            (click)="goBack()"
-            title="Back to Levels">
-            <i class="bi bi-arrow-left fw-bold fs-5"></i>
-          </button>
-        </div>
-
-        <!-- Right Action: Fullscreen Button -->
-        <div class="pe-auto">
-          <button class="btn btn-primary rounded-circle shadow-sm d-flex align-items-center justify-content-center hover-lift"
-            style="width: 36px; height: 36px; border: 2px solid white; padding: 0;" (click)="toggleFullscreen()"
-            title="Fullscreen">
-            <i class="bi" [ngClass]="isFullscreen() ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen'"
-              style="font-size: 0.95rem;"></i>
-          </button>
-        </div>
-      </header>
-    }
-
-    <!-- 🎮 FLOATING DOCK LEFT (4 Buttons: Home, Learn, Games, Profile) -->
-    @if (currentView() !== 'content') {
-      <aside class="floating-dock dock-left" aria-label="Learning Navigation">
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-home text-decoration-none" routerLink="/learn/dashboard" title="Home">
-            <i class="bi bi-house-door-fill"></i>
-          </a>
-          <a routerLink="/learn/dashboard" class="dock-label text-decoration-none">Home</a>
-        </div>
-
-        <div class="dock-item active">
-          <a class="floating-game-btn game-icon-learn text-decoration-none active" routerLink="/learn/courses" title="Learn">
-            <i class="bi bi-book-half"></i>
-          </a>
-          <a routerLink="/learn/courses" class="dock-label text-decoration-none">Learn</a>
-        </div>
-
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-games text-decoration-none" routerLink="/learn/games" title="Games">
-            <i class="bi bi-controller"></i>
-          </a>
-          <a routerLink="/learn/games" class="dock-label text-decoration-none">Games</a>
-        </div>
-
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-profile text-decoration-none" routerLink="/learn/profile" title="Profile">
-            <i class="bi bi-person-fill"></i>
-          </a>
-          <a routerLink="/learn/profile" class="dock-label text-decoration-none">Profile</a>
-        </div>
-      </aside>
-
-      <!-- 🎮 FLOATING DOCK RIGHT (4 Buttons: Assessments, Progress, Settings, Logout) -->
-      <aside class="floating-dock dock-right" aria-label="Account Navigation">
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-assessments text-decoration-none" routerLink="/learn/assessments" title="Assessments">
-            <i class="bi bi-clipboard-check-fill"></i>
-          </a>
-          <a routerLink="/learn/assessments" class="dock-label text-decoration-none">Assessments</a>
-        </div>
-
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-progress text-decoration-none" routerLink="/learn/progress" title="Progress">
-            <i class="bi bi-bar-chart-fill"></i>
-          </a>
-          <a routerLink="/learn/progress" class="dock-label text-decoration-none">Progress</a>
-        </div>
-
-        <div class="dock-item">
-          <a class="floating-game-btn game-icon-settings text-decoration-none" routerLink="/learn/settings" title="Settings">
-            <i class="bi bi-gear-fill"></i>
-          </a>
-          <a routerLink="/learn/settings" class="dock-label text-decoration-none">Settings</a>
-        </div>
-
-        <div class="dock-item" (click)="logout()">
-          <button class="floating-game-btn game-icon-logout" title="Logout">
-            <i class="bi bi-box-arrow-right"></i>
-          </button>
-          <span class="dock-label">Logout</span>
-        </div>
-      </aside>
-    }
-  </main>
+  }
 </div>

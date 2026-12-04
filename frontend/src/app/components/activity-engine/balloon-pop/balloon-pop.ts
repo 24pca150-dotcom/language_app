@@ -483,7 +483,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
       // Text inside balloon
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px "Segoe UI", Roboto, sans-serif';
+      ctx.font = 'bold 15px "Times New Roman", Times, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
@@ -505,11 +505,11 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 22px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.fillText('🎈 Balloon Word Pop', canvas.width / 2, canvas.height / 2 - 35);
 
-    ctx.font = '13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = '13px "Times New Roman", Times, serif';
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText('Tap floating balloons to pop correct words!', canvas.width / 2, canvas.height / 2 - 8);
     ctx.fillText("Don't let target balloons escape into the clouds", canvas.width / 2, canvas.height / 2 + 15);

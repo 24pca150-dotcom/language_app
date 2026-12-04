@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -9,11 +9,13 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 
 import { CloudTransitionComponent } from './components/cloud-transition/cloud-transition';
+import { LearnerShellService } from './services/learner-shell.service';
+import { NotificationBellComponent } from './components/notification-bell/notification-bell';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, TranslateModule, CloudTransitionComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, TranslateModule, CloudTransitionComponent, NotificationBellComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -26,11 +28,24 @@ export class App implements OnInit {
   public loaderService = inject(LoaderService);
   private http = inject(HttpClient);
   private router = inject(Router);
+  protected learnerShell = inject(LearnerShellService);
 
   currentLang = signal('en');
   isSidebarOpen = signal(false);
   tenantBranding = signal<any>(null);
   isAdventureView = signal(false);
+  currentPath = signal('');
+
+  /** "My Courses" stays highlighted while a course is open in the player. */
+  isCoursesActive = computed(() => {
+    const path = this.currentPath();
+    return path === '/learn/courses' || path.startsWith('/learn/play/') || /^\/learn\/\d+/.test(path);
+  });
+
+  userInitial(): string {
+    const name: string = this.authService.getUser()?.name || 'L';
+    return name.trim().charAt(0).toUpperCase() || 'L';
+  }
 
   ngOnInit() {
     const savedLang = localStorage.getItem('userLang') || 'en';
@@ -96,6 +111,8 @@ export class App implements OnInit {
 
   private checkRoute(url: string) {
     const path = url.split('?')[0];
+    this.currentPath.set(path);
+    this.learnerShell.close();
     const isAdv = (
       path === '/learn' || 
       path.startsWith('/learn/') || 

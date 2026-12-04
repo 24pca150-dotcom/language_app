@@ -1,448 +1,292 @@
-<div
-  class="lesson-player w-100 h-100 lesson-bg-pattern d-flex flex-column position-absolute top-0 start-0 z-3 animate-slide-up overflow-hidden"
-  [class.steps-drawer-collapsed]="isStepsDrawerCollapsed()">
+<div class="lp-root">
 
-  <!-- Floating Top Buttons when steps are collapsed -->
-  @if (isStepsDrawerCollapsed()) {
-  <div class="position-absolute d-flex align-items-center gap-2 pe-auto" style="top: 16px; left: 16px; z-index: 1050;">
-    <!-- Menu Toggle Arrow Button -->
-    <button class="btn btn-dark rounded-circle shadow-md hover-lift d-flex align-items-center justify-content-center"
-      style="width: 42px; height: 42px; background: #0B192C; border: 1.5px solid #FFC727;"
-      (click)="toggleNavMenu.emit()" title="Open Main Navigation Menu">
-      <i class="bi bi-arrow-right-short fw-bold text-warning fs-4"></i>
-    </button>
-
-    <!-- Quit Button -->
-    <button
-      class="btn rounded-circle shadow-md hover-lift d-flex align-items-center justify-content-center border border-1 border-white border-opacity-25"
-      style="width: 42px; height: 42px; background: rgba(11, 25, 44, 0.85); backdrop-filter: blur(10px);" (click)="goToMap()" title="Back to Map">
-      <i class="bi bi-x-lg fw-bold text-white fs-6"></i>
-    </button>
-
-    <!-- Expand Steps Drawer Arrow Button -->
-    <button
-      class="btn btn-warning rounded-pill shadow-md hover-lift d-flex align-items-center gap-2 px-3 py-2 fw-bold text-dark border border-1 border-white border-opacity-25"
-      (click)="toggleStepsDrawer()" title="Show Adventure Steps">
-      <i class="bi bi-chevron-right fw-bold"></i>
-      <span>Steps 🗺️</span>
-    </button>
-  </div>
-  }
-
-  <!-- Top HUD (Floating widgets) -->
-  <header class="position-absolute top-0 start-0 w-100 h-100 pe-none kids-header-hud" style="z-index: 1000;">
-    <!-- Quit Button (Floating Top Left) -->
-    <button
-      class="btn rounded-circle shadow-lg position-absolute d-flex align-items-center justify-content-center border border-1 border-white border-opacity-25 hover-lift pe-auto kids-quit-btn"
-      [class.d-lg-none]="isSidebarOpen()"
-      (click)="goToMap()" title="Quit to Map">
-      <i class="bi bi-x-lg fw-bold text-white"></i>
-    </button>
-
-    <!-- Expand Sidebar Button (Floating Top Left - Desktop Only) -->
-    @if (!isSidebarOpen() && !showGameOver() && !lessonFinished()) {
-    <button
-      class="btn rounded-circle shadow-lg position-absolute d-none d-lg-flex align-items-center justify-content-center border border-1 border-white border-opacity-25 hover-lift pe-auto"
-      style="width: 45px; height: 45px; top: 15px; left: 70px; z-index: 1100; background: rgba(11, 25, 44, 0.85); backdrop-filter: blur(10px);" (click)="toggleSidebar()"
-      title="Expand Sidebar">
-      <i class="bi bi-chevron-right fw-bold text-white fs-5"></i>
-    </button>
-    }
-  </header>
-
-  <!-- Main Layout Body -->
-  <div class="flex-grow-1 d-flex overflow-hidden w-100" style="min-height: 0;">
-    <!-- Sidebar: Kids Lesson steps list - Dark Glass Theme -->
-    <aside class="kids-sidebar-steps d-none d-lg-block border-end border-0"
-      [class.steps-collapsed]="isStepsDrawerCollapsed()"
-      style="width: 280px; z-index: 10; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden;">
-      <!-- Sidebar Fixed Header (Aligned with top HUD height) -->
-      <div class="p-3 border-bottom border-0 d-flex align-items-center justify-content-between kids-sidebar-header"
-        style="height: 85px;">
-        <div class="d-flex align-items-center gap-2">
-          <!-- Main Menu Arrow Button -->
-          <button
-            class="btn btn-dark rounded-circle shadow-sm hover-lift d-flex align-items-center justify-content-center flex-shrink-0"
-            style="width: 38px; height: 38px; background: #0B192C; border: 1.5px solid #FFC727;"
-            (click)="toggleNavMenu.emit()" title="Open Main Navigation Menu">
-            <i class="bi bi-arrow-right-short fw-bold text-warning fs-5"></i>
+  <!-- ============================================================ -->
+  <!-- STEPS PANEL (desktop)                                        -->
+  <!-- ============================================================ -->
+  @if (!isStepsDrawerCollapsed()) {
+    <aside class="lp-steps d-none d-lg-flex" aria-label="Lesson steps">
+      <div class="lp-steps-header">
+        @if (shell.collapsed()) {
+          <button type="button" class="lp-icon-btn" (click)="showMainMenu()" title="Show main menu" aria-label="Show main menu">
+            <i class="bi bi-chevron-double-right"></i>
           </button>
-
-          <!-- Quit Button inside sidebar header -->
-          <button
-            class="btn rounded-circle border border-1 border-white border-opacity-25 hover-lift d-flex align-items-center justify-content-center flex-shrink-0"
-            style="width: 38px; height: 38px; background: rgba(255,255,255,0.08);" (click)="goToMap()" title="Back to Map">
-            <i class="bi bi-x-lg fw-bold text-white fs-6"></i>
-          </button>
-
-          <span class="text-white-50 small fw-bold text-uppercase mb-0 text-truncate"
-            style="letter-spacing: 1px; font-family: 'Nunito', sans-serif; font-size: 0.88rem;">Steps 🗺️</span>
+        }
+        <div class="lx-min-w-0 flex-grow-1">
+          <div class="lp-steps-label">Lesson steps</div>
+          <div class="lp-steps-count">
+            {{ lessonSequence().length ? (currentStepIndex() + 1) : 0 }} of {{ lessonSequence().length }}
+          </div>
         </div>
-
-        <!-- Collapse Steps Drawer Arrow Button -->
-        <button
-          class="btn rounded-circle border border-1 border-white border-opacity-25 hover-lift d-flex align-items-center justify-content-center flex-shrink-0 text-white-50 hover-text-white"
-          style="width: 34px; height: 34px; background: rgba(255,255,255,0.05);" (click)="toggleStepsDrawer()" title="Collapse Steps Panel">
-          <i class="bi bi-chevron-left fw-bold fs-6"></i>
+        <button type="button" class="lp-icon-btn" (click)="toggleStepsDrawer()" title="Hide steps" aria-label="Hide steps">
+          <i class="bi bi-layout-sidebar-inset"></i>
         </button>
       </div>
 
-      <!-- Scrollable steps list -->
-      <div class="p-3 flex-grow-1" style="overflow-y: auto; max-height: calc(100% - 85px); min-height: 0;">
-        <div class="d-flex flex-column gap-2">
-          @for (step of lessonSequence(); track $index) {
-          <button
-            class="kids-step-btn text-start p-3 rounded-4 transition-all d-flex align-items-center gap-3 w-100"
-            [class.active]="$index === currentStepIndex()"
-            [class.completed]="$index < highestStepIndex() || lessonFinished() || isChapterCompleted()"
-            [disabled]="$index > highestStepIndex() && !lessonFinished() && !isChapterCompleted()"
-            (click)="onStepClick($index)">
-            <div class="kids-step-bullet rounded-circle d-flex align-items-center justify-content-center shadow-sm">
-              @if ($index < highestStepIndex() || lessonFinished() || isChapterCompleted()) { <i
-                class="bi bi-check-lg text-white" style="-webkit-text-stroke: 1.5px;"></i>
-                } @else {
-                <span>{{ $index + 1 }}</span>
-                }
-            </div>
-            <div class="flex-grow-1 overflow-hidden">
-              <span class="kids-step-title fw-bold d-block text-white"
-                style="font-family: 'Nunito', sans-serif; font-size: 0.95rem;">{{ step.title }}</span>
-              <span class="kids-step-type text-capitalize text-white-50 small"
-                style="font-family: 'Nunito', sans-serif; font-size: 0.8rem;">{{ step.type }}</span>
-            </div>
+      <div class="lp-steps-progress">
+        <div class="lx-progress">
+          <div class="lx-progress-bar success"
+               [style.width.%]="lessonSequence().length ? ((lessonFinished() || isChapterCompleted() ? lessonSequence().length : highestStepIndex()) / lessonSequence().length) * 100 : 0"></div>
+        </div>
+      </div>
+
+      <nav class="lp-steps-list">
+        @for (step of lessonSequence(); track $index) {
+          <button type="button" class="lp-step"
+                  [class.active]="$index === currentStepIndex()"
+                  [class.done]="$index < highestStepIndex() || lessonFinished() || isChapterCompleted()"
+                  [disabled]="$index > highestStepIndex() && !lessonFinished() && !isChapterCompleted()"
+                  (click)="onStepClick($index)">
+            <span class="lp-step-marker">
+              @if ($index < highestStepIndex() || lessonFinished() || isChapterCompleted()) {
+                <i class="bi bi-check-lg"></i>
+              } @else {
+                {{ $index + 1 }}
+              }
+            </span>
+            <span class="lx-min-w-0">
+              <span class="lp-step-title">{{ step.title }}</span>
+              <span class="lp-step-type">{{ step.type }}</span>
+            </span>
           </button>
+        }
+      </nav>
+    </aside>
+  }
+
+  <!-- ============================================================ -->
+  <!-- MAIN                                                         -->
+  <!-- ============================================================ -->
+  <section class="lp-main">
+
+    <!-- Top bar -->
+    <header class="lp-topbar">
+      <div class="d-flex align-items-center gap-2 lx-min-w-0">
+        @if (isStepsDrawerCollapsed() && shell.collapsed()) {
+          <button type="button" class="lp-icon-btn d-none d-lg-inline-flex" (click)="showMainMenu()" title="Show main menu" aria-label="Show main menu">
+            <i class="bi bi-chevron-double-right"></i>
+          </button>
+        }
+        @if (isStepsDrawerCollapsed()) {
+          <button type="button" class="lp-icon-btn d-none d-lg-inline-flex" (click)="toggleStepsDrawer()" title="Show steps" aria-label="Show steps">
+            <i class="bi bi-layout-sidebar"></i>
+          </button>
+        }
+        <div class="lx-min-w-0">
+          @if (currentStep(); as step) {
+            <div class="lp-topbar-meta">
+              Step {{ currentStepIndex() + 1 }} of {{ lessonSequence().length }} · <span class="text-capitalize">{{ step.type }}</span>
+            </div>
+            <h1 class="lp-topbar-title text-truncate">{{ step.title }}</h1>
+          } @else {
+            <h1 class="lp-topbar-title">Lesson</h1>
           }
         </div>
       </div>
-    </aside>
 
-    <!-- CENTER STAGE (Main Content Area) -->
-    <main
-      class="flex-grow-1 overflow-y-auto d-flex flex-column align-items-center px-2 px-md-4 w-100 mx-auto position-relative kids-player-main"
-      style="min-height: 0;"
-      [style.--main-padding-bottom]="activityFeedbackState() ? '200px' : (currentStep()?.type === 'activity' ? '40px' : '90px')">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        @if (currentStep()?.type === 'activity' && !lessonFinished()) {
+          <span class="lx-badge lx-badge-danger" title="Hearts remaining"><i class="bi bi-heart-fill"></i>{{ hearts() }}</span>
+        }
+        <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="goToMap()" title="Back to chapters">
+          <i class="bi bi-x-lg"></i><span class="d-none d-sm-inline">Exit lesson</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <div class="lp-body">
 
       @if (lessonSequence().length === 0) {
-      @if (isLoading()) {
-      <div
-        class="my-auto d-flex flex-column align-items-center justify-content-center text-center p-4 loading-adventure-container">
-        <!-- Bouncing Mascot -->
-        <div class="mascot-loading-wrapper mb-3">
-          <img src="/assets/images/mascot.png" alt="Loading Mascot" class="mascot-loading"
-            style="width: 140px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));">
-        </div>
-
-        <h4 class="fw-bold text-dark font-nunito animate-pulse">Loading your adventure...</h4>
-      </div>
-      } @else {
-      <div class="my-auto d-flex flex-column align-items-center justify-content-center text-center p-4">
-        <div class="mb-4" style="font-size: 5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">🗺️</div>
-        <h3 class="fw-bold text-dark mb-2">No Activities Yet!</h3>
-        <p class="text-secondary max-w-sm mb-4">This chapter doesn't have any lessons or activities mapped to it yet.
-        </p>
-        <button
-          class="btn btn-warning rounded-pill px-4 py-2 fw-bold text-dark border border-2 border-white shadow hover-lift pe-auto"
-          (click)="quit.emit()">
-          <i class="bi bi-arrow-left-circle-fill me-2"></i> Back to Map
-        </button>
-      </div>
+        @if (isLoading()) {
+          <div class="lx-loading">
+            <div class="spinner-border" role="status"></div>
+            <span>Loading lesson...</span>
+          </div>
+        } @else {
+          <div class="lx-card lp-card text-center">
+            <div class="lx-empty">
+              <div class="lx-empty-icon"><i class="bi bi-journal-x"></i></div>
+              <div class="lx-empty-title">No lessons yet</div>
+              <p class="lx-empty-text">This chapter doesn't have any lessons or activities yet.</p>
+              <button type="button" class="lx-btn lx-btn-primary" (click)="quit.emit()">
+                <i class="bi bi-arrow-left"></i> Back to chapters
+              </button>
+            </div>
+          </div>
+        }
       }
-      } @else if (lessonFinished()) {
-      <!-- LESSON COMPLETE SCREEN -->
-      <div class="text-center animate-bounce-in w-100 mx-auto my-auto kids-lesson-complete-card">
-        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176294.png" alt="Trophy"
-          class="kids-trophy-img"
-          style="filter: drop-shadow(0 8px 12px rgba(255, 193, 7, 0.45));">
-        <h2 class="kids-complete-title fw-bold text-warning mb-2" style="text-shadow: 2px 2px 0px #b08d00;">Lesson Complete!</h2>
-        <div class="d-flex justify-content-center gap-2 mb-2 kids-complete-stats">
-          <div class="card premium-card border-0 shadow rounded-3 px-3 py-1.5 text-center kids-complete-stat-box">
-            <span class="text-secondary small mb-0 kids-stat-label">XP Gained</span>
-            <h4 class="fw-bold text-success mb-0 kids-stat-val">+10</h4>
-          </div>
-          <div class="card premium-card border-0 shadow rounded-3 px-3 py-1.5 text-center kids-complete-stat-box">
-            <span class="text-secondary small mb-0 kids-stat-label">Accuracy</span>
-            <h4 class="fw-bold text-primary mb-0 kids-stat-val">100%</h4>
-          </div>
-        </div>
 
-        <div class="d-flex justify-content-center flex-wrap gap-2 mt-2 kids-complete-actions">
-          <button class="btn btn-warning rounded-pill px-3 py-1.5 fw-bold text-dark shadow-md border border-2 border-white hover-lift kids-action-btn d-flex align-items-center gap-1.5"
-            (click)="goToActivities()" title="Play interactive games for this chapter">
-            <i class="bi bi-controller fs-5"></i>
-            <span>Play</span>
-          </button>
-          <button class="btn rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm border border-1 border-white border-opacity-25 hover-lift kids-action-btn"
-            style="background: rgba(11, 25, 44, 0.85); backdrop-filter: blur(10px);"
-            (click)="goToMap()">
-            <i class="bi bi-map-fill me-1"></i> Back to Map
-          </button>
-        </div>
-      </div>
-      } @else if (showGameOver()) {
-      <!-- OUT OF HEARTS SCREEN -->
-      <div class="text-center animate-pop-in w-100 max-w-md mx-auto my-auto pb-5">
-        <i class="bi bi-heartbreak-fill text-danger mb-4"
-          style="font-size: 6rem; filter: drop-shadow(0 4px 15px rgba(239, 68, 68, 0.6));"></i>
-        <h2 class="fw-bold text-white mb-3">Out of Hearts!</h2>
-        <p class="fs-5 text-white-50 mb-5">You made too many mistakes. Don't worry, refill your hearts and try again!
-        </p>
+      @else if (lessonFinished()) {
+        <div class="lx-card lp-card lp-result text-center">
+          <div class="lx-empty-icon lx-tone-success"><i class="bi bi-check2-circle"></i></div>
+          <h2 class="lx-page-title mb-1">Lesson complete</h2>
+          <p class="lx-page-subtitle mb-4">You've finished every step in this chapter.</p>
 
-        <button
-          class="btn btn-warning btn-lg rounded-pill w-100 py-3 fw-bold text-dark shadow-sm border border-2 border-white hover-lift mb-3"
-          (click)="retryActivity()">
-          <i class="bi bi-suit-heart-fill text-danger me-2"></i> Refill Hearts
-        </button>
-        <button class="btn btn-outline-light rounded-pill w-100 py-3 fw-bold hover-lift" (click)="goToMap()">
-          Quit to Map
-        </button>
-      </div>
-      } @else {
-      <!-- DYNAMIC CARDS -->
-      <div class="w-100 mt-1 mb-auto d-flex flex-column animate-pop-in" style="min-height: 0;">
-        @if (currentStep(); as step) {
-        @if (step.type !== 'reading') {
-        <div class="position-relative w-100 d-flex justify-content-center align-items-center mb-4">
-          <h3 class="fw-bold text-white text-center m-0 px-4 py-2 rounded-pill shadow-lg"
-            style="font-family: 'Nunito', sans-serif; background: rgba(11, 25, 44, 0.92); border: 2px solid #FFC727; font-size: 1.25rem; backdrop-filter: blur(12px); box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 15px rgba(255,199,39,0.2) !important;">
-            ✨ {{ step.title }}
-          </h3>
-        </div>
-        }
-
-        @if (step.type === 'video') {
-        <!-- Premium Video Player -->
-        <div
-          class="w-100 rounded-5 shadow-lg overflow-hidden position-relative d-flex flex-column mx-auto mt-auto mb-auto bg-dark border border-2 border-secondary transition-all"
-          style="max-width: 900px; max-height: 60vh; box-shadow: 0 15px 40px rgba(0,0,0,0.7);">
-          <div class="w-100 position-relative" style="aspect-ratio: 16/9; background: #000;">
-            <video #lessonVideo [src]="step.data" controls class="w-100 h-100" style="object-fit: contain;"
-              (ended)="onVideoEnded()"></video>
-          </div>
-          <div class="p-4 d-flex justify-content-between align-items-center"
-            style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-top: 1px solid rgba(255,255,255,0.1);">
-            <div>
-              <h4 class="mb-1 fw-bold text-white"><i class="bi bi-camera-video me-2 text-warning"></i> {{ step.title }}
-              </h4>
-              <small class="text-white-50">Watch the video to learn the concept!</small>
+          <div class="row g-3 mb-4 text-start">
+            <div class="col-6">
+              <div class="lp-stat">
+                <div class="lx-stat-label">XP</div>
+                <div class="lx-stat-value">{{ xp() }}</div>
+              </div>
             </div>
-          </div>
-        </div>
-        }
-
-        @if (step.type === 'pdf') {
-        <!-- Premium Document Resource - Dark Theme -->
-        <div
-          class="w-100 rounded-5 shadow-lg position-relative d-flex flex-column align-items-center justify-content-center p-5 mx-auto mt-auto mb-auto transition-all overflow-hidden"
-          style="max-width: 650px; background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(239, 68, 68, 0.4); backdrop-filter: blur(20px); transition: transform 0.3s; box-shadow: 0 20px 50px rgba(0,0,0,0.6);"
-          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
-          <div
-            class="position-absolute top-0 end-0 bg-danger text-white px-4 py-2 rounded-bottom-start-4 fw-bold shadow-sm z-2">
-            <i class="bi bi-bookmark-star-fill me-1"></i> Resource
-          </div>
-          <!-- Background decorations -->
-          <div class="position-absolute start-0 bottom-0 opacity-10 text-white"
-            style="transform: rotate(-15deg); margin-left: -50px; margin-bottom: -50px;">
-            <i class="bi bi-file-earmark-text" style="font-size: 15rem;"></i>
-          </div>
-
-          <i class="bi bi-file-earmark-pdf-fill text-danger mb-4 z-1"
-            style="font-size: 7rem; filter: drop-shadow(0 10px 20px rgba(239,68,68,0.4));"></i>
-          <h3 class="fw-bold text-white mb-2 z-1" style="font-size: 2rem;">Read the Story</h3>
-          <p class="text-white-50 text-center mb-5 fs-5 z-1">Open this document to explore new lessons!</p>
-          <button
-            class="btn btn-danger btn-lg rounded-pill px-5 py-3 shadow-lg fw-bold d-flex align-items-center gap-3 border-bottom border-4 z-1 hover-lift"
-            style="font-size: 1.25rem;">
-            <i class="bi bi-cloud-download-fill fs-3"></i> Open Document
-          </button>
-        </div>
-        }
-
-        @if (step.type === 'reading') {
-        <!-- Reading Content (Dark Luxury Glass Box) -->
-        <div
-          class="kids-reading-card w-100 d-flex flex-column align-items-center justify-content-between mx-auto shadow-lg position-relative">
-
-
-          <!-- Lesson Title (Top Left Corner) -->
-          <div class="kids-reading-title-wrap position-absolute">
-            <h3 class="fw-bold text-white text-center m-0 rounded-pill shadow-lg kids-reading-title-pill"
-              style="font-family: 'Fredoka One', cursive; background: #0B192C; border: 2.5px solid #FFC727; box-shadow: 0 8px 20px rgba(0,0,0,0.5);">
-              ✨ {{ currentStepIndex() + 1 }}. {{ step.title }}
-            </h3>
-          </div>
-
-          <div
-            class="w-100 flex-grow-1 d-flex gap-3 align-items-center justify-content-center position-relative overflow-hidden"
-            style="min-height: 0;">
-            <!-- Mascot Presentation Pose -->
-            <div class="d-none d-lg-block position-relative animate-bounce align-self-end mb-3"
-              style="width: 140px; z-index: 5;">
-              <img src="/assets/images/mascot.png" alt="Mascot" class="w-100"
-                style="filter: drop-shadow(0 15px 25px rgba(0,0,0,0.4))">
-            </div>
-
-            <!-- Floating Text Area -->
-            <div
-              class="flex-grow-1 position-relative p-1 p-md-2 w-100 h-100 d-flex flex-column align-items-center justify-content-start overflow-hidden">
-              <!-- Content Area -->
-              <div class="reading-content w-100 text-center px-1 px-md-3 py-1 h-100 d-flex flex-column"
-                style="overflow-y: auto; justify-content: flex-start; color: #F8FAFC; font-family: 'Fredoka', 'Nunito', sans-serif; text-shadow: 0 2px 10px rgba(0,0,0,0.8); font-weight: 600; letter-spacing: 0.3px;">
-                <div class="reading-inner-wrap w-100">
-                  <span [innerHTML]="rawReadingHtml()"></span>
-                </div>
+            <div class="col-6">
+              <div class="lp-stat">
+                <div class="lx-stat-label">Coins</div>
+                <div class="lx-stat-value">{{ coins() }}</div>
               </div>
             </div>
           </div>
 
-          <!-- Bottom Indicator Dots (Circled by user) -->
-          <div class="d-flex justify-content-center align-items-center w-100 mt-1 mb-0 px-2" style="z-index: 5;">
-            <div class="kids-content-pills d-flex align-items-center rounded-pill shadow-sm border border-1 border-white border-opacity-20"
-                 style="background: rgba(11, 25, 44, 0.85); backdrop-filter: blur(10px);">
-              @if (step.data.isJson) {
-              @for (b of step.data.blocks; track $index) {
-              <div class="rounded-pill transition-all" role="button"
-                (click)="goToContentPage($index)"
-                [class.active]="$index === currentContentPage()"
-                [style.background]="$index === currentContentPage() ? '#FFC727' : 'rgba(255,255,255,0.25)'"
-                [style.box-shadow]="$index === currentContentPage() ? '0 0 8px rgba(255,199,39,0.8)' : 'none'"
-                style="cursor: pointer;"></div>
-              }
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <button type="button" class="lx-btn lx-btn-primary" (click)="finishLesson()">
+              <i class="bi bi-check2"></i> Finish
+            </button>
+            <button type="button" class="lx-btn lx-btn-outline" (click)="goToActivities()">
+              <i class="bi bi-puzzle"></i> Chapter activities
+            </button>
+          </div>
+        </div>
+      }
+
+      @else if (showGameOver()) {
+        <div class="lx-card lp-card lp-result text-center">
+          <div class="lx-empty-icon lx-tone-danger"><i class="bi bi-heartbreak"></i></div>
+          <h2 class="lx-page-title mb-1">Out of hearts</h2>
+          <p class="lx-page-subtitle mb-4">Refill your hearts and try this activity again.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <button type="button" class="lx-btn lx-btn-primary" (click)="retryActivity()">
+              <i class="bi bi-arrow-repeat"></i> Refill and retry
+            </button>
+            <button type="button" class="lx-btn lx-btn-outline" (click)="goToMap()">Back to chapters</button>
+          </div>
+        </div>
+      }
+
+      @else if (currentStep(); as step) {
+
+        @if (step.type === 'reading') {
+          <article class="lx-card lp-card lp-reading">
+            <div class="reading-content lp-reading-content" [innerHTML]="rawReadingHtml()"></div>
+          </article>
+        }
+
+        @if (step.type === 'video') {
+          <div class="lx-card lp-card p-0 overflow-hidden">
+            <div class="lp-video">
+              <video #lessonVideo [src]="step.data" controls (ended)="onVideoEnded()"></video>
+            </div>
+            <div class="p-3 px-4 border-top">
+              <div class="lx-row-title">{{ step.title }}</div>
+              <p class="lx-row-meta mb-0">Watch the video to continue to the next step.</p>
+            </div>
+          </div>
+        }
+
+        @if (step.type === 'pdf') {
+          <div class="lx-card lp-card text-center">
+            <div class="lx-empty">
+              <div class="lx-empty-icon lx-tone-danger"><i class="bi bi-file-earmark-pdf"></i></div>
+              <div class="lx-empty-title">{{ step.title }}</div>
+              <p class="lx-empty-text">Open the document to read this part of the lesson.</p>
+              @if (documentUrl(step); as docUrl) {
+                <a class="lx-btn lx-btn-primary" [href]="docUrl" target="_blank" rel="noopener">
+                  <i class="bi bi-box-arrow-up-right"></i> Open document
+                </a>
+              } @else {
+                <span class="lx-badge">Document not available</span>
               }
             </div>
           </div>
-        </div>
+        }
+
+        @if (step.type === 'assessment') {
+          <div class="lx-card lp-card text-center">
+            <div class="lx-empty">
+              <div class="lx-empty-icon lx-tone-warning"><i class="bi bi-clipboard-check"></i></div>
+              <div class="lx-empty-title">{{ step.title }}</div>
+              <p class="lx-empty-text">Complete this assessment to continue.</p>
+              <button type="button" class="lx-btn lx-btn-primary" (click)="startAssessment(step)">
+                Start assessment <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
         }
 
         @if (step.type === 'activity') {
-        <div class="w-100 flex-grow-1 d-flex flex-column align-items-center justify-content-center mx-auto"
-          style="max-width: 1600px; width: 95%;">
-          @if (activityRenderKey()) {
-          <app-activity-renderer [activity]="step.data.data" [showFeedback]="true"
-            (answered)="onActivityAnswered($event)" class="w-100"></app-activity-renderer>
-          }
-        </div>
+          <div class="lx-card lp-card lp-activity">
+            @if (activityRenderKey()) {
+              <app-activity-renderer [activity]="step.data.data" [showFeedback]="true"
+                (answered)="onActivityAnswered($event)" class="w-100"></app-activity-renderer>
+            }
+          </div>
         }
-        }
-      </div>
-      }
-    </main>
-
-    <!-- BOTTOM ACTION BAR (Floating) -->
-    @if (lessonSequence().length > 0 && !showGameOver()) {
-    <div class="position-absolute bottom-0 start-0 w-100 z-3 pe-none kids-bottom-hud">
-
-      <!-- Floating Feedback Banner -->
-      @if (activityFeedbackState() === 'correct') {
-      <div class="position-absolute start-50 translate-middle-x animate-bounce-in pe-auto"
-        style="bottom: 30px; width: 90%; max-width: 800px; z-index: 1050;">
-        <div class="rounded-pill p-3 px-5 d-flex justify-content-between align-items-center position-relative shadow-lg"
-          style="background: rgba(6, 78, 59, 0.95); border: 2px solid #10b981; backdrop-filter: blur(20px); box-shadow: 0 20px 45px rgba(16, 185, 129, 0.45) !important;">
-
-          <!-- Mascot Reaction -->
-          <div class="position-absolute" style="bottom: -10px; left: -20px;">
-            <img src="/assets/images/mascot.png" alt="Happy Mascot" class="mascot-happy"
-              style="width: 130px; filter: drop-shadow(0 10px 15px rgba(34, 197, 94, 0.5)); transform-origin: bottom center;">
-            <i class="bi bi-stars text-warning position-absolute mascot-stars"
-              style="top: -10px; right: -20px; font-size: 2.5rem; animation: ping 1s infinite;"></i>
-          </div>
-
-          <!-- Message -->
-          <div class="d-flex align-items-center gap-4" style="margin-left: 130px;">
-            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
-              style="width: 56px; height: 56px; border: 2px solid white;">
-              <i class="bi bi-check-lg" style="font-size: 2.2rem; -webkit-text-stroke: 1.5px;"></i>
-            </div>
-            <div>
-              <h2 class="text-white fw-bold mb-0" style="font-size: 1.9rem; font-family: 'Nunito', sans-serif;">
-                Awesome!</h2>
-              <p class="text-white-50 mb-0 fw-bold fs-5">You got it right. <span
-                  class="text-warning text-shadow">+10 XP</span></p>
-            </div>
-          </div>
-
-          <!-- Continue Action -->
-          <button
-            class="btn btn-success btn-lg rounded-pill px-4 py-2 fw-bold fs-4 text-white shadow-sm hover-lift border-bottom border-4"
-            style="border-color: #16a34a !important; min-width: 180px;" (click)="continueFromFeedback()">
-            CONTINUE <i class="bi bi-arrow-right"></i>
-          </button>
-        </div>
-      </div>
-      } @else if (activityFeedbackState() === 'incorrect') {
-      <div class="position-absolute start-50 translate-middle-x animate-bounce-in pe-auto"
-        style="bottom: 30px; width: 90%; max-width: 800px; z-index: 1050;">
-        <div class="rounded-pill p-3 px-5 d-flex justify-content-between align-items-center position-relative shadow-lg"
-          style="background: rgba(127, 29, 29, 0.95); border: 2px solid #ef4444; backdrop-filter: blur(20px); box-shadow: 0 20px 45px rgba(239, 68, 68, 0.45) !important;">
-
-          <!-- Mascot Reaction -->
-          <div class="position-absolute" style="bottom: -10px; left: -20px;">
-            <img src="/assets/images/mascot.png" alt="Sad Mascot" class="mascot-sad"
-              style="width: 120px; filter: grayscale(70%) sepia(30%) hue-rotate(-50deg) drop-shadow(0 10px 15px rgba(239, 68, 68, 0.3)); transform-origin: bottom center;">
-          </div>
-
-          <!-- Message -->
-          <div class="d-flex align-items-center gap-4" style="margin-left: 120px;">
-            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
-              style="width: 56px; height: 56px; border: 2px solid white;">
-              <i class="bi bi-x-lg" style="font-size: 2rem; -webkit-text-stroke: 1.5px;"></i>
-            </div>
-            <div>
-              <h2 class="text-white fw-bold mb-0" style="font-size: 1.9rem; font-family: 'Nunito', sans-serif;">Not quite
-                right</h2>
-              <p class="text-white-50 mb-0 fw-bold fs-5">Let's try that again!</p>
-            </div>
-          </div>
-
-          <!-- Continue Action -->
-          <button
-            class="btn btn-danger btn-lg rounded-pill px-4 py-2 fw-bold fs-4 text-white shadow-sm hover-lift border-bottom border-4"
-            style="border-color: #dc2626 !important; min-width: 180px;" (click)="retryActivity()">
-            GOT IT <i class="bi bi-arrow-repeat"></i>
-          </button>
-        </div>
-      </div>
-      }
-
-      <!-- Standard Navigation Buttons (PREV + REFRESH on left, NEXT/FINISH on right) -->
-      @if (activityFeedbackState() !== 'correct') {
-      <div class="position-absolute bottom-0 start-0 w-100 pe-none kids-bottom-nav-hud" style="z-index: 100;">
-        <!-- Left Side: Navigation (PREV + REFRESH) -->
-        <div class="position-absolute d-flex align-items-center gap-2 pe-auto kids-prev-btn">
-          @if ((currentStepIndex() > 0 || currentContentPage() > 0) && !lessonFinished()) {
-          <button
-            class="btn rounded-pill fw-bold text-white shadow-lg hover-lift border border-1 border-white border-opacity-25 transition-all kids-nav-btn kids-nav-prev"
-            (click)="prevLessonStep()">
-            <i class="bi bi-chevron-left me-1"></i> PREV
-          </button>
-          }
-
-          @if (currentStep()?.type === 'activity' && !lessonFinished()) {
-          <button
-            class="btn rounded-pill fw-bold shadow-lg hover-lift border border-2 border-white transition-all kids-refresh-btn kids-nav-btn d-flex align-items-center justify-content-center gap-1"
-            (click)="refreshCurrentActivity()" title="Reset and retry this question">
-            <i class="bi bi-arrow-clockwise fw-bold"></i>
-            <span>Refresh</span>
-          </button>
-          }
-        </div>
-
-        <!-- Right Side: NEXT / FINISH -->
-        @if (lessonFinished()) {
-        <button
-          class="btn btn-success rounded-pill fw-bold text-white shadow-lg hover-lift border-bottom border-3 position-absolute pe-auto kids-nav-btn kids-nav-next"
-          (click)="finishLesson()">
-          FINISH <i class="bi bi-check2-circle ms-1"></i>
-        </button>
-        } @else if (currentStep()?.type !== 'activity' && !activityFeedbackState()) {
-        <button
-          class="btn rounded-pill fw-bold shadow-lg hover-lift transition-all text-white border-bottom border-3 position-absolute pe-auto kids-nav-btn kids-nav-next"
-          (click)="nextLessonStep()">
-          NEXT <i class="bi bi-chevron-right ms-1"></i>
-        </button>
-        }
-      </div>
       }
     </div>
+
+    <!-- Answer feedback -->
+    @if (lessonSequence().length > 0 && !showGameOver() && activityFeedbackState()) {
+      <div class="lp-feedback" [class.correct]="activityFeedbackState() === 'correct'" [class.incorrect]="activityFeedbackState() === 'incorrect'" role="status">
+        <span class="lp-feedback-icon">
+          <i class="bi" [ngClass]="activityFeedbackState() === 'correct' ? 'bi-check-lg' : 'bi-x-lg'"></i>
+        </span>
+        <div class="flex-grow-1">
+          @if (activityFeedbackState() === 'correct') {
+            <div class="fw-bold">Correct</div>
+            <div class="small">Well done. +10 XP</div>
+          } @else {
+            <div class="fw-bold">Not quite right</div>
+            <div class="small">Have another look and try again.</div>
+          }
+        </div>
+        @if (activityFeedbackState() === 'correct') {
+          <button type="button" class="lx-btn lx-btn-success" (click)="continueFromFeedback()">
+            Continue <i class="bi bi-arrow-right"></i>
+          </button>
+        } @else {
+          <button type="button" class="lx-btn lx-btn-danger" (click)="retryActivity()">
+            <i class="bi bi-arrow-repeat"></i> Try again
+          </button>
+        }
+      </div>
     }
-  </div>
+
+    <!-- Footer navigation -->
+    @if (lessonSequence().length > 0 && !showGameOver() && activityFeedbackState() !== 'correct') {
+      <footer class="lp-footer">
+        <div class="d-flex align-items-center gap-2">
+          @if ((currentStepIndex() > 0 || currentContentPage() > 0) && !lessonFinished()) {
+            <button type="button" class="lx-btn lx-btn-outline" (click)="prevLessonStep()">
+              <i class="bi bi-chevron-left"></i> Previous
+            </button>
+          }
+          @if (currentStep()?.type === 'activity' && !lessonFinished()) {
+            <button type="button" class="lx-btn lx-btn-outline" (click)="refreshCurrentActivity()" title="Reset this question">
+              <i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline">Reset</span>
+            </button>
+          }
+        </div>
+
+        @if (currentStep()?.type === 'reading' && currentStep()?.data?.isJson && (currentStep()?.data?.blocks?.length || 0) > 1 && !lessonFinished()) {
+          <div class="lp-pages" aria-label="Pages">
+            @for (b of currentStep()?.data?.blocks; track $index) {
+              <button type="button" class="lp-page-dot" [class.active]="$index === currentContentPage()"
+                      (click)="goToContentPage($index)" [attr.aria-label]="'Page ' + ($index + 1)"></button>
+            }
+          </div>
+        }
+
+        <div>
+          @if (lessonFinished()) {
+            <button type="button" class="lx-btn lx-btn-success" (click)="finishLesson()">
+              Finish <i class="bi bi-check2"></i>
+            </button>
+          } @else if (currentStep()?.type !== 'activity' && !activityFeedbackState()) {
+            <button type="button" class="lx-btn lx-btn-primary" (click)="nextLessonStep()">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          }
+        </div>
+      </footer>
+    }
+  </section>
 </div>

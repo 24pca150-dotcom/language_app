@@ -5,7 +5,7 @@
         <i class="bi bi-megaphone text-primary"></i>
         Announcements
       </h2>
-      <p class="text-secondary mb-0">Broadcast messages to staff and students in your academy.</p>
+      <p class="text-secondary mb-0">{{ authService.hasRole(['super_admin', 'admin', 'staff']) ? 'Broadcast messages to staff and students in your academy.' : 'Latest updates and notices from your academy.' }}</p>
     </div>
     @if (authService.hasRole(['super_admin', 'admin'])) {
       <button class="btn btn-primary shadow-sm rounded-3 fw-semibold px-4" (click)="showForm.set(!showForm())">

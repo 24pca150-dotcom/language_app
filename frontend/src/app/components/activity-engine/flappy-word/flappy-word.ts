@@ -562,7 +562,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
     // Option text
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 16px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 16px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 0, 0);
@@ -620,11 +620,11 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 22px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.fillText('🕊️ Flappy Word Flight', canvas.width / 2, canvas.height / 2 - 35);
 
-    ctx.font = '13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = '13px "Times New Roman", Times, serif';
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('Tap screen or press Space to flap wings!', canvas.width / 2, canvas.height / 2 - 8);
     ctx.fillText('Fly through the correct word cloud gate', canvas.width / 2, canvas.height / 2 + 15);

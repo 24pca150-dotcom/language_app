@@ -5,7 +5,6 @@ import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, of, Observable } from 'rxjs';
 import { switchMap, map, catchError } from 'rxjs/operators';
-import confetti from 'canvas-confetti';
 
 import { environment } from '../../../environments/environment';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
@@ -79,13 +78,15 @@ export class UserActivity implements OnInit, OnDestroy {
   // Play Mode State
   currentPlayIndex = signal<number>(0);
   hearts = signal<number>(5);
-  xpEarned = signal<number>(0);
+  /** XP awarded by the server for the finished set (null while saving) */
+  xpEarned = signal<number | null>(null);
+  /** Indexes of questions answered correctly in the current set */
+  correctAnswers = signal<Set<number>>(new Set());
   isAnswered = signal<boolean>(false);
   feedbackState = signal<'correct' | 'incorrect' | null>(null);
   showSuccessSplash = signal<boolean>(false);
   showFailureSplash = signal<boolean>(false);
   isSessionFinished = signal<boolean>(false);
-  mascotCheer = signal<string>('You can do this! Keep going!');
   activityRenderKey = signal<number>(1);
 
   // Navigation sidebar sliding state
@@ -174,28 +175,6 @@ export class UserActivity implements OnInit, OnDestroy {
     return Array.from(groups.values());
   });
 
-  getChapterImage(name: string, idx: number): string {
-    const lower = (name || '').toLowerCase();
-    if (lower.includes('writing') || lower.includes('write') || lower.includes('noun')) return '/assets/images/level_writing.jpg';
-    if (lower.includes('listening') || lower.includes('listen') || lower.includes('sound')) return '/assets/images/level_listening.jpg';
-    if (lower.includes('reading') || lower.includes('read')) return '/assets/images/level_reading.jpg';
-    if (lower.includes('speaking') || lower.includes('speak')) return '/assets/images/level_speaking.jpg';
-    if (lower.includes('grammar') || lower.includes('vocab') || lower.includes('homophone')) return '/assets/images/level_grammar.jpg';
-    if (lower.includes('interactive') || lower.includes('test') || lower.includes('demo') || lower.includes('game')) return '/assets/images/level_games.jpg';
-    
-    const fallbackBanners = [
-      '/assets/images/level_writing.jpg',
-      '/assets/images/level_listening.jpg',
-      '/assets/images/level_reading.jpg',
-      '/assets/images/level_speaking.jpg',
-      '/assets/images/level_grammar.jpg',
-      '/assets/images/level_games.jpg',
-      '/assets/images/kid_adventure_banner.jpg',
-      '/assets/images/kid_adventure_banner_2.jpg'
-    ];
-    return fallbackBanners[idx % fallbackBanners.length];
-  }
-
   ngOnInit(): void {
     const user = this.authService.getUser();
     if (user) {
@@ -243,11 +222,6 @@ export class UserActivity implements OnInit, OnDestroy {
     } else {
       this.router.navigate(['/learn/dashboard']);
     }
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
   }
 
   // ⚡ Static in-memory cache for instant zero-latency loading
@@ -358,6 +332,7 @@ export class UserActivity implements OnInit, OnDestroy {
     this.activityRenderKey.update(k => k + 1);
     this.isSessionFinished.set(false);
     this.hearts.set(5);
+    this.resetSessionScore();
     this.stage.set('player');
   }
 
@@ -371,6 +346,7 @@ export class UserActivity implements OnInit, OnDestroy {
     this.isAnswered.set(false);
     this.feedbackState.set(null);
     this.isSessionFinished.set(false);
+    this.resetSessionScore();
 
     // Fetch full chapter details including contents and their text_content
     this.http.get<any>(`${environment.apiUrl}/chapters/${chapterId}`).pipe(
@@ -687,7 +663,8 @@ export class UserActivity implements OnInit, OnDestroy {
 
     if (isCorrect) {
       this.feedbackState.set('correct');
-      this.xpEarned.update(x => x + 15);
+      const answeredIndex = this.currentPlayIndex();
+      this.correctAnswers.update(set => new Set(set).add(answeredIndex));
 
       const isLastQuestion = (this.currentPlayIndex() + 1 >= this.filteredActivities().length);
 
@@ -695,39 +672,18 @@ export class UserActivity implements OnInit, OnDestroy {
         // 🌟 Only at the very last when finished correctly: Cartoon says "Super!"
         this.showSuccessSplash.set(true);
         this.audioService.playSuccess("Super!");
-        this.mascotCheer.set('Super! 🌟');
-        confetti({
-          particleCount: 60,
-          spread: 70,
-          origin: { y: 0.7 }
-        });
-
         setTimeout(() => {
           this.showSuccessSplash.set(false);
         }, 1800);
       } else {
         // Intermediate question: cheerful success chime without interrupting popup speech
         this.audioService.playSuccessSoundOnly();
-        this.mascotCheer.set('Good Job! 🌟');
       }
 
-      // Record activity progress directly to backend
-      const act = this.currentActivity();
-      if (act) {
-        this.http.post(`${environment.apiUrl}/dashboard/record-activity`, {
-          activity_type: act.type === 'mcq' ? 'mcq' : (act.type === 'match' ? 'match' : (act.type === 'flashcard' ? 'flashcard' : 'mcq')),
-          score: 100,
-          total: 100
-        }).subscribe({
-          next: () => console.log('Activity progress recorded successfully'),
-          error: (err) => console.warn('Could not record activity progress:', err)
-        });
-      }
     } else {
       this.feedbackState.set('incorrect');
       this.showFailureSplash.set(true);
       this.audioService.playError("Wrong!");
-      this.mascotCheer.set("Wrong! Try again! 💡");
       this.hearts.update(h => Math.max(0, h - 1));
 
       setTimeout(() => {
@@ -769,11 +725,42 @@ export class UserActivity implements OnInit, OnDestroy {
   finishSession(): void {
     this.isSessionFinished.set(true);
     this.audioService.playSuccess();
-    confetti({
-      particleCount: 120,
-      spread: 90,
-      origin: { y: 0.5 }
+    this.recordSessionResult();
+  }
+
+  /** Saves the real result of this set (correct answers out of total) to the learner's progress. */
+  private recordSessionResult(): void {
+    const total = this.filteredActivities().length;
+    const correct = this.correctAnswers().size;
+    const first = this.filteredActivities()[0];
+    this.xpEarned.set(null);
+    if (!first || total === 0) return;
+
+    this.http.post<any>(`${environment.apiUrl}/dashboard/record-activity`, {
+      activity_type: this.toActivityType(first.type),
+      score: Math.round((correct / total) * 100),
+      total: 100,
+      count: Math.max(1, correct)
+    }).subscribe({
+      next: (res) => this.xpEarned.set(res?.xp_earned ?? 0),
+      error: (err) => {
+        console.warn('Could not record activity progress:', err);
+        this.xpEarned.set(0);
+      }
     });
+  }
+
+  /** Normalises an activity type (e.g. 'fill-blanks', 'cloud_match') to the server's slug. */
+  private toActivityType(type: string | undefined): string {
+    let t = (type || 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if (t === 'multiple_choice') t = 'mcq';
+    if (t === 'cloud_match') t = 'match';
+    return t;
+  }
+
+  private resetSessionScore(): void {
+    this.correctAnswers.set(new Set());
+    this.xpEarned.set(null);
   }
 
   restartSession(): void {
@@ -786,6 +773,7 @@ export class UserActivity implements OnInit, OnDestroy {
       this.isAnswered.set(false);
       this.feedbackState.set(null);
       this.hearts.set(5);
+      this.resetSessionScore();
       this.activityRenderKey.update(k => k + 1);
     }
   }

@@ -48,7 +48,7 @@
                               class="btn btn-outline-success rounded-pill d-inline-flex align-items-center gap-2 px-4 py-2 fw-bold shadow-sm transition-all"
                               [class.active]="isAudioPlaying(block.id)"
                               (click)="toggleAudio(block)"
-                              style="font-family: 'Fredoka One', 'Nunito', sans-serif; letter-spacing: 0.5px; border-width: 2px;">
+                              style="letter-spacing: 0.5px; border-width: 2px;">
                         <i class="bi fs-5"
                            [class.bi-pause-fill]="isAudioPlaying(block.id)"
                            [class.bi-play-fill]="!isAudioPlaying(block.id)"></i>
@@ -149,7 +149,7 @@
                             [class.btn-success]="hasAnsweredBlock(block.id) === 'correct'"
                             [class.btn-danger]="hasAnsweredBlock(block.id) === 'incorrect'"
                             (click)="clickAnswerButton(block)"
-                            style="font-family: 'Fredoka One', 'Nunito', sans-serif; letter-spacing: 0.5px; border-width: 2.5px; min-width: 140px; max-width: 260px;">
+                            style="letter-spacing: 0.5px; border-width: 2.5px; min-width: 140px; max-width: 260px;">
                       
                       @if (block.imageUrl) {
                         <img [src]="block.imageUrl" 

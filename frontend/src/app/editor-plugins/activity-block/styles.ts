@@ -5,7 +5,7 @@ export const ACTIVITY_BLOCK_STYLES = `
   border-radius: 1rem;
   padding: 1.5rem;
   margin: 1rem 0;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Times New Roman', 'Noto Serif Tamil', Times, serif;
   box-shadow: 0 4px 12px rgba(0,0,0,0.02);
 }
 .activity-editor-label {

@@ -1,8 +1,8 @@
-import { Component, Input, Output, EventEmitter, signal, computed, HostListener, OnChanges, SimpleChanges, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { gsap } from 'gsap';
+import { Component, Input, Output, EventEmitter, signal, computed, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
-import { CourseStructure, Level } from '../../models/course-structure.model';
+import { CourseStructure } from '../../models/course-structure.model';
 
 @Component({
   selector: 'app-kids-dashboard',
@@ -11,7 +11,23 @@ import { CourseStructure, Level } from '../../models/course-structure.model';
   templateUrl: './kids-dashboard.html',
   styleUrls: ['./kids-dashboard.css']
 })
-export class KidsDashboard implements OnChanges, AfterViewInit {
+export class KidsDashboard implements OnChanges {
+  private router = inject(Router);
+
+  /** Opens the Activities page for one completed chapter. */
+  openChapterActivities(chapterId: number, event?: Event) {
+    event?.stopPropagation();
+    const courseId = this.structure?.id;
+    if (courseId) this.router.navigate(['/learn/games', courseId, chapterId]);
+  }
+
+  /** Opens the Activities page for this course (chapter list). */
+  openCourseActivities(event?: Event) {
+    event?.stopPropagation();
+    const courseId = this.structure?.id;
+    if (courseId) this.router.navigate(['/learn/games', courseId]);
+  }
+
   @Input() structure: CourseStructure | null = null;
   @Input() currentView: string = 'levels';
   @Input() activeLevelId: number | null = null;
@@ -24,15 +40,9 @@ export class KidsDashboard implements OnChanges, AfterViewInit {
   @Output() backToLevels = new EventEmitter<void>();
   @Output() backToCourses = new EventEmitter<void>();
 
-  isBrowser: boolean;
-
   structureSignal = signal<CourseStructure | null>(null);
   activeLevelIdSignal = signal<number | null>(null);
   completedChaptersSignal = signal<number[]>([]);
-
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
-    this.isBrowser = isPlatformBrowser(platformId);
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['structure']) {
@@ -40,52 +50,20 @@ export class KidsDashboard implements OnChanges, AfterViewInit {
     }
     if (changes['activeLevelId']) {
       this.activeLevelIdSignal.set(this.activeLevelId);
-      if (this.currentView === 'map') {
-        this.scrollToActiveNode();
-      }
     }
     if (changes['completedChapters']) {
       this.completedChaptersSignal.set(this.completedChapters || []);
     }
-    if (changes['currentView'] && changes['currentView'].currentValue === 'map') {
-      this.scrollToActiveNode();
-    }
   }
 
-  ngAfterViewInit() {
-    if (this.currentView === 'map') {
-      this.scrollToActiveNode();
-    }
+  /** Completed chapters within a level, for the level list. */
+  levelCompletedCount(level: any): number {
+    return (level?.chapters || []).filter((c: any) => this.isChapterCompleted(c.id)).length;
   }
 
-  scrollToActiveNode() {
-    if (!this.isBrowser) return;
-    setTimeout(() => {
-      const mapContainer = document.querySelector('.map-container') as HTMLElement;
-      const activeNode = document.querySelector('.active-btn, .angry-mascot-anchor, .active-node') as HTMLElement;
-
-      if (mapContainer && activeNode) {
-        const containerRect = mapContainer.getBoundingClientRect();
-        const nodeRect = activeNode.getBoundingClientRect();
-        const scrollTarget = mapContainer.scrollLeft + (nodeRect.left - containerRect.left) - (containerRect.width / 2) + (nodeRect.width / 2);
-
-        mapContainer.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
-      }
-    }, 150);
-  }
-
-  @HostListener('document:mousemove', ['$event'])
-  onMouseMove(e: MouseEvent) {
-    if (this.currentView !== 'map') return; // Only animate heavily if they are on the map
-
-    const x = (e.clientX / window.innerWidth - 0.5) * 2; // Range -1 to 1
-    const y = (e.clientY / window.innerHeight - 0.5) * 2; // Range -1 to 1
-
-    gsap.to('.hill-bg-1', { x: x * -10, y: y * -5, duration: 1, ease: 'power2.out' });
-    gsap.to('.hill-bg-2', { x: x * -20, y: y * -10, duration: 1, ease: 'power2.out' });
-    gsap.to('.hill-bg-3', { x: x * -35, y: y * -15, duration: 1, ease: 'power2.out' });
-    gsap.to('.cloud-1, .cloud-2, .cloud-3', { x: x * 40, y: y * 20, duration: 2, ease: 'power1.out' });
-    gsap.to('.sparkles-container', { x: x * -30, y: y * -30, duration: 1.5, ease: 'power1.out' });
+  levelPercent(level: any): number {
+    const total = level?.chapters?.length || 0;
+    return total ? Math.round((this.levelCompletedCount(level) / total) * 100) : 0;
   }
 
   selectedLevel = computed(() => {
@@ -99,70 +77,6 @@ export class KidsDashboard implements OnChanges, AfterViewInit {
     const level = this.selectedLevel();
     if (!level) return 0;
     return level.chapters.filter((c: any) => this.isChapterCompleted(c.id)).length;
-  });
-
-  totalTrackWidth = computed(() => {
-    const level = this.selectedLevel();
-    const count = level ? level.chapters.length : 6;
-    return Math.max(1400, 160 + (count - 1) * 240 + 200);
-  });
-
-  levelChaptersMap = computed(() => {
-    const level = this.selectedLevel();
-    const map = new Map<number, { globalNumber: number; globalIndex: number; x: number; y: number; yOffset: number }>();
-    if (!level) return map;
-
-    // Gentle natural hills undulating pattern for yOffset (like Angry Birds level terrain)
-    const yPattern = [0, -42, 28, -36, 32, -22, 25, -30];
-    const stepWidth = 240;
-    const startX = 160;
-    const baselineY = 190;
-
-    level.chapters.forEach((chapter: any, idx: number) => {
-      const x = startX + idx * stepWidth;
-      const yOffset = yPattern[idx % yPattern.length];
-      const y = baselineY + yOffset;
-
-      map.set(chapter.id, {
-        globalNumber: idx + 1,
-        globalIndex: idx,
-        x,
-        y,
-        yOffset
-      });
-    });
-
-    return map;
-  });
-
-  // Dynamically generate horizontal SVG path string connecting the nodes like Angry Birds
-  svgPathData = computed(() => {
-    const level = this.selectedLevel();
-    if (!level || level.chapters.length === 0) return '';
-
-    const map = this.levelChaptersMap();
-    let d = '';
-
-    level.chapters.forEach((chapter: any, idx: number) => {
-      const info = map.get(chapter.id);
-      if (!info) return;
-
-      if (idx === 0) {
-        d += `M ${info.x} ${info.y} `;
-      } else {
-        const prevInfo = map.get(level.chapters[idx - 1].id);
-        if (!prevInfo) return;
-
-        const cp1x = prevInfo.x + 120;
-        const cp1y = prevInfo.y;
-        const cp2x = info.x - 120;
-        const cp2y = info.y;
-
-        d += `C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${info.x} ${info.y} `;
-      }
-    });
-
-    return d;
   });
 
   // Always give 3 stars for a fully completed chapter
@@ -247,26 +161,6 @@ export class KidsDashboard implements OnChanges, AfterViewInit {
     if (lower.includes('gerund') || lower.includes('grammar') || lower.includes('vocab')) return '#047857 !important';
     if (lower.includes('interactive') || lower.includes('test') || lower.includes('demo')) return '#9d174d !important';
     return '#1b5e20 !important';
-  }
-
-  getLevelImage(name: string, index: number = 0): string {
-    const lower = (name || '').toLowerCase();
-    if (lower.includes('writing') || lower.includes('write')) return '/assets/images/level_writing.jpg';
-    if (lower.includes('listening') || lower.includes('listen')) return '/assets/images/level_listening.jpg';
-    if (lower.includes('reading') || lower.includes('read')) return '/assets/images/level_reading.jpg';
-    if (lower.includes('speaking') || lower.includes('speak')) return '/assets/images/level_speaking.jpg';
-    if (lower.includes('gerund') || lower.includes('grammar') || lower.includes('vocab')) return '/assets/images/level_grammar.jpg';
-    if (lower.includes('interactive') || lower.includes('test') || lower.includes('demo') || lower.includes('game')) return '/assets/images/level_games.jpg';
-
-    const fallbackList = [
-      '/assets/images/level_writing.jpg',
-      '/assets/images/level_listening.jpg',
-      '/assets/images/level_reading.jpg',
-      '/assets/images/level_speaking.jpg',
-      '/assets/images/level_grammar.jpg',
-      '/assets/images/level_games.jpg'
-    ];
-    return fallbackList[index % fallbackList.length];
   }
 
   scrollLevels(track: HTMLElement, delta: number) {

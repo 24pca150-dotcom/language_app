@@ -1,0 +1,70 @@
+<button type="button" class="nb-trigger" (click)="toggle()" [attr.aria-expanded]="open()" aria-label="Notifications" title="Notifications">
+  <i class="bi bi-bell"></i>
+  @if (unreadCount() > 0) {
+    <span class="nb-count">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <div class="nb-panel" role="dialog" aria-label="Notifications">
+    <div class="nb-head">
+      <span class="nb-title">Notifications</span>
+      @if (loading()) {
+        <span class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+      }
+    </div>
+
+    <div class="nb-body">
+      <!-- Live classes -->
+      <div class="nb-section-label"><i class="bi bi-camera-video"></i> Live classes</div>
+      @if (liveClasses().length === 0) {
+        <p class="nb-empty">No live or upcoming classes.</p>
+      } @else {
+        @for (c of liveClasses(); track c.id) {
+          <div class="nb-item">
+            <span class="nb-icon" [class.is-live]="c.status === 'live'"><i class="bi bi-camera-video-fill"></i></span>
+            <div class="nb-text">
+              <div class="nb-item-title">{{ c.title }}</div>
+              <div class="nb-item-meta">
+                @if (c.status === 'live') {
+                  <span class="nb-live">● Live now</span>
+                } @else {
+                  {{ c.start_time | date:'EEE d MMM, h:mm a' }}
+                }
+                @if (c.instructor_name) { · {{ c.instructor_name }} }
+              </div>
+            </div>
+            <button type="button" class="nb-join" [class.is-live]="c.status === 'live'" (click)="join(c)">
+              {{ c.status === 'live' ? 'Join' : 'Open' }}
+            </button>
+          </div>
+        }
+      }
+
+      <!-- Announcements -->
+      <div class="nb-section-label"><i class="bi bi-megaphone"></i> Announcements</div>
+      @if (announcements().length === 0) {
+        <p class="nb-empty">No announcements yet.</p>
+      } @else {
+        @for (a of announcements(); track a.id) {
+          <div class="nb-item" [class.is-new]="isNew(a)">
+            <span class="nb-icon"><i class="bi bi-megaphone-fill"></i></span>
+            <div class="nb-text">
+              <div class="nb-item-title">
+                {{ a.title }}
+                @if (isNew(a)) { <span class="nb-new">New</span> }
+              </div>
+              <div class="nb-item-msg">{{ a.message }}</div>
+              <div class="nb-item-meta">{{ a.created_at | date:'d MMM y, h:mm a' }}</div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="nb-foot">
+      <a routerLink="/live-classes" (click)="close()">All live classes</a>
+      <a routerLink="/announcements" (click)="close()">All announcements</a>
+    </div>
+  </div>
+}

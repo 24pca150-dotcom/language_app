@@ -1339,7 +1339,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
 
     // Hazard skull / danger glyph on bomb body
     ctx.fillStyle = 'rgba(239, 68, 68, 0.75)';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('💣', 0, -r * 0.35);
@@ -1353,7 +1353,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
     isBomb: boolean,
     isCorrect: boolean
   ) {
-    ctx.font = 'bold 13.5px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 13.5px "Times New Roman", Times, serif';
     const textWidth = ctx.measureText(text).width;
     const bannerW = Math.max(76, textWidth + 24);
     const bannerH = 26;
@@ -1702,7 +1702,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
 
   // --- SLICED BANNER ---
   private drawSlicedBanner(ctx: CanvasRenderingContext2D, text: string, isLeft: boolean) {
-    ctx.font = 'bold 12px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 12px "Times New Roman", Times, serif';
     const tagW = 38;
     const tagH = 22;
 
@@ -1762,11 +1762,11 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
 
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 22px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.fillText('⚔️ Word Ninja Slicer', canvas.width / 2, canvas.height / 2 - 35);
 
-    ctx.font = '13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = '13px "Times New Roman", Times, serif';
     ctx.fillStyle = '#cbd5e1';
     ctx.fillText('Slice flying fruits with target words!', canvas.width / 2, canvas.height / 2 - 8);
     ctx.fillText('🍉 Orange • Apple • Watermelon • Avoid Bombs! 💣', canvas.width / 2, canvas.height / 2 + 16);

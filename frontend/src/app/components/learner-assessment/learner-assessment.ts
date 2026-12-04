@@ -63,6 +63,9 @@ export class LearnerAssessmentComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
 
+  /** Shown as a section inside My Courses instead of a full page */
+  @Input() embedded = false;
+
   @Input() set initialAssessments(data: AssessmentItem[]) {
     if (data) {
       this.assessments.set(data);

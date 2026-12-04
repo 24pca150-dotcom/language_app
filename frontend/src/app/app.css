@@ -115,3 +115,292 @@
 .sidebar nav::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
+/* =========================================================================
+   LEARNER WORKSPACE SHELL (sidebar + content)
+   ========================================================================= */
+.lx-shell {
+  --lx-sidebar-w: 256px;
+  --lx-mobile-bar-h: 56px;
+  min-height: 100vh;
+  background: var(--lx-bg);
+  color: var(--lx-text);
+}
+
+.lx-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--lx-sidebar-w);
+  background: #0f172a;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #1e293b;
+  z-index: 1040;
+}
+
+.lx-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.lx-brand-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--lx-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.lx-brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.lx-brand-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.lx-sidebar-close {
+  margin-left: auto;
+}
+
+.lx-nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lx-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lx-nav-link i {
+  font-size: 1.05rem;
+  width: 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.lx-nav-link:hover {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.lx-nav-link.active {
+  background: var(--lx-primary);
+  color: #fff;
+}
+
+.lx-nav-link.active i {
+  color: #fff;
+}
+
+.lx-sidebar-footer {
+  border-top: 1px solid #1e293b;
+  padding: 14px 12px;
+}
+
+.lx-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 12px;
+}
+
+.lx-user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.lx-user-role {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: capitalize;
+}
+
+.lx-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #334155;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lx-avatar.sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.78rem;
+  background: var(--lx-primary);
+  color: #fff;
+}
+
+/* Log out: always a solid red button */
+.lx-logout,
+.lx-logout i {
+  background: #dc2626;
+  color: #fff;
+}
+
+.lx-logout:hover,
+.lx-logout:hover i {
+  background: #b91c1c;
+  color: #fff;
+}
+
+.lx-icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.lx-main {
+  margin-left: var(--lx-sidebar-w);
+  min-height: 100vh;
+  min-width: 0;
+  position: relative;
+}
+
+.lx-mobile-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--lx-mobile-bar-h);
+  background: #0f172a;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  z-index: 1030;
+}
+
+.lx-mobile-title {
+  flex: 1 1 auto;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.lx-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+  .lx-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    width: 280px;
+    max-width: 85vw;
+  }
+
+  .lx-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .lx-main {
+    margin-left: 0;
+    padding-top: var(--lx-mobile-bar-h);
+  }
+}
+
+/* Shared pages (live classes, announcements) need their own breathing room */
+.lx-main-padded {
+  padding: 24px 28px 40px;
+}
+
+@media (max-width: 991.98px) {
+  .lx-main-padded {
+    padding: calc(var(--lx-mobile-bar-h) + 16px) 14px 32px;
+  }
+}
+
+/* Desktop: sidebar hidden while the lesson player is in focus mode */
+@media (min-width: 992px) {
+  .lx-sidebar {
+    transition: transform 0.2s ease;
+  }
+
+  .lx-main {
+    transition: margin-left 0.2s ease;
+  }
+
+  .lx-shell.lx-collapsed .lx-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .lx-shell.lx-collapsed .lx-main {
+    margin-left: 0;
+  }
+}
+
+/* Notification bell floats in the top-right corner (no bar, no extra space) */
+.lx-floating-bell {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 1045;
+}
+
+.lx-floating-bell ::ng-deep .nb-trigger {
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+/* Keep page-header actions clear of the floating bell */
+@media (min-width: 992px) {
+  .lx-shell .lx-page-header {
+    padding-right: 56px;
+  }
+}
+
+.lx-mobile-bar app-notification-bell {
+  margin-left: auto;
+}
+
+.lx-nav {
+  padding-top: 16px;
+}

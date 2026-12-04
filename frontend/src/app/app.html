@@ -5,10 +5,91 @@
 </main>
 } @else if (authService.getUserRole() === 'student' || isAdventureView()) {
 
-<!-- Clean layout for students and adventure-themed pages (No global sidebar, uses player layout) -->
-<main class="w-100 min-vh-100 m-0 p-0 bg-light">
-  <router-outlet></router-outlet>
-</main>
+<!-- Learner workspace: fixed sidebar + content area -->
+<div id="lx-shell" class="lx-shell" [class.lx-collapsed]="learnerShell.collapsed()">
+
+  <!-- Mobile top bar -->
+  <header class="lx-mobile-bar d-lg-none">
+    <button type="button" class="lx-icon-btn" (click)="learnerShell.toggle()" aria-label="Open menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <span class="lx-mobile-title text-truncate">{{ tenantBranding()?.tenant_name || 'Learning Portal' }}</span>
+    <app-notification-bell></app-notification-bell>
+    <span class="lx-avatar sm">{{ userInitial() }}</span>
+  </header>
+
+  @if (learnerShell.sidebarOpen()) {
+  <div class="lx-sidebar-backdrop d-lg-none" (click)="learnerShell.close()"></div>
+  }
+
+  <aside class="lx-sidebar" [class.open]="learnerShell.sidebarOpen()" aria-label="Learner navigation">
+    <div class="lx-brand">
+      <div class="lx-brand-mark">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+      <div class="lx-min-w-0">
+        <div class="lx-brand-name text-truncate">{{ tenantBranding()?.tenant_name || 'Learning Portal' }}</div>
+        <div class="lx-brand-sub">Learner Workspace</div>
+      </div>
+      <button type="button" class="lx-icon-btn lx-sidebar-close d-lg-none" (click)="learnerShell.close()" aria-label="Close menu">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      @if (learnerShell.collapsible()) {
+      <button type="button" class="lx-icon-btn lx-sidebar-close d-none d-lg-inline-flex" (click)="learnerShell.collapse()" title="Hide menu" aria-label="Hide menu">
+        <i class="bi bi-chevron-double-left"></i>
+      </button>
+      }
+    </div>
+
+    <nav class="lx-nav">
+      <a routerLink="/learn/dashboard" routerLinkActive="active" class="lx-nav-link" (click)="learnerShell.close()">
+        <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+      </a>
+      <a routerLink="/learn/courses" class="lx-nav-link" [class.active]="isCoursesActive()" (click)="learnerShell.close()">
+        <i class="bi bi-journal-bookmark"></i><span>My Courses</span>
+      </a>
+      <a routerLink="/learn/games" routerLinkActive="active" class="lx-nav-link" (click)="learnerShell.close()">
+        <i class="bi bi-puzzle"></i><span>Activities</span>
+      </a>
+
+      <a routerLink="/learn/progress" routerLinkActive="active" class="lx-nav-link" (click)="learnerShell.close()">
+        <i class="bi bi-bar-chart-line"></i><span>Progress</span>
+      </a>
+
+      <a routerLink="/learn/profile" routerLinkActive="active" class="lx-nav-link" (click)="learnerShell.close()">
+        <i class="bi bi-person"></i><span>Profile</span>
+      </a>
+      @if (authService.hasRole(['super_admin', 'admin', 'staff'])) {
+      <a routerLink="/admin-dashboard" class="lx-nav-link" (click)="learnerShell.close()">
+        <i class="bi bi-arrow-left-right"></i><span>Back to Admin</span>
+      </a>
+      }
+    </nav>
+
+    <div class="lx-sidebar-footer">
+      <div class="lx-user">
+        <span class="lx-avatar">{{ userInitial() }}</span>
+        <div class="lx-min-w-0">
+          <div class="lx-user-name text-truncate">{{ authService.getUser()?.name }}</div>
+          <div class="lx-user-role text-truncate">{{ authService.getUserRole()?.replace('_', ' ') }}</div>
+        </div>
+      </div>
+      <button type="button" class="lx-nav-link lx-logout" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i><span>Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="lx-main" [class.lx-main-padded]="!isAdventureView()">
+    <!-- Floating notification bell (desktop) -->
+    @if (!learnerShell.collapsible()) {
+      <div class="lx-floating-bell d-none d-lg-block">
+        <app-notification-bell></app-notification-bell>
+      </div>
+    }
+    <router-outlet></router-outlet>
+  </main>
+</div>
 } @else {
 <!-- Fully authenticated user dashboard workspace -->
 <div class="container-fluid p-0 d-flex min-vh-100 position-relative">
@@ -211,7 +292,7 @@
 
   <!-- Main Workspace Content Area -->
   <main class="main-content flex-grow-1 bg-light min-vh-100">
-    <div class="admin-page-wrapper px-3 py-3 mt-5 mt-lg-0">
+    <div class="admin-page-wrapper mt-5 mt-lg-0">
       <router-outlet></router-outlet>
     </div>
   </main>

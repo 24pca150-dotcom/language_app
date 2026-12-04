@@ -1,215 +1,192 @@
-<div class="game-world-container w-100 position-relative overflow-hidden d-flex flex-column" style="height: 100vh;">
+<div class="lx-page">
 
-  <!-- ✨ Stationary Blinking Ambient Sparkles across the cozy study room -->
-  <div class="sparkles-container pointer-events-none" aria-hidden="true">
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-    <div class="sparkle font-sparkle">✨</div>
-  </div>
-
-  <!-- LEVELS CARD SELECTION VIEW -->
+  <!-- ============================================================ -->
+  <!-- LEVELS                                                       -->
+  <!-- ============================================================ -->
   @if (currentView === 'levels') {
-  <div
-    class="flex-grow-1 overflow-auto map-container custom-scrollbar w-100 d-flex flex-column align-items-center justify-content-start">
+    <header class="kd-header">
+      <div class="kd-header-nav">
+        <button type="button" class="lx-back-btn" (click)="onBackToCourses()" title="Back to courses" aria-label="Back to courses">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <nav class="lx-breadcrumb mb-0" aria-label="Breadcrumb">
+          <span>My Courses</span>
+        </nav>
+      </div>
 
-
-    <!-- Course Title Header (MATCHING COURSE PAGE EXACTLY) -->
-    <div class="w-100 mb-3 animate-slide-down" style="max-width: 1060px;">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 learner-top-header-row">
-        <div class="d-flex align-items-center gap-3">
-          <button class="btn-back-circle shadow-sm" (click)="onBackToCourses()" title="Back to Courses">
-            <i class="bi bi-arrow-left fs-5"></i>
-          </button>
-          <div>
-            <h2 class="course-header-title fw-bold text-white mb-0">
-              <i class="bi bi-book-half text-warning me-2"></i>{{ structure?.name }}
-            </h2>
-          </div>
+      <div class="kd-header-main">
+        <div class="lx-min-w-0">
+          <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-journal-bookmark-fill"></i></span><span class="text-truncate lx-min-w-0">{{ structure?.name }}</span></h1>
+          <p class="lx-page-subtitle">Select a level to see its chapters.</p>
         </div>
-        <div class="badge rounded-pill bg-warning text-dark px-3 py-2 fw-bold shadow-sm" style="font-size: 0.88rem;">
-          {{ structure?.levels?.length || 4 }} Levels Available
+        <div class="kd-header-stat">
+          <span class="kd-header-stat-label">Levels</span>
+          <span class="kd-header-stat-value">{{ structure?.levels?.length || 0 }}</span>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Levels List (Clean Boxless 2-per-row Layout, matching Course page) -->
-    <div class="levels-boxed-grid position-relative z-2 mx-auto w-100" style="max-width: 1060px;">
-      <div class="row g-4 justify-content-start">
+    @if ((structure?.levels?.length || 0) === 0) {
+      <div class="lx-card">
+        <div class="lx-empty">
+          <div class="lx-empty-icon"><i class="bi bi-layers"></i></div>
+          <div class="lx-empty-title">No levels yet</div>
+          <p class="lx-empty-text mb-0">This course doesn't have any levels configured.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="row g-3">
         @for (level of structure?.levels; track level.id; let idx = $index) {
-        <div class="col-12 col-md-6 animate-slide-down" [style.animation-delay]="idx * 0.08 + 's'">
-          <div class="adventure-portal-stage cursor-pointer d-flex align-items-center gap-3 position-relative"
-            [ngClass]="{'opacity-75': !isLevelUnlocked(level.id)}"
-            (click)="onLevelClick(level.id)"
-            [title]="level.name">
-            
-            <!-- Circular 3D Adventure Portal Avatar -->
-            <div class="adventure-portal-avatar-wrap position-relative flex-shrink-0">
-              <div class="adventure-portal-glow-ring"></div>
-              <div class="adventure-portal-circle">
-                <img [src]="getLevelImage(level.name, idx)"
-                     [alt]="level.name"
-                     class="adventure-portal-img">
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="lx-ccard is-link lx-theme-{{ idx % 6 }}"
+                 [class.opacity-75]="!isLevelUnlocked(level.id)"
+                 (click)="onLevelClick(level.id)"
+                 [title]="level.name">
+              <div class="lx-ccard-body">
+                <div class="lx-ccard-head">
+                  <span class="lx-ccard-icon"><i class="bi" [ngClass]="getLevelIcon(level.name)"></i></span>
+                  <div class="lx-min-w-0">
+                    <h3 class="lx-ccard-title text-truncate" [title]="level.name">{{ level.name }}</h3>
+                    <p class="lx-ccard-meta">Level {{ idx + 1 }} · {{ level.chapters.length }} {{ level.chapters.length === 1 ? 'chapter' : 'chapters' }}</p>
+                  </div>
+                </div>
+
+                <div class="lx-ccard-progress-row">
+                  <span>{{ levelCompletedCount(level) }} of {{ level.chapters.length }} chapters</span>
+                  <span class="lx-ccard-percent">{{ levelPercent(level) }}%</span>
+                </div>
+                <div class="lx-ccard-progress"><div [style.width.%]="levelPercent(level)"></div></div>
               </div>
-              <span class="adventure-level-badge">
-                <i class="bi bi-star-fill text-warning me-1"></i>Level {{ idx + 1 }}
-              </span>
-            </div>
 
-            <!-- Floating Info (Zero Box / Left-Aligned) -->
-            <div class="adventure-portal-details flex-grow-1 text-start">
-              <!-- Level Name -->
-              <h3 class="adventure-portal-title mb-1 text-truncate">{{ level.name }}</h3>
-
-              <!-- Chapters Count Badge -->
-              <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="adventure-skill-pill">
-                  <i class="bi bi-book-half text-warning me-1"></i>{{ level.chapters.length }} {{ level.chapters.length === 1 ? 'Chapter' : 'Chapters' }}
+              <div class="lx-ccard-foot">
+                <span class="lx-ccard-status">
+                  @if (levelPercent(level) >= 100) {
+                    <i class="bi bi-check-circle-fill"></i> Completed
+                  } @else if (levelPercent(level) > 0) {
+                    <i class="bi bi-play-circle-fill"></i> In progress
+                  } @else {
+                    <i class="bi bi-stars"></i> Ready to start
+                  }
                 </span>
-              </div>
-
-              <!-- Action Launch Button -->
-              <div class="adventure-portal-action d-flex align-items-center pt-1">
-                @if (isLevelUnlocked(level.id)) {
-                <button class="btn btn-adventure-start d-flex align-items-center gap-1.5 px-3 py-1"
-                        (click)="onLevelClick(level.id)">
-                  <span>Explore</span>
-                  <i class="bi bi-play-circle-fill"></i>
-                </button>
+                @if (isLevelUnlocked(level.id) && levelPercent(level) >= 100) {
+                  <div class="d-flex gap-2">
+                    <button type="button" class="lx-ccard-btn outline" (click)="onLevelClick(level.id); $event.stopPropagation()">Chapters</button>
+                    <button type="button" class="lx-ccard-btn" (click)="openCourseActivities($event)">
+                      <i class="bi bi-puzzle"></i> Activities
+                    </button>
+                  </div>
+                } @else if (isLevelUnlocked(level.id)) {
+                  <button type="button" class="lx-ccard-btn" (click)="onLevelClick(level.id); $event.stopPropagation()">
+                    View chapters <i class="bi bi-arrow-right"></i>
+                  </button>
                 } @else {
-                <button class="btn btn-secondary rounded-pill d-flex align-items-center gap-1.5 px-2.5 py-1 opacity-75 small"
-                        style="background: rgba(100, 116, 139, 0.7); border: 1.5px solid rgba(255, 255, 255, 0.3); font-weight: 700; font-size: 0.78rem;" disabled>
-                  <i class="bi bi-lock-fill"></i>
-                  <span>Locked</span>
-                </button>
+                  <span class="lx-badge"><i class="bi bi-lock"></i>Locked</span>
                 }
               </div>
             </div>
-
           </div>
-        </div>
         }
       </div>
-    </div>
-  </div>
+    }
   }
 
-  <!-- MAIN MAP VIEW (Angry Birds Horizontal World Map) -->
+  <!-- ============================================================ -->
+  <!-- CHAPTERS OF THE SELECTED LEVEL                               -->
+  <!-- ============================================================ -->
   @if (currentView === 'map') {
-
-  <!-- Level Header Banner (Pinned STATICALLY to Top Center) -->
-  @if (selectedLevel(); as activeLevel) {
-  <div
-    class="chapter-header-banner position-fixed top-0 start-50 translate-middle-x z-3 text-center pointer-events-none d-flex flex-column align-items-center"
-    style="max-width: 90vw; z-index: 1060; margin-top: 26px;">
-    <div class="d-flex align-items-center gap-2 pointer-events-auto">
-      <!-- Current Level Badge (Enlarged & Prominent) -->
-      <span
-        class="chapter-badge bg-success text-white px-4 py-2 rounded-pill fw-bold shadow-lg border border-2 border-white d-inline-flex align-items-center gap-2.5">
-        <i class="bi text-warning fs-5" [ngClass]="getLevelIcon(activeLevel.name)"></i>
-        <span class="fs-5 fw-bold">{{ activeLevel.name }}</span>
-        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 ms-2 fw-bold"
-          style="font-size: 0.82rem;">
-          {{ completedChaptersCount() }}/{{ activeLevel.chapters.length }} Chapters Done
-        </span>
-      </span>
-    </div>
-  </div>
-  }
-
-  <div
-    class="flex-grow-1 overflow-x-auto overflow-y-hidden map-container position-relative z-2 w-100 d-flex flex-column justify-content-center custom-horizontal-scrollbar"
-    style="scroll-behavior: smooth; min-height: 100vh;">
-
-    <!-- The Map Scroll Area -->
-    <div class="map-background position-relative d-flex flex-column justify-content-center align-items-center"
-      style="min-height: 100vh; padding-top: 60px; padding-bottom: 40px; padding-left: 95px; padding-right: 95px; width: max-content; min-width: 100%;">
-
-      @if (selectedLevel(); as activeLevel) {
-      <!-- Angry Birds Horizontal World Track -->
-      <div class="horizontal-map-track position-relative mx-auto my-auto d-flex align-items-center"
-        [style.width.px]="totalTrackWidth()" style="height: 380px; min-width: 100%;">
-
-        <!-- Dynamic Horizontal SVG Path Background (Terrain & Golden Trail) -->
-        <svg class="position-absolute top-0 start-0 pointer-events-none" [style.width.px]="totalTrackWidth()"
-          style="height: 380px; z-index: 0; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.25));"
-          [attr.viewBox]="'0 0 ' + totalTrackWidth() + ' 380'">
-
-          <!-- Bottom Shadow / Ground Path (Angry Birds Terrain Road) -->
-          <path [attr.d]="svgPathData()" fill="none" stroke="#1b5e20" stroke-width="18" stroke-linecap="round"
-            opacity="0.3"></path>
-          <path [attr.d]="svgPathData()" fill="none" stroke="#8d6e63" stroke-width="14" stroke-linecap="round"
-            opacity="0.45"></path>
-
-          <!-- Golden Stone Trail -->
-          <path [attr.d]="svgPathData()" fill="none" stroke="#F59E0B" stroke-width="9" stroke-linecap="round"></path>
-
-          <!-- Active Moving Game Path (Continuous animated dashes flowing along the road) -->
-          <path [attr.d]="svgPathData()" fill="none" class="animated-game-path-dash"></path>
-        </svg>
-
-        <!-- Chapter Nodes Placed Horizontally Along the Path (Enlarged) -->
-        @for (chapter of activeLevel.chapters; track chapter.id) {
-        @if (levelChaptersMap().get(chapter.id); as info) {
-
-        <div class="angry-node-wrapper position-absolute d-flex flex-column align-items-center"
-          [style.left.px]="info.x - 32" [style.top.px]="info.y - 32" [style.z-index]="10 + info.globalIndex">
-
-          <!-- 3-Star Rating on Arc (Angry Birds Style) -->
-          <div class="angry-stars-arc position-absolute d-flex justify-content-center align-items-center gap-1"
-            style="top: -22px; left: 50%; transform: translateX(-50%); width: 72px; z-index: 5;">
-            @for (star of [1,2,3]; track star) {
-            <i class="bi bi-star-fill"
-              [ngClass]="star <= getChapterStars(chapter.id) ? 'text-warning star-gold' : 'star-empty'"
-              [style.transform]="star === 2 ? 'translateY(-3px) scale(1.25)' : 'scale(1)'"
-              style="font-size: 0.92rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));"></i>
-            }
-          </div>
-
-          <!-- Floating Mascot Avatar (stands on the currently playable chapter!) -->
-          @if (currentPlayableChapterId() === chapter.id) {
-          <div class="angry-mascot-anchor position-absolute z-4"
-            style="top: -50px; left: 50%; transform: translateX(-50%); animation: floatAvatar 1.5s ease-in-out infinite alternate;">
-            <div
-              class="bg-white rounded-circle shadow-lg d-flex align-items-center justify-content-center border border-2 border-warning"
-              style="width: 34px; height: 34px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.6) !important;">
-              <span style="font-size: 1.25rem; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));">🦊</span>
-            </div>
-            <div class="mx-auto"
-              style="width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 6px solid #f59e0b;">
-            </div>
-          </div>
-          }
-
-          <!-- The Angry Birds Glossy 3D Circle Node Button (Enlarged) -->
-          <button class="angry-circle-btn btn rounded-circle d-flex align-items-center justify-content-center p-0"
-            [ngClass]="{
-              'locked-btn': !isChapterUnlocked(chapter.id),
-              'completed-btn': isChapterCompleted(chapter.id),
-              'active-btn': currentPlayableChapterId() === chapter.id && !isChapterCompleted(chapter.id),
-              'unlocked-btn': isChapterUnlocked(chapter.id) && currentPlayableChapterId() !== chapter.id && !isChapterCompleted(chapter.id)
-            }" (click)="onChapterClick(chapter.id)" [title]="chapter.name">
-            @if (!isChapterUnlocked(chapter.id)) {
-            <i class="bi bi-lock-fill text-white-50" style="font-size: 1.1rem;"></i>
-            } @else {
-            <span class="angry-number">{{ info.globalNumber }}</span>
-            }
+    @if (selectedLevel(); as activeLevel) {
+      <header class="kd-header">
+        <div class="kd-header-nav">
+          <button type="button" class="lx-back-btn" (click)="onBackToLevels()" title="Back to levels" aria-label="Back to levels">
+            <i class="bi bi-arrow-left"></i>
           </button>
+          <nav class="lx-breadcrumb mb-0" aria-label="Breadcrumb">
+            <span>My Courses</span>
+            <i class="bi bi-chevron-right"></i>
+            <span>{{ structure?.name }}</span>
+          </nav>
+        </div>
 
-          <!-- Chapter Title Banner Below the Node (Enlarged) -->
-          <div class="angry-chapter-label mt-1 text-center fw-bold shadow-sm" (click)="onChapterClick(chapter.id)"
-            [title]="chapter.name">
-            <span class="d-block text-truncate px-1">{{ chapter.name }}</span>
+        <div class="kd-header-main">
+          <div class="lx-min-w-0">
+            <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-layers-fill"></i></span><span class="text-truncate lx-min-w-0">{{ activeLevel.name }}</span></h1>
+            <p class="lx-page-subtitle">{{ completedChaptersCount() }} of {{ activeLevel.chapters.length }} chapters completed</p>
+          </div>
+          <div class="kd-progress-box">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <span class="kd-header-stat-label">Level progress</span>
+              <span class="kd-header-stat-value">{{ levelPercent(activeLevel) }}%</span>
+            </div>
+            <div class="lx-progress lg">
+              <div class="lx-progress-bar success" [style.width.%]="levelPercent(activeLevel)"></div>
+            </div>
           </div>
         </div>
-        }
-        }
-      </div>
+      </header>
+
+      @if (activeLevel.chapters.length > 0 && levelPercent(activeLevel) >= 100) {
+        <div class="kd-complete lx-theme-2">
+          <span class="lx-ccard-icon"><i class="bi bi-trophy-fill"></i></span>
+          <div class="flex-grow-1 lx-min-w-0">
+            <div class="lx-ccard-title">Level complete!</div>
+            <p class="lx-ccard-meta">Practise what you learned in this level with the chapter activities.</p>
+          </div>
+          <button type="button" class="lx-ccard-btn" (click)="openCourseActivities($event)">
+            <i class="bi bi-puzzle"></i> Open activities
+          </button>
+        </div>
       }
-    </div>
-  </div>
+
+      @if (activeLevel.chapters.length === 0) {
+        <div class="lx-card">
+          <div class="lx-empty">
+            <div class="lx-empty-icon"><i class="bi bi-journal-x"></i></div>
+            <div class="lx-empty-title">No chapters yet</div>
+            <p class="lx-empty-text mb-0">This level doesn't have any chapters.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="lx-card p-0 overflow-hidden">
+          <div class="lx-list-head">
+            <h2 class="lx-section-title">Chapters</h2>
+            <span class="lx-muted small">{{ completedChaptersCount() }} of {{ activeLevel.chapters.length }} completed</span>
+          </div>
+          @for (chapter of activeLevel.chapters; track chapter.id; let idx = $index) {
+            <div class="kd-chapter-row lx-theme-{{ idx % 6 }}"
+                 [class.is-current]="currentPlayableChapterId() === chapter.id && !isChapterCompleted(chapter.id)"
+                 [class.is-locked]="!isChapterUnlocked(chapter.id)"
+                 (click)="onChapterClick(chapter.id)"
+                 [title]="chapter.name">
+
+              @if (isChapterCompleted(chapter.id)) {
+                <span class="kd-status done"><i class="bi bi-check-lg"></i></span>
+              } @else if (!isChapterUnlocked(chapter.id)) {
+                <span class="kd-status locked"><i class="bi bi-lock"></i></span>
+              } @else {
+                <span class="lx-num">{{ idx + 1 }}</span>
+              }
+
+              <div class="flex-grow-1 lx-min-w-0">
+                <h3 class="lx-row-title text-truncate">{{ chapter.name }}</h3>
+                <p class="lx-row-meta">Chapter {{ idx + 1 }}</p>
+              </div>
+
+              @if (isChapterCompleted(chapter.id)) {
+                <span class="lx-badge lx-badge-success d-none d-sm-inline-flex">Completed</span>
+                <button type="button" class="lx-ccard-btn" (click)="openChapterActivities(chapter.id, $event)">
+                  <i class="bi bi-puzzle"></i> Activities
+                </button>
+                <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="onChapterClick(chapter.id); $event.stopPropagation()">Review</button>
+              } @else if (currentPlayableChapterId() === chapter.id) {
+                <span class="lx-badge lx-badge-primary d-none d-sm-inline-flex">Up next</span>
+                <button type="button" class="lx-btn lx-btn-primary lx-btn-sm" (click)="onChapterClick(chapter.id); $event.stopPropagation()">Start</button>
+              } @else if (isChapterUnlocked(chapter.id)) {
+                <button type="button" class="lx-btn lx-btn-outline lx-btn-sm" (click)="onChapterClick(chapter.id); $event.stopPropagation()">Open</button>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
   }
+</div>

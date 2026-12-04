@@ -1,1117 +1,155 @@
-/* ── IMMERSIVE STUDY ROOM & DARK THEME UI ── */
+:host {
+  display: block;
+}
 
-/* 🔙 Circular Back Button */
-.btn-back-circle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  color: #0F172A !important;
-  display: inline-flex;
+/* Page header: nav row, then title + stat aligned on one baseline, divider below */
+.kd-header {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--lx-border);
+}
+
+.kd-header-nav {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
-  cursor: pointer;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kd-header-nav .lx-back-btn {
+  margin-top: 0;
+}
+
+.kd-header-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.kd-header-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   flex-shrink: 0;
-  margin-right: 4px;
-  padding: 0;
 }
 
-.btn-back-circle:hover {
-  background: #FFC727 !important;
-  color: #0B192C !important;
-  border-color: #FFC727;
-  transform: scale(1.08) translateX(-3px);
-  box-shadow: 0 6px 18px rgba(255, 199, 39, 0.45);
+.kd-header-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lx-text-muted);
 }
 
-.btn-back-circle:active {
-  transform: scale(0.96);
-}
-
-.btn-back-circle i {
-  font-size: 1.25rem !important;
-  line-height: 1 !important;
-}
-
-.game-world-container {
-  background: transparent;
-  position: relative;
-  overflow-y: hidden;
-  min-height: 100vh;
-  overflow-x: hidden;
-  color: #FFFFFF;
-}
-
-/* Background overlay handled cleanly by parent container */
-.game-world-container::before {
-  display: none !important;
-}
-
-/* Course Main Title & Subtitle */
-.learner-top-header-row {
-  margin-top: 26px !important;
-  margin-bottom: 22px !important;
-}
-
-.course-header-title {
-  font-family: 'Fredoka', 'Nunito', sans-serif !important;
-  font-size: 1.85rem !important;
-  font-weight: 800 !important;
-  color: #FFFFFF !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+.kd-header-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--lx-text);
   line-height: 1.2;
 }
 
-.course-main-title {
-  font-family: 'Fredoka One', 'Nunito', sans-serif !important;
-  color: #FFFFFF !important;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 199, 39, 0.35) !important;
-  letter-spacing: -0.5px;
+.kd-progress-box {
+  width: 260px;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-sm);
 }
 
-/* 🌟 Chapter Map Header Banner */
-.chapter-header-banner {
-  margin-top: 26px !important;
-  gap: 8px !important;
-}
-
-.chapter-badge {
-  font-family: 'Fredoka', 'Nunito', sans-serif !important;
-  border-width: 2.5px !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
-}
-
-.course-main-desc {
-  color: #FFFFFF !important;
-  font-weight: 600 !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0,0,0,0.8) !important;
-}
-
-/* ✨ Stationary Blinking Ambient Sparkles across the cozy study room */
-.sparkles-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.sparkle.font-sparkle {
-  position: absolute;
-  font-size: 1.35rem;
-  line-height: 1;
-  color: #FFD54F;
-  filter: drop-shadow(0 0 6px #FFD700) drop-shadow(0 0 14px rgba(255, 193, 7, 0.7));
-  user-select: none;
-  pointer-events: none;
-  animation-name: blinkSparkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-
-/* 8 Stationary Blinking Ambient Stars across the room */
-.sparkle.font-sparkle:nth-child(1) { top: 16%; left: 12%; font-size: 1.35rem; animation-duration: 2.4s; animation-delay: 0s;   }
-.sparkle.font-sparkle:nth-child(2) { top: 22%; left: 36%; font-size: 1.45rem; animation-duration: 3.1s; animation-delay: 0.8s; }
-.sparkle.font-sparkle:nth-child(3) { top: 20%; left: 62%; font-size: 1.25rem; animation-duration: 2.6s; animation-delay: 1.5s; }
-.sparkle.font-sparkle:nth-child(4) { top: 15%; left: 92%; font-size: 1.5rem;  animation-duration: 3.4s; animation-delay: 0.4s; }
-.sparkle.font-sparkle:nth-child(5) { top: 72%; left: 48%; font-size: 1.25rem; animation-duration: 2.9s; animation-delay: 0.2s; }
-.sparkle.font-sparkle:nth-child(6) { top: 75%; left: 86%; font-size: 1.45rem; animation-duration: 3.0s; animation-delay: 1.4s; }
-.sparkle.font-sparkle:nth-child(7) { top: 84%; left: 8%;  font-size: 1.3rem;  animation-duration: 2.7s; animation-delay: 0.9s; }
-.sparkle.font-sparkle:nth-child(8) { top: 88%; left: 70%; font-size: 1.35rem; animation-duration: 2.8s; animation-delay: 0.6s; }
-
-@keyframes blinkSparkle {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.7);
-    filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.4));
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.25);
-    filter: drop-shadow(0 0 8px #FFD700) drop-shadow(0 0 16px rgba(255, 193, 7, 0.9));
-  }
-}
-
-.map-background {
-  background: transparent;
-  position: relative;
-  overflow-x: visible !important;
-  min-height: 100vh;
-}
-
-/* ==========================================================================
-   🎯 BOXED LEVEL SELECTION GRID (Vertical Down-Scroll, No Side-Scroll, No Arrows)
-   ========================================================================== */
-.levels-boxed-grid {
-  max-width: 960px !important;
-  width: 100%;
-  margin: 0 auto 30px auto;
-}
-
-.map-container {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(245, 158, 11, 0.6) rgba(15, 23, 42, 0.4);
-}
-
-.map-container.custom-horizontal-scrollbar {
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  scrollbar-width: thin !important;
-  scrollbar-color: rgba(245, 158, 11, 0.6) rgba(15, 23, 42, 0.4) !important;
-}
-
-.map-container.custom-horizontal-scrollbar::-webkit-scrollbar {
-  height: 6px !important;
-  width: auto !important;
-}
-
-.map-container.custom-horizontal-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4) !important;
-  border-radius: 999px !important;
-}
-
-.map-container.custom-horizontal-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #F59E0B, #FFD54F) !important;
-  border-radius: 999px !important;
-}
-
-.map-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.map-container::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 999px;
-}
-
-.map-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #F59E0B, #FFD54F);
-  border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
-}
-
-.map-container::-webkit-scrollbar-thumb:hover {
-  background: #FFC727;
-}
-
-/* ==========================================================================
-   ✨ BOXLESS GAMIFIED ADVENTURE LEVEL PORTAL (MATCHING COURSE PAGE)
-   ========================================================================== */
-.adventure-portal-stage {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0.5rem 0.25rem !important;
-  width: 100%;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-}
-
-.adventure-portal-stage:hover {
-  transform: translateY(-4px);
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-/* 🌀 Circular 3D Adventure Portal Avatar */
-.adventure-portal-avatar-wrap {
-  width: 115px;
-  height: 115px;
-  min-width: 115px;
-  position: relative;
+.kd-chapter-row {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--lx-border);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.adventure-portal-glow-ring {
-  position: absolute;
-  inset: -4px;
+.kd-chapter-row:last-child {
+  border-bottom: 0;
+}
+
+.kd-chapter-row:hover {
+  background: var(--lx-surface-muted);
+}
+
+.kd-chapter-row.is-current {
+  background: #f7f7ff;
+  box-shadow: inset 3px 0 0 var(--lx-primary);
+}
+
+.kd-chapter-row.is-locked {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.kd-status {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #FFD200, #FF9800, #FF5722, #FFD200);
-  filter: blur(8px);
-  opacity: 0.85;
-  animation: rotatePortalRing 7s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes rotatePortalRing {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.adventure-portal-circle {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 3.5px solid #FFF9C4;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 10px rgba(0, 0, 0, 0.2);
-  background: #1E293B;
-}
-
-.adventure-portal-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.adventure-portal-stage:hover .adventure-portal-img {
-  transform: scale(1.12);
-}
-
-.adventure-level-badge {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  background: linear-gradient(135deg, #FF6B6B, #EE5253);
-  color: #FFFFFF;
-  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 2px solid #FFFFFF !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-}
-
-/* 📝 Floating Info (Zero Box / Left-Aligned) */
-.adventure-portal-details {
-  overflow: visible;
-}
-
-.adventure-portal-title {
-  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif !important;
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: #FFFFFF !important;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95);
-}
-
-.adventure-skill-pill {
-  background: rgba(15, 23, 42, 0.65) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #FFFFFF;
-  font-size: 0.74rem;
+  border: 1px solid var(--lx-border-strong);
+  background: var(--lx-surface);
+  color: var(--lx-text-muted);
+  font-size: 0.9rem;
   font-weight: 700;
-  padding: 3px 11px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   display: inline-flex;
   align-items: center;
-}
-
-.btn-adventure-start {
-  background: linear-gradient(180deg, #FFD200 0%, #FF9800 100%) !important;
-  color: #3C1900 !important;
-  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif !important;
-  font-size: 0.78rem !important;
-  font-weight: 800 !important;
-  border: 1.5px solid #FFF9C4 !important;
-  box-shadow: 0 2.5px 0 #B45309, 0 4px 12px rgba(245, 158, 11, 0.4) !important;
-  border-radius: 999px !important;
-  padding: 3px 12px !important;
-  transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-  letter-spacing: 0.02em;
-}
-
-.btn-adventure-start i {
-  font-size: 0.85rem !important;
-}
-
-.btn-adventure-start:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 3.5px 0 #B45309, 0 6px 16px rgba(245, 158, 11, 0.55) !important;
-  background: linear-gradient(180deg, #FFE082 0%, #FFA726 100%) !important;
-}
-
-.btn-adventure-start:active {
-  transform: translateY(1.5px) scale(0.97);
-  box-shadow: 0 1.5px 0 #B45309, 0 3px 6px rgba(245, 158, 11, 0.3) !important;
-}
-
-/* 3D Cartoon Header for Kid-Friendly Level Cards */
-.level-cartoon-header {
-  height: 124px !important;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px 20px 0 0;
-  background: #1E293B;
-}
-
-.level-cartoon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.chapter-card:hover .level-cartoon-img {
-  transform: scale(1.12);
-}
-
-.level-cartoon-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(15, 23, 42, 0.65) 100%);
-  pointer-events: none;
-}
-
-.level-number-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(15, 23, 42, 0.82);
-  backdrop-filter: blur(8px);
-  color: #FFD54F;
-  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 199, 39, 0.4);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  z-index: 2;
-}
-
-.level-mini-icon-circle {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.82rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  z-index: 2;
-}
-
-.chapter-card-header {
-  border-radius: 20px 20px 0 0;
-  height: 80px !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25);
-  border-bottom: 3px solid rgba(0, 0, 0, 0.2) !important;
-}
-
-.chapter-card-header .course-icon {
-  font-size: 1.85rem !important;
-  color: white;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
-  transition: transform 0.3s ease;
-}
-
-.chapter-card:hover .chapter-card-header .course-icon {
-  transform: scale(1.15) rotate(4deg);
-}
-
-.chapter-card .card-body {
-  background: rgba(15, 23, 42, 0.7) !important;
-  border-radius: 0 0 20px 20px;
-  border: none;
-  padding: 12px 14px 14px 14px !important;
-}
-
-.chapter-card .card-title {
-  color: #FFFFFF !important;
-  font-weight: 800;
-  font-size: 0.98rem !important;
-  line-height: 1.25;
-  min-height: 2.5em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.chapter-card .card-text {
-  color: #94A3B8 !important;
-  font-weight: 600;
-  font-size: 0.8rem !important;
-  margin-bottom: 8px !important;
-}
-
-/* Badge level styling */
-.badge-level {
-  background-color: rgba(255, 199, 39, 0.15) !important;
-  color: #FFD54F !important;
-  border: 1px solid rgba(255, 199, 39, 0.35) !important;
-  font-weight: 700;
-  font-size: 0.72rem !important;
-  padding: 4px 9px !important;
-}
-
-/* Bouncy Play Button - Golden Glowing Orb */
-.btn-play-bouncy {
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
-  border: 2px solid #FFE082 !important;
-  color: white !important;
-  border-radius: 50% !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
-}
-
-.btn-play-bouncy i {
-  margin-left: 2px;
-  font-size: 1.15rem !important;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
-}
-
-.chapter-card:hover .btn-play-bouncy {
-  transform: scale(1.15) rotate(5deg);
-  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.7) !important;
-}
-
-.chapter-group {
-  position: relative;
-  width: 100%;
-  display: flex;
-  flex-direction: column-reverse; /* Bottom to top */
-  align-items: center;
-  padding-bottom: 100px;
-  padding-top: 50px;
-}
-
-/* Hide scrollbar for the map view */
-.map-container::-webkit-scrollbar {
-  display: none;
-}
-.map-container {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-/* Top HUD Styling */
-.game-hud {
-  pointer-events: none; /* Let clicks pass through empty areas */
-}
-.game-hud > * {
-  pointer-events: auto; /* Re-enable clicks for the actual HUD elements */
-}
-
-.stat-badge {
-  font-size: 1.1rem;
-  min-width: 80px;
   justify-content: center;
 }
 
-/* Left Action Bar */
-.left-action-bar {
-  pointer-events: none;
-}
-.left-action-bar > * {
-  pointer-events: auto;
-}
-.action-btn {
-  width: 70px;
-  height: 70px;
-  border: 3px solid rgba(255,255,255,0.5) !important;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-.action-btn:hover {
-  transform: scale(1.1) translateX(10px);
-}
-.action-btn:active {
-  transform: scale(0.9) translateX(10px);
-}
-.text-shadow-sm {
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+.kd-chapter-row.is-current .kd-status {
+  border-color: var(--lx-primary);
+  color: var(--lx-primary);
 }
 
-/* ── ANGRY BIRDS HORIZONTAL MAP STYLING ── */
-
-.custom-horizontal-scrollbar::-webkit-scrollbar {
-  height: 10px;
-}
-.custom-horizontal-scrollbar::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.08);
-  border-radius: 10px;
-}
-.custom-horizontal-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.6);
-  border-radius: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-}
-.custom-horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 158, 11, 0.9);
+.kd-status.done {
+  background: var(--lx-success);
+  border-color: var(--lx-success);
+  color: #fff;
 }
 
-/* ── ANIMATED MOVING GAME PATH (Dashed road moving towards next chapter) ── */
-.animated-game-path-dash {
-  stroke: #FFFDE7 !important;
-  stroke-width: 4.5 !important;
-  stroke-linecap: round !important;
-  stroke-dasharray: 10, 10 !important;
-  animation: moveGameRoadDashes 0.85s linear infinite !important;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(255, 215, 0, 0.8)) !important;
-}
-
-@keyframes moveGameRoadDashes {
-  0% {
-    stroke-dashoffset: 0;
-  }
-  100% {
-    stroke-dashoffset: -28;
-  }
-}
-
-.angry-node-wrapper {
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.angry-node-wrapper:hover {
-  transform: translateY(-6px);
-}
-
-/* Angry Birds 3D Glossy Circle Buttons (Enlarged for readability) */
-.angry-circle-btn {
-  width: 64px;
-  height: 64px;
-  border: 3.5px solid #ffffff !important;
-  color: white;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  position: relative;
-  cursor: pointer;
-}
-
-.angry-number {
-  font-family: 'Fredoka One', 'Nunito', 'Comic Sans MS', sans-serif;
-  font-weight: 900;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: #ffffff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-/* Active Node - Glowing Golden Amber (Angry Birds Spotlight) */
-.angry-circle-btn.active-btn {
-  background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 55%, #b45309 100%) !important;
-  border-color: #ffffff !important;
-  box-shadow: 0 4.5px 0 #92400e, 0 6px 12px rgba(245, 158, 11, 0.5), inset 0 2.5px 0 rgba(255, 255, 255, 0.75) !important;
-  animation: pulse-angry-active 2.2s infinite alternate;
-}
-
-@keyframes pulse-angry-active {
-  0% {
-    transform: scale(1.03);
-    box-shadow: 0 4.5px 0 #92400e, 0 6px 12px rgba(245, 158, 11, 0.5), inset 0 2.5px 0 rgba(255, 255, 255, 0.75);
-  }
-  100% {
-    transform: scale(1.07);
-    box-shadow: 0 4.5px 0 #92400e, 0 8px 16px rgba(255, 215, 0, 0.85), inset 0 2.5px 0 rgba(255, 255, 255, 0.9);
-  }
-}
-
-/* Completed Node - Emerald Green Glossy */
-.angry-circle-btn.completed-btn {
-  background: radial-gradient(circle at 35% 30%, #86efac 0%, #22c55e 55%, #15803d 100%) !important;
-  border-color: #f0fdf4 !important;
-  box-shadow: 0 4px 0 #14532d, 0 5px 8px rgba(34, 197, 94, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.7) !important;
-}
-
-/* Unlocked Future Node - Sky Blue Glossy */
-.angry-circle-btn.unlocked-btn {
-  background: radial-gradient(circle at 35% 30%, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%) !important;
-  border-color: #eff6ff !important;
-  box-shadow: 0 4px 0 #1e3a8a, 0 5px 8px rgba(59, 130, 246, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.7) !important;
-}
-
-/* Locked Node - Slate Stone */
-.angry-circle-btn.locked-btn {
-  background: linear-gradient(145deg, #94a3b8, #64748b) !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 3.5px 0 #334155, inset 0 2px 0 rgba(255, 255, 255, 0.3) !important;
-  cursor: not-allowed;
-  opacity: 0.8;
-}
-
-/* Hover & Active Button Mechanics */
-.angry-circle-btn:not(.locked-btn):hover {
-  transform: translateY(-2px) scale(1.04);
-}
-
-.angry-circle-btn:not(.locked-btn):active {
-  transform: translateY(3px) scale(0.96);
-  box-shadow: 0 2px 0 #92400e, inset 0 1.5px 0 rgba(255, 255, 255, 0.4) !important;
-}
-
-/* Chapter Label Banner (Below Node) */
-.angry-chapter-label {
-  background: rgba(11, 25, 44, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid #F59E0B;
-  border-radius: 12px;
-  color: #F8FAFC;
-  font-family: 'Nunito', 'Fredoka One', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  width: 130px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.angry-node-wrapper:hover .angry-chapter-label {
-  background: rgba(19, 42, 74, 0.95);
-  border-color: #FFC727;
-  color: #FFFFFF;
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 12px 25px rgba(245, 158, 11, 0.35), 0 0 15px rgba(255, 199, 39, 0.2);
-}
-
-/* Stars Arc */
-.star-gold {
-  color: #facc15 !important;
-  filter: drop-shadow(0 2px 4px rgba(202, 138, 4, 0.9)) !important;
-}
-
-.star-empty {
-  color: rgba(255, 255, 255, 0.4) !important;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) !important;
-}
-
-/* Overlay & Parchment Content Styles */
-.overlay-view {
-  animation: fadeIn 0.3s ease-out;
-}
-
-.premium-card {
-  background: #FFF9C4 !important; /* Parchment yellow */
-  border: 6px solid #FBC02D !important;
-  border-radius: 24px !important;
-  box-shadow: 0 10px 0 rgba(251, 192, 45, 0.5), 0 25px 50px rgba(0,0,0,0.5) !important;
-  color: #5D4037 !important;
-}
-
-.premium-card::-webkit-scrollbar {
-  width: 12px;
-}
-.premium-card::-webkit-scrollbar-track {
-  background: rgba(251, 192, 45, 0.2);
-  border-radius: 10px;
-}
-.premium-card::-webkit-scrollbar-thumb {
-  background: #FBC02D;
-  border-radius: 10px;
-  border: 3px solid #FFF9C4;
-}
-
-.text-dark {
-  color: #3E2723 !important;
-}
-
-.text-secondary {
-  color: #5D4037 !important;
-}
-
-.hover-lift {
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-.hover-lift:hover {
-  transform: translateY(-5px) scale(1.02);
-}
-.hover-lift:active {
-  transform: translateY(2px) scale(0.98);
-}
-
-/* Animations */
-.animate-pop-in {
-  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.animate-bounce-in {
-  animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-@keyframes bounceIn {
-  from { opacity: 0; transform: scale(0.5) translateY(100px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* ── GAMIFIED ACTIVITY OVERRIDES (User Side Only) ── */
-/* ── PARCHMENT / JOURNAL STYLE FOR ACTIVITIES ── */
-.parchment-board {
-  background-color: #fdf6e3 !important; /* Soft warm parchment/journal color */
-  background-image: 
-    repeating-linear-gradient(
-      transparent,
-      transparent 30px,
-      rgba(0,0,0,0.04) 30px,
-      rgba(0,0,0,0.04) 31px
-    ) !important; /* Faint journal lines */
-  border: 8px solid #8b5a2b !important; /* Wooden frame */
-  border-radius: 16px !important;
-  box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 40px rgba(139, 69, 19, 0.1) !important;
-  color: #3e2723 !important;
-}
-
-/* Adjust text inside parchment to be highly readable */
-::ng-deep .course-player-theme .parchment-board .text-dark,
-::ng-deep .course-player-theme .parchment-board p,
-::ng-deep .course-player-theme .parchment-board span {
-  color: #3e2723 !important;
-  font-weight: 600 !important;
-}
-
-::ng-deep .course-player-theme .glass-card {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-  padding: 0 !important;
-}
-
-::ng-deep .course-player-theme .btn-check-answers,
-::ng-deep .course-player-theme .btn-primary,
-::ng-deep .course-player-theme .btn-success,
-::ng-deep .course-player-theme .btn-warning {
-  border-radius: 50rem !important;
-  border: 3px solid white !important;
-  box-shadow: 0 6px 0 rgba(0,0,0,0.2) !important;
-  font-family: 'Fredoka', sans-serif !important;
-  font-weight: 800 !important;
-  text-transform: uppercase;
-  transition: transform 0.1s, box-shadow 0.1s;
-}
-
-::ng-deep .course-player-theme .btn-check-answers:active,
-::ng-deep .course-player-theme .btn-primary:active,
-::ng-deep .course-player-theme .btn-success:active,
-::ng-deep .course-player-theme .btn-warning:active {
-  transform: translateY(6px) !important;
-  box-shadow: 0 0 0 rgba(0,0,0,0.2) !important;
-}
-
-::ng-deep .course-player-theme .blank-input {
-  border-bottom: 4px dashed #FFCA28 !important;
-  background: transparent !important;
-  font-family: 'Fredoka', sans-serif !important;
-  font-weight: 700 !important;
-  color: #3E2723 !important;
-  font-size: 1.3rem !important;
-}
-
-::ng-deep .course-player-theme .blank-input:focus {
-  border-bottom: 4px solid #FF8F00 !important;
-}
-
-::ng-deep .course-player-theme .option-card {
-  border: 4px solid #FFCA28 !important;
-  border-radius: 1rem !important;
-  box-shadow: 0 6px 0 #FF8F00 !important;
-  background: white !important;
-  transition: transform 0.1s, box-shadow 0.1s;
-}
-
-::ng-deep .course-player-theme .option-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 9px 0 #FF8F00 !important;
-}
-
-::ng-deep .course-player-theme .option-card:active {
-  transform: translateY(6px);
-  box-shadow: 0 0 0 #FF8F00 !important;
-}
-
-::ng-deep .course-player-theme .option-card.selected {
-  background: #FFF9C4 !important;
-  border-color: #FBC02D !important;
-}
-
-/* Mascot Progression Warning Toast */
-.mascot-warning-toast {
-  z-index: 9999;
-  border-radius: 16px;
-  animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* Level Lock Styling */
-.level-locked-card {
-  filter: grayscale(1) !important;
-  cursor: not-allowed !important;
-  pointer-events: auto !important; /* Allow click to trigger the mascot warning message */
-}
-.level-locked-card:hover {
-  transform: none !important;
-  box-shadow: 0 12px 0 #3e2723, 0 20px 30px rgba(0,0,0,0.3) !important;
-}
-
-/* Chapter Roadmap Node Lock Styling */
-.node-locked {
-  filter: grayscale(0.85) !important;
-  cursor: not-allowed !important;
-}
-.node-locked .path-node {
-  background-color: #78909c !important;
-  border-color: #90a4ae !important;
-  box-shadow: 0 8px 0 #37474f, inset 0 3px 0 rgba(255,255,255,0.2) !important;
-}
-.node-locked:hover .path-node {
-  transform: none !important;
-}
-
-/* Success & Failure Flashes */
-.success-screen-flash {
-  background: rgba(76, 175, 80, 0.35);
-  animation: fadeIn 0.2s ease-out;
-}
-.fail-screen-flash {
-  background: rgba(244, 67, 54, 0.35);
-  animation: fadeIn 0.2s ease-out;
-}
-
-/* Game Over overlay stylings */
-.game-over-panel {
-  box-shadow: 0 20px 40px rgba(0,0,0,0.4) !important;
-  animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-.min-h-300 {
-  min-height: 300px;
-}
-
-@keyframes floatAvatar {
-  0% { transform: translateX(-50%) translateY(0); }
-  100% { transform: translateX(-50%) translateY(-15px); }
-}
-
-/* Quick Level Switcher Pills on Map Header */
-.level-pills-bar::-webkit-scrollbar {
-  height: 4px;
-}
-.level-pills-bar::-webkit-scrollbar-thumb {
-  background: rgba(255, 199, 39, 0.5);
-  border-radius: 4px;
-}
-.hover-bg-white-10:hover {
-  background: rgba(255, 255, 255, 0.2) !important;
-  transform: translateY(-1px);
-}
-
-/* ==========================================================================
-   📱 KIDS DASHBOARD MAP CONTAINER & MOBILE RESPONSIVENESS
-   ========================================================================== */
-.map-container {
-  min-height: 100vh;
-  padding-top: 45px;
-  padding-bottom: 50px;
-  padding-left: 105px;
-  padding-right: 105px;
-}
-
-@media (max-width: 991.98px) {
-  .game-world-container {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-
-  .map-container {
-    padding-left: 88px !important;
-    padding-right: 88px !important;
-    padding-top: 14px !important;
-    padding-bottom: 22px !important;
-  }
-
-  .learner-top-header-row {
-    padding-right: 0 !important;
-    margin-top: 0 !important;
-  }
-
-  .adventure-portal-stage {
-    padding: 8px 10px;
-    border-radius: 16px;
-  }
-
-  .adventure-portal-avatar-wrap {
-    width: 64px !important;
-    height: 64px !important;
-    min-width: 64px !important;
-  }
-
-  .adventure-portal-circle {
-    width: 52px;
-    height: 52px;
-  }
-
-  .adventure-portal-title {
-    font-size: 0.98rem;
-  }
+.kd-status.locked {
+  background: #f1f5f9;
 }
 
 @media (max-width: 575.98px) {
-  .map-container {
-    padding-left: 64px !important;
-    padding-right: 64px !important;
-    padding-top: 12px !important;
-    padding-bottom: 18px !important;
+  .kd-chapter-row {
+    padding: 12px 14px;
   }
 
-  .learner-top-header-row {
-    padding-right: 0 !important;
-    margin-top: 0 !important;
+  .kd-header-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
   }
 
-  .adventure-portal-avatar-wrap {
-    width: 58px !important;
-    height: 58px !important;
-    min-width: 58px !important;
+  .kd-header-stat {
+    align-items: flex-start;
   }
 
-  .adventure-portal-circle {
-    width: 46px;
-    height: 46px;
-  }
-
-  .adventure-level-badge {
-    font-size: 0.58rem !important;
-    padding: 1px 5px !important;
-  }
-
-  .adventure-portal-title {
-    font-size: 0.94rem !important;
-  }
-
-  .chapter-header-banner {
-    padding-top: 6px !important;
-  }
-
-  .chapter-badge {
-    padding: 3px 10px !important;
-    font-size: 0.78rem !important;
+  .kd-progress-box {
+    width: 100%;
   }
 }
 
-@media (max-height: 520px) {
-  .map-container {
-    padding-top: 4px !important;
-    padding-bottom: 8px !important;
-    padding-left: 90px !important;
-    padding-right: 90px !important;
-  }
-
-  .map-background {
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
-    padding-left: 70px !important;
-    padding-right: 70px !important;
-  }
-
-  .chapter-header-banner {
-    top: 4px !important;
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    gap: 4px !important;
-  }
-
-  .chapter-badge {
-    padding: 2px 8px !important;
-    font-size: 0.74rem !important;
-  }
-
-  .level-pills-bar {
-    padding: 2px 6px !important;
-  }
-
-  .level-pills-bar .btn {
-    padding: 1px 6px !important;
-    font-size: 0.72rem !important;
-  }
-
-  .learner-top-header-row {
-    padding-right: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 4px !important;
-  }
-
-  .adventure-portal-stage {
-    padding: 6px 8px !important;
-    gap: 8px !important;
-  }
-
-  .adventure-portal-avatar-wrap {
-    width: 52px !important;
-    height: 52px !important;
-    min-width: 52px !important;
-  }
-
-  .adventure-portal-circle {
-    width: 42px !important;
-    height: 42px !important;
-  }
-
-  .adventure-level-badge {
-    font-size: 0.52rem !important;
-    padding: 1px 5px !important;
-    bottom: -4px !important;
-  }
-
-  .adventure-portal-title {
-    font-size: 0.88rem !important;
-  }
-
-  .btn-back-circle {
-    width: 28px !important;
-    height: 28px !important;
-    font-size: 0.75rem !important;
-  }
+/* "Level complete" banner that points to the activities */
+.kd-complete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border: 1px solid #a7f3d0;
+  border-radius: var(--lx-radius);
+  background: var(--t-soft);
 }
 
-
+.kd-chapter-row .lx-ccard-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}

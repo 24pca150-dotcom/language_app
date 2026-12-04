@@ -769,7 +769,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     // 8. Floating Texts
     this.floatingTexts.forEach(t => {
       ctx.save();
-      ctx.font = 'bold 18px "Segoe UI", Roboto, sans-serif';
+      ctx.font = 'bold 18px "Times New Roman", Times, serif';
       ctx.fillStyle = t.color;
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0,0,0,0.8)';
@@ -877,7 +877,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     ctx.fillRect(12, -34, 3, 72);
 
     // "POLICE" text on roof
-    ctx.font = 'bold 8px sans-serif';
+    ctx.font = 'bold 8px "Times New Roman", serif';
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.fillText('POLICE', 0, -18);
@@ -954,7 +954,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
 
   private drawAnswerPlate(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, isCorrect: boolean) {
     ctx.save();
-    ctx.font = 'bold 13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 13px "Times New Roman", Times, serif';
     const textMetrics = ctx.measureText(text);
     const boxW = Math.min(116, Math.max(74, textMetrics.width + 16));
     const boxH = 28;
@@ -996,11 +996,11 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     // Title & prompt
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 22px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.fillText('🏎️ Highway Racer', canvas.width / 2, canvas.height / 2 - 35);
 
-    ctx.font = '13px "Segoe UI", Roboto, sans-serif';
+    ctx.font = '13px "Times New Roman", Times, serif';
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('Steer into the correct answer lane!', canvas.width / 2, canvas.height / 2 - 8);
     ctx.fillText('Avoid police cars & obstacles', canvas.width / 2, canvas.height / 2 + 15);

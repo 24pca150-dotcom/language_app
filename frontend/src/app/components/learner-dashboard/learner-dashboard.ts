@@ -9,8 +9,6 @@ import { AuthService } from '../../services/auth';
 import { forkJoin, Observable } from 'rxjs';
 import { AudioService } from '../../services/audio.service';
 import { ActivityService, Activity } from '../../services/activity.service';
-import { LottieComponent, AnimationOptions } from 'ngx-lottie';
-import confetti from 'canvas-confetti';
 import { LearnerAssessmentComponent } from '../learner-assessment/learner-assessment';
 
 interface Course {
@@ -129,7 +127,7 @@ export interface LiveClassItem {
 @Component({
   selector: 'app-learner-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LottieComponent, LearnerAssessmentComponent],
+  imports: [CommonModule, FormsModule, RouterModule, LearnerAssessmentComponent],
   templateUrl: './learner-dashboard.html',
   styleUrls: ['./learner-dashboard.css']
 })
@@ -278,53 +276,34 @@ export class LearnerDashboard implements OnInit {
   xp = signal<number>(0);
   coins = signal<number>(0);
   streakDays = signal<number>(0);
-  wordsMastered = signal<number>(0);
-  studyTimeMinutes = signal<number>(0);
-  studyTimeHours = signal<number>(3.9);
   lessonsFinished = signal<number>(0);
-  quizzesPassed = signal<number>(0);
   accuracyRate = signal<number>(0);
-  listeningScore = signal<number>(0);
-  readingScore = signal<number>(0);
-  grammarScore = signal<number>(0);
-  speakingScore = signal<number>(0);
+  /** Completed / total chapters per level, straight from the backend */
+  levelProgress = signal<Array<{ level_id: number; level_name: string; course_id: number; course_name: string; completed: number; total: number; percentage: number }>>([]);
 
   // 📈 Progress & Analytics Signals (Assessments, Practice, Games & Courses)
   overallCompletionPercentage = signal<number>(0);
   totalLessonsCount = signal<number>(0);
   allAssessments = signal<any[]>([]);
   assessmentStats = signal<any>(null);
-  practiceStats = signal<any>(null);
   gamesStats = signal<any>(null);
   progressFilter = signal<'all' | 'assessments' | 'practice' | 'games' | 'courses'>('all');
 
   totalAssessmentsCount = computed(() => this.assessmentStats()?.total_assessments || this.allAssessments().length || 0);
   assessmentCompletionPercent = computed(() => this.assessmentStats()?.completion_percent || 0);
   assessmentPassPercent = computed(() => this.assessmentStats()?.pass_percent || 0);
-  practiceAvgPercent = computed(() => this.practiceStats()?.completion_percent || 0);
-  practiceCompletedCount = computed(() => this.practiceStats()?.completed_count || 0);
-  totalPracticeTopics = computed(() => this.practiceStats()?.total_topics || 5);
-  practiceTopicsList = computed(() => this.practiceStats()?.topics || []);
+  quizzesPassed = computed(() => this.assessmentStats()?.passed_count || 0);
+  assessmentsAttempted = computed(() => this.assessmentStats()?.attempted_count || 0);
   gamesAvgPercent = computed(() => this.gamesStats()?.completion_percent || 0);
   gamesPlayedCount = computed(() => this.gamesStats()?.played_count || 0);
   gamesTotalStars = computed(() => this.gamesStats()?.stars_earned || 0);
-  gamesList = computed(() => this.gamesStats()?.games || []);
-  formattedStudyTime = computed(() => {
-    const hours = this.studyTimeHours();
-    if (hours && hours > 0) return hours + 'h';
-    const mins = this.studyTimeMinutes();
-    return (mins || 45) + 'm';
-  });
+  gamesList = computed<any[]>(() => this.gamesStats()?.games || []);
 
   // 🌟 Gamified Badges & Home Companions
   effectiveStreak = computed(() => this.streakDays());
   effectiveStars = computed(() => this.xp());
   effectiveCoins = computed(() => this.coins());
   learnerLevel = computed(() => Math.max(1, Math.floor(this.effectiveStars() / 100) + 1));
-  mascotSpeechBubble = signal<string | null>(null);
-  owlSpeechBubble = signal<string | null>(null);
-  private speechBubbleTimer: any = null;
-  private owlBubbleTimer: any = null;
 
   // Weekly Consistency & Daily Goal State
   weeklyDays = signal<WeeklyDay[]>([]);
@@ -332,7 +311,7 @@ export class LearnerDashboard implements OnInit {
   todayProgressMinutes = signal<number>(0);
   todayProgressPercent = signal<number>(0);
 
-  activeTab = signal<'home' | 'learn' | 'practice' | 'profile' | 'assessments' | 'badges' | 'progress' | 'settings'>('home');
+  activeTab = signal<'home' | 'learn' | 'practice' | 'profile' | 'assessments' | 'progress'>('home');
   selectedCourseNotice = signal<string | null>(null);
 
   // Settings State
@@ -687,13 +666,6 @@ export class LearnerDashboard implements OnInit {
     ];
   }
 
-  // Achievement Lottie Configuration
-  achievementLottieOptions: AnimationOptions = {
-    path: '/assets/trophy.json',
-    autoplay: false,
-    loop: false
-  };
-  showAchievementModal = signal(false);
 
   // ⚡ Static in-memory cache for instant zero-latency loading
   private static cachedStats: any = null;
@@ -719,18 +691,7 @@ export class LearnerDashboard implements OnInit {
     if (stats.completed_chapters !== undefined) this.lessonsFinished.set(stats.completed_chapters);
     if (stats.total_chapters !== undefined) this.totalLessonsCount.set(stats.total_chapters);
     if (stats.completion_percentage !== undefined) this.overallCompletionPercentage.set(stats.completion_percentage);
-    if (stats.passed_attempts !== undefined) this.quizzesPassed.set(stats.passed_attempts);
-
-    if (stats.words_mastered !== undefined) this.wordsMastered.set(stats.words_mastered);
-    if (stats.study_time_hours !== undefined) this.studyTimeHours.set(stats.study_time_hours);
-    if (stats.study_time_minutes !== undefined) this.studyTimeMinutes.set(stats.study_time_minutes);
-
-    if (stats.core_skills) {
-      if (stats.core_skills.listening !== undefined) this.listeningScore.set(stats.core_skills.listening);
-      if (stats.core_skills.reading !== undefined) this.readingScore.set(stats.core_skills.reading);
-      if (stats.core_skills.grammar !== undefined) this.grammarScore.set(stats.core_skills.grammar);
-      if (stats.core_skills.speaking !== undefined) this.speakingScore.set(stats.core_skills.speaking);
-    }
+    if (Array.isArray(stats.level_progress)) this.levelProgress.set(stats.level_progress);
 
     if (stats.all_assessments && Array.isArray(stats.all_assessments)) {
       this.allAssessments.set(stats.all_assessments);
@@ -738,17 +699,10 @@ export class LearnerDashboard implements OnInit {
     if (stats.assessment_stats) {
       this.assessmentStats.set(stats.assessment_stats);
     }
-    if (stats.practice_stats) {
-      this.practiceStats.set(stats.practice_stats);
-    }
     if (stats.games_stats) {
       this.gamesStats.set(stats.games_stats);
     }
 
-    if (stats.monthly_study_hours && stats.monthly_study_hours.length > 0) {
-      const latest = stats.monthly_study_hours[stats.monthly_study_hours.length - 1];
-      if (latest && latest.hours) this.studyTimeMinutes.set(Math.round(latest.hours * 60));
-    }
     if (stats.weekly_activity && Array.isArray(stats.weekly_activity)) {
       this.initWeeklyConsistency(stats.weekly_activity);
     }
@@ -955,12 +909,8 @@ export class LearnerDashboard implements OnInit {
       this.loadProfileForm();
     } else if (path.includes('/assessments') || path.includes('/assessment')) {
       this.activeTab.set('assessments');
-    } else if (path.includes('/badges') || path.includes('/achievements')) {
-      this.activeTab.set('badges');
     } else if (path.includes('/progress')) {
       this.activeTab.set('progress');
-    } else if (path.includes('/settings')) {
-      this.activeTab.set('settings');
     } else {
       this.activeTab.set('home');
     }
@@ -984,7 +934,7 @@ export class LearnerDashboard implements OnInit {
     });
   }
 
-  setTab(tab: 'home' | 'learn' | 'practice' | 'profile' | 'assessments' | 'badges' | 'progress' | 'settings') {
+  setTab(tab: 'home' | 'learn' | 'practice' | 'profile' | 'assessments' | 'progress') {
     this.activeTab.set(tab);
     let routePath = 'dashboard';
     if (tab === 'learn') routePath = 'courses';
@@ -998,19 +948,31 @@ export class LearnerDashboard implements OnInit {
     }
     else if (tab === 'profile') routePath = 'profile';
     else if (tab === 'assessments') routePath = 'assessments';
-    else if (tab === 'badges') routePath = 'badges';
     else if (tab === 'progress') routePath = 'progress';
-    else if (tab === 'settings') routePath = 'settings';
 
     this.router.navigate(['/learn', routePath]);
+  }
 
-    if (tab === 'badges') {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 }
+  /** The course's real levels, shown as coloured chips on the course card. */
+  courseLevelChips(courseId: number): Array<{ label: string; cls: string; icon: string }> {
+    const skills: Array<[string, string, string]> = [
+      ['listen', 'skill-listening', 'bi-headphones'],
+      ['read', 'skill-reading', 'bi-book'],
+      ['writ', 'skill-writing', 'bi-pencil'],
+      ['speak', 'skill-speaking', 'bi-mic'],
+    ];
+    return this.levelProgress()
+      .filter(l => l.course_id === courseId)
+      .map(l => {
+        const name = (l.level_name || '').toLowerCase();
+        const match = skills.find(([key]) => name.includes(key));
+        return { label: l.level_name, cls: match ? match[1] : 'skill-other', icon: match ? match[2] : 'bi-layers' };
       });
-    }
+  }
+
+  /** Real chapter progress for a course card (null when no progress record exists). */
+  courseProgressFor(courseId: number): BalanceCourseItem | null {
+    return this.allCoursesProgress().find(p => p.id === courseId) || null;
   }
 
   playCourse(course: Course, event?: MouseEvent | Event) {
@@ -1019,15 +981,6 @@ export class LearnerDashboard implements OnInit {
     }
     // ⚡ Instant 0ms navigation to course player
     this.router.navigate(['/learn', course.id]);
-  }
-
-  getCourseImage(name: string): string {
-    const lower = (name || '').toLowerCase();
-    if (lower.includes('english')) return '/assets/images/landmark_london.jpg';
-    if (lower.includes('spanish') || lower.includes('espanol')) return '/assets/images/landmark_spain.jpg';
-    if (lower.includes('french') || lower.includes('francais')) return '/assets/images/landmark_france.jpg';
-    if (lower.includes('german') || lower.includes('deutsch')) return '/assets/images/landmark_germany.jpg';
-    return '/assets/images/landmark_london.jpg';
   }
 
   // =========================================================================
@@ -1423,11 +1376,9 @@ export class LearnerDashboard implements OnInit {
       const currentSet = this.matchSets[this.currentMatchSetIndex()];
       if (this.matchedPairIds().length === currentSet.pairs.length) {
         this.isSetComplete.set(true);
-        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
 
         if (this.currentMatchSetIndex() >= this.matchSets.length - 1) {
           this.isAllSetsComplete.set(true);
-          confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
         }
       }
     } else {
@@ -1504,7 +1455,6 @@ export class LearnerDashboard implements OnInit {
       this.quizFeedback.set('Correct! +10 XP');
       this.audioService.playSuccess();
       this.triggerCorrectReaction('🎯 BULLSEYE! That\'s the right answer! +10 XP');
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
     } else {
       this.audioService.playError();
       this.quizFeedback.set(`Not quite! The correct answer was "${currentQ.options[currentQ.correct]}".`);
@@ -1573,7 +1523,6 @@ export class LearnerDashboard implements OnInit {
       this.recordPracticeXp('word_arrange', this.scrambleIndex() + 1, this.wordScrambleSets.length);
       this.audioService.playSuccess();
       this.triggerCorrectReaction('🚂 CHOO CHOO! You built the sentence! +15 XP');
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
     } else {
       this.scrambleIsCorrect.set(false);
       this.audioService.playError();
@@ -1610,7 +1559,6 @@ export class LearnerDashboard implements OnInit {
       this.recordPracticeXp('fill_blanks', this.blankIndex() + 1, this.blankQuestions.length);
       this.audioService.playSuccess();
       this.triggerCorrectReaction('🎈 POP! That completes the sentence! +10 XP');
-      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
     } else {
       this.blankIsCorrect.set(false);
       this.audioService.playError();
@@ -1716,7 +1664,6 @@ export class LearnerDashboard implements OnInit {
       this.recordPracticeXp('flashcard', this.flashcardIndex() + 1, this.flashcardDeck.length);
       this.audioService.playSuccess();
       this.triggerCorrectReaction('🌟 AWESOME! Card Mastered! +10 XP');
-      confetti({ particleCount: 40, spread: 50 });
     } else {
       this.triggerMistakeReaction('Keep reviewing, you will master it soon! 💪');
     }
@@ -1842,68 +1789,12 @@ export class LearnerDashboard implements OnInit {
     });
   }
 
-  triggerAchievement() {
-    this.showAchievementModal.set(true);
-    confetti({
-      particleCount: 120,
-      spread: 80,
-      origin: { y: 0.6 }
-    });
-  }
-
-  speakMascotGreeting() {
-    const name = this.learnerName() || 'Explorer';
-    const greetings = [
-      `Hello ${name}! Ready for today's learning adventure? 🚀`,
-      `Great to see you, ${name}! Let's earn some stars today! ⭐`,
-      `You are doing awesome, ${name}! Keep going! 🎉`,
-      `Hop hop! Let's explore new words together! 🐰✨`
-    ];
-    const greeting = greetings[Math.floor(Math.random() * greetings.length)];
-    this.mascotSpeechBubble.set(greeting);
-
-    try {
-      confetti({
-        particleCount: 40,
-        spread: 60,
-        origin: { x: 0.25, y: 0.25 }
-      });
-    } catch (e) {}
-
-    this.audioService.playSuccessSoundOnly();
-    this.audioService.speak(greeting);
-
-    if (this.speechBubbleTimer) clearTimeout(this.speechBubbleTimer);
-    this.speechBubbleTimer = setTimeout(() => {
-      this.mascotSpeechBubble.set(null);
-    }, 4500);
-  }
-
-  speakOwlTip() {
-    const tips = [
-      "Owl's Tip: Practice 10 minutes every day to unlock magical rewards! 🦉✨",
-      "Did you know? Speaking out loud helps your brain remember words 2x faster! 🗣️",
-      "Smart move! Consistent learners become vocabulary champions! 🏆",
-      "Hoot hoot! Complete today's Daily Quest to earn bonus stars! 🎯"
-    ];
-    const tip = tips[Math.floor(Math.random() * tips.length)];
-    this.owlSpeechBubble.set(tip);
-
-    this.audioService.playSuccessSoundOnly();
-    this.audioService.speak(tip);
-
-    if (this.owlBubbleTimer) clearTimeout(this.owlBubbleTimer);
-    this.owlBubbleTimer = setTimeout(() => {
-      this.owlSpeechBubble.set(null);
-    }, 5000);
-  }
-
   setProgressFilter(filter: 'all' | 'assessments' | 'practice' | 'games' | 'courses') {
     this.progressFilter.set(filter);
   }
 
   openAssessmentFromProgress(assessmentId?: number) {
-    this.setTab('assessments');
+    this.setTab('learn');
   }
 
   openPracticeTopicFromProgress(topicId: string) {
@@ -1917,17 +1808,5 @@ export class LearnerDashboard implements OnInit {
 
   openCourseFromProgress(course: Course) {
     this.playCourse(course);
-  }
-
-  logout() {
-    this.authService.logout().subscribe({
-      complete: () => {
-        window.location.href = '/login';
-      },
-      error: () => {
-        this.authService.clearSession();
-        window.location.href = '/login';
-      }
-    });
   }
 }
