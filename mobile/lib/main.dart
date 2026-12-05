@@ -65,6 +65,8 @@ class _LangNestMobileAppState extends State<LangNestMobileApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.currentTheme,
       themeAnimationDuration: Duration.zero,
+      // Hide the desktop/web scrollbar so pages look like a native mobile app.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
       home: widget.initialLoggedIn ? const MainNavigationScreen() : const LoginScreen(),
     );
   }

@@ -301,10 +301,35 @@
     <div class="lx-page-header">
       <div>
         <h1 class="lx-page-title with-icon"><span class="lx-title-icon"><i class="bi bi-journal-bookmark-fill"></i></span><span class="lx-min-w-0">My Courses</span></h1>
-        <p class="lx-page-subtitle">Courses assigned to your account.</p>
+        <p class="lx-page-subtitle">Track your enrolled courses, pick up where you left off and review assessments.</p>
       </div>
-      <span class="lx-badge lx-badge-primary">{{ courses().length }} enrolled</span>
+      <span class="lx-badge lx-badge-primary"><i class="bi bi-mortarboard"></i>{{ courses().length }} enrolled</span>
     </div>
+
+    @if (!isLoading() && courses().length > 0) {
+      @let s = courseSummary();
+      <div class="lx-summary mb-4">
+        <div class="lx-summary-item">
+          <span class="lx-icon-tile sm lx-tone-primary"><i class="bi bi-journal-bookmark"></i></span>
+          <div><div class="lx-summary-value">{{ s.total }}</div><div class="lx-summary-label">Enrolled</div></div>
+        </div>
+        <div class="lx-summary-item">
+          <span class="lx-icon-tile sm lx-tone-info"><i class="bi bi-play-circle"></i></span>
+          <div><div class="lx-summary-value">{{ s.inProgress }}</div><div class="lx-summary-label">In progress</div></div>
+        </div>
+        <div class="lx-summary-item">
+          <span class="lx-icon-tile sm lx-tone-success"><i class="bi bi-check2-circle"></i></span>
+          <div><div class="lx-summary-value">{{ s.completed }}</div><div class="lx-summary-label">Completed</div></div>
+        </div>
+        <div class="lx-summary-item">
+          <span class="lx-icon-tile sm lx-tone-warning"><i class="bi bi-graph-up-arrow"></i></span>
+          <div class="flex-grow-1">
+            <div class="lx-summary-value">{{ s.average }}%</div>
+            <div class="lx-summary-label">Average progress</div>
+          </div>
+        </div>
+      </div>
+    }
 
     @if (isLoading()) {
       <div class="lx-card">
@@ -318,23 +343,19 @@
         @for (c of courses(); track c.id; let i = $index) {
           @let cp = courseProgressFor(c.id);
           <div class="col-12 col-md-6 col-xl-4">
-            <div class="lx-ccard is-link lx-theme-{{ i % 6 }}" (click)="playCourse(c, $event)" [title]="'Open ' + c.name">
+            <div class="lx-ccard is-link has-cover lx-theme-{{ i % 6 }}" (click)="playCourse(c, $event)">
+              <div class="lx-ccard-cover">
+                <span class="lx-ccard-cover-label">Course {{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+                <span class="lx-ccard-cover-pct">{{ cp?.percentage || 0 }}%</span>
+              </div>
               <div class="lx-ccard-body">
                 <div class="lx-ccard-head">
                   <span class="lx-ccard-icon"><i class="bi bi-journal-bookmark-fill"></i></span>
                   <div class="lx-min-w-0">
-                    <h3 class="lx-ccard-title text-truncate" [title]="c.name">{{ c.name }}</h3>
+                    <h3 class="lx-ccard-title">{{ c.name }}</h3>
                     <p class="lx-ccard-meta">{{ c.no_of_levels || 0 }} {{ c.no_of_levels === 1 ? 'level' : 'levels' }}</p>
                   </div>
                 </div>
-
-                @if (courseLevelChips(c.id).length > 0) {
-                  <div class="d-flex flex-wrap gap-2 mb-3">
-                    @for (chip of courseLevelChips(c.id); track chip.label) {
-                      <span class="lx-skill {{ chip.cls }}"><i class="bi {{ chip.icon }}"></i>{{ chip.label }}</span>
-                    }
-                  </div>
-                }
 
                 <div class="lx-ccard-progress-row">
                   <span>{{ cp ? (cp.completedChapters + ' of ' + cp.totalChapters + ' chapters') : 'Not started' }}</span>

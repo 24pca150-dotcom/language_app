@@ -299,6 +299,16 @@ export class LearnerDashboard implements OnInit {
   gamesTotalStars = computed(() => this.gamesStats()?.stars_earned || 0);
   gamesList = computed<any[]>(() => this.gamesStats()?.games || []);
 
+  /** Summary numbers for the My Courses header strip. */
+  courseSummary = computed(() => {
+    const list = this.courses();
+    const pcts = list.map(c => this.courseProgressFor(c.id)?.percentage || 0);
+    const completed = pcts.filter(p => p >= 100).length;
+    const inProgress = pcts.filter(p => p > 0 && p < 100).length;
+    const average = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+    return { total: list.length, inProgress, completed, notStarted: list.length - completed - inProgress, average };
+  });
+
   // 🌟 Gamified Badges & Home Companions
   effectiveStreak = computed(() => this.streakDays());
   effectiveStars = computed(() => this.xp());

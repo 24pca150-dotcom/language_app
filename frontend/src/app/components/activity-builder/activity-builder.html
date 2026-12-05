@@ -266,6 +266,18 @@
                 <span>Balloon Word Pop (Tap Game)</span>
                 @if (filterType() === 'balloon_pop') { <i class="bi bi-check-lg text-primary"></i> }
               </button>
+              <button type="button" class="dropdown-item py-1.5 px-3 rounded-2" [class.active-item]="filterType() === 'fish_catcher'" (click)="setTypeFilterValue('fish_catcher')">
+                <span>Fish Catcher (Fishing Game)</span>
+                @if (filterType() === 'fish_catcher') { <i class="bi bi-check-lg text-primary"></i> }
+              </button>
+              <button type="button" class="dropdown-item py-1.5 px-3 rounded-2" [class.active-item]="filterType() === 'frog_jump'" (click)="setTypeFilterValue('frog_jump')">
+                <span>Frog Jump (Lily Pad Game)</span>
+                @if (filterType() === 'frog_jump') { <i class="bi bi-check-lg text-primary"></i> }
+              </button>
+              <button type="button" class="dropdown-item py-1.5 px-3 rounded-2" [class.active-item]="filterType() === 'whack_word'" (click)="setTypeFilterValue('whack_word')">
+                <span>Whack-a-Word (Mole Tap Game)</span>
+                @if (filterType() === 'whack_word') { <i class="bi bi-check-lg text-primary"></i> }
+              </button>
               <button type="button" class="dropdown-item py-1.5 px-3 rounded-2" [class.active-item]="filterType() === 'custom'" (click)="setTypeFilterValue('custom')">
                 <span>Custom Canvas</span>
                 @if (filterType() === 'custom') { <i class="bi bi-check-lg text-primary"></i> }
@@ -543,6 +555,9 @@
             <option value="flappy_word">🕊️ Flappy Word (Sky Flight Game)</option>
             <option value="space_defender">🚀 Space Word Defender (Galaxy Shooter)</option>
             <option value="balloon_pop">🎈 Balloon Word Pop (Sky Tap Game)</option>
+            <option value="fish_catcher">🎣 Fish Catcher (Sea Fishing Game)</option>
+            <option value="frog_jump">🐸 Frog Jump (Lily Pad Game)</option>
+            <option value="whack_word">🔨 Whack-a-Word (Mole Tap Game)</option>
             <option value="word_arrange">Word Arrangement</option>
             <option value="speaking">Speaking (Voice Record)</option>
             <option value="role_play">Role Play Conversation Dialogue</option>

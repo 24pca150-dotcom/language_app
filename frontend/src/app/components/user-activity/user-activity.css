@@ -130,7 +130,10 @@
 .activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-word-ninja,
 .activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-flappy-word,
 .activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-space-defender,
-.activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-balloon-pop {
+.activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-balloon-pop,
+.activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-fish-catcher,
+.activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-frog-jump,
+.activity-stage-box .activity-render-wrapper app-activity-renderer app-activity-whack-word {
   width: 100%;
   height: 100%;
   max-height: 100%;

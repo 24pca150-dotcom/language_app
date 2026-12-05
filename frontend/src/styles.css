@@ -1712,3 +1712,338 @@ html, body {
   background: var(--lx-primary-soft);
   color: var(--lx-primary);
 }
+
+/* =========================================================================
+   PROFESSIONAL POLISH LAYER
+   Refines every learner page (dashboard, courses, games, progress, profile,
+   live classes, announcements). Loaded last so it refines the rules above.
+   ========================================================================= */
+:root {
+  --lx-bg: #f3f5fa;
+  --lx-border: #e4e7ee;
+  --lx-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --lx-shadow-md: 0 10px 28px -10px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --lx-grad-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
+/* Page header becomes a banner card */
+.lx-page-header,
+#lx-shell .lx-main-padded .container-fluid > .border-bottom:first-child {
+  position: relative;
+  align-items: center;
+  padding: 22px 26px !important;
+  margin-bottom: 24px !important;
+  background:
+    radial-gradient(600px 160px at 100% 0%, rgba(124, 58, 237, 0.08), transparent 70%),
+    radial-gradient(400px 140px at 0% 100%, rgba(79, 70, 229, 0.06), transparent 70%),
+    var(--lx-surface);
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 16px;
+  box-shadow: var(--lx-shadow);
+  overflow: hidden;
+}
+
+.lx-page-header::after,
+#lx-shell .lx-main-padded .container-fluid > .border-bottom:first-child::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--lx-grad-primary);
+}
+
+@media (min-width: 992px) {
+  .lx-shell .lx-page-header {
+    padding-right: 72px !important;
+  }
+}
+
+.lx-page-title {
+  font-size: 1.6rem;
+  letter-spacing: -0.015em;
+}
+
+.lx-page-subtitle {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.lx-title-icon,
+#lx-shell .lx-main-padded .container-fluid > .border-bottom:first-child h2 > i.bi:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--lx-grad-primary);
+  color: #fff !important;
+  box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.55);
+}
+
+.lx-page-title.with-icon + .lx-page-subtitle {
+  padding-left: 60px;
+  margin-top: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .lx-page {
+    padding: 18px 14px 36px;
+  }
+
+  .lx-page-header {
+    padding: 18px !important;
+  }
+
+  .lx-page-title {
+    font-size: 1.3rem;
+  }
+
+  .lx-page-title.with-icon + .lx-page-subtitle {
+    padding-left: 0;
+    margin-top: 10px;
+  }
+}
+
+/* Section titles */
+.lx-section-title {
+  font-size: 1.05rem;
+  letter-spacing: -0.005em;
+}
+
+.lx-section-title::before {
+  background: var(--lx-grad-primary);
+  width: 4px;
+}
+
+/* Cards, panels, stat cards: softer depth and a gentle hover */
+.lx-card,
+.db-panel,
+.lx-stat-card,
+.lx-ccard {
+  border-radius: 14px;
+}
+
+.lx-stat-card,
+.lx-card-link,
+.lx-ccard {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.lx-card-link:hover,
+.lx-ccard.is-link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lx-shadow-md);
+}
+
+.lx-stat-card::before {
+  height: 4px;
+}
+
+.lx-stat-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
+
+.db-panel-head,
+.lx-card-header {
+  background: linear-gradient(180deg, var(--lx-surface-muted), var(--lx-surface));
+}
+
+/* Buttons */
+.lx-btn {
+  border-radius: 10px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.lx-btn-primary {
+  background: var(--lx-grad-primary);
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.6);
+}
+
+.lx-btn-primary:hover:not(:disabled) {
+  background: var(--lx-grad-primary);
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.lx-btn:focus-visible,
+.lx-ccard-btn:focus-visible,
+.lx-tab:focus-visible {
+  outline: 2px solid var(--lx-primary);
+  outline-offset: 2px;
+}
+
+/* Badges */
+.lx-badge {
+  padding: 5px 12px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+}
+
+/* Summary strip (My Courses) */
+.lx-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  border-radius: 14px;
+  box-shadow: var(--lx-shadow);
+  overflow: hidden;
+}
+
+.lx-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  min-width: 0;
+}
+
+.lx-summary-item + .lx-summary-item {
+  border-left: 1px solid var(--lx-border);
+}
+
+.lx-summary-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--lx-text);
+}
+
+.lx-summary-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lx-text-muted);
+}
+
+@media (max-width: 767.98px) {
+  .lx-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lx-summary-item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .lx-summary-item:nth-child(n + 3) {
+    border-top: 1px solid var(--lx-border);
+  }
+}
+
+/* Course card with a gradient cover band */
+.lx-ccard-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 72px;
+  padding: 14px 20px;
+  background:
+    radial-gradient(circle at 85% -20%, rgba(255, 255, 255, 0.28) 0 60px, transparent 61px),
+    radial-gradient(circle at 105% 120%, rgba(255, 255, 255, 0.16) 0 70px, transparent 71px),
+    linear-gradient(135deg, var(--t-from, #6366f1), var(--t-to, #8b5cf6));
+  color: #fff;
+}
+
+.lx-ccard-cover-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.9;
+}
+
+.lx-ccard-cover-pct {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.78rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.lx-ccard.has-cover .lx-ccard-body {
+  padding-top: 0;
+}
+
+/* Icon overlaps the cover band; the course name sits fully below it */
+.lx-ccard.has-cover .lx-ccard-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: -28px;
+  margin-bottom: 18px;
+}
+
+.lx-ccard.has-cover .lx-ccard-head > .lx-min-w-0 {
+  width: 100%;
+}
+
+.lx-ccard.has-cover .lx-ccard-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.25);
+  font-size: 1.45rem;
+  position: relative;
+}
+
+.lx-ccard.has-cover .lx-ccard-head > .lx-min-w-0 {
+  padding-bottom: 2px;
+}
+
+.lx-ccard-title {
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+
+.lx-ccard-foot {
+  background: var(--lx-surface-muted);
+}
+
+.lx-ccard-btn {
+  border-radius: 10px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, var(--t-from, var(--lx-primary)), var(--t-main, var(--lx-primary)));
+  box-shadow: 0 6px 14px -8px var(--t-main, var(--lx-primary));
+}
+
+.lx-ccard-btn .bi-arrow-right {
+  transition: transform 0.15s ease;
+}
+
+.lx-ccard.is-link:hover .lx-ccard-btn .bi-arrow-right {
+  transform: translateX(3px);
+}
+
+/* Skill chips get a hairline border */
+.lx-skill {
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Segmented tabs */
+.lx-tabs {
+  background: #e9ecf3;
+}
+
+.lx-tab.active {
+  color: var(--lx-primary);
+}
+
+/* Tables */
+.lx-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.lx-table tbody tr:hover {
+  background: var(--lx-surface-muted);
+}
+
+/* Empty states */
+.lx-empty-icon {
+  background: var(--lx-primary-soft) !important;
+  color: var(--lx-primary) !important;
+}

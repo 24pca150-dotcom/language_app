@@ -19,10 +19,13 @@ import { WordNinjaComponent, WordNinjaData } from '../word-ninja/word-ninja';
 import { FlappyWordComponent, FlappyWordData } from '../flappy-word/flappy-word';
 import { SpaceDefenderComponent, SpaceDefenderData } from '../space-defender/space-defender';
 import { BalloonPopComponent, BalloonPopData } from '../balloon-pop/balloon-pop';
+import { FishCatcherComponent } from '../fish-catcher/fish-catcher';
+import { FrogJumpComponent } from '../frog-jump/frog-jump';
+import { WhackWordComponent } from '../whack-word/whack-word';
 
 
 export interface NormalizedActivity {
-  type: 'mcq' | 'fill_blanks' | 'flashcard' | 'match' | 'crossword' | 'word_arrange' | 'speaking' | 'role_play' | 'sequencing' | 'parts_of_speech' | 'mind_map' | 'writing' | 'custom' | 'car_racer' | 'word_ninja' | 'flappy_word' | 'space_defender' | 'balloon_pop';
+  type: 'mcq' | 'fill_blanks' | 'flashcard' | 'match' | 'crossword' | 'word_arrange' | 'speaking' | 'role_play' | 'sequencing' | 'parts_of_speech' | 'mind_map' | 'writing' | 'custom' | 'car_racer' | 'word_ninja' | 'flappy_word' | 'space_defender' | 'balloon_pop' | 'fish_catcher' | 'frog_jump' | 'whack_word';
   question?: string;
   text?: string;
   front?: string;
@@ -102,7 +105,10 @@ export interface NormalizedActivity {
     WordNinjaComponent,
     FlappyWordComponent,
     SpaceDefenderComponent,
-    BalloonPopComponent
+    BalloonPopComponent,
+    FishCatcherComponent,
+    FrogJumpComponent,
+    WhackWordComponent
   ],
   templateUrl: './activity-renderer.html',
   styleUrls: ['./activity-renderer.css']
@@ -238,6 +244,12 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
       type = 'space_defender';
     } else if (['balloon_pop', 'balloon-pop', 'balloonpop', 'balloon', 'sky_pop'].includes(typeInput.toLowerCase())) {
       type = 'balloon_pop';
+    } else if (['fish_catcher', 'fish-catcher', 'fishcatcher', 'fishing'].includes(typeInput.toLowerCase())) {
+      type = 'fish_catcher';
+    } else if (['frog_jump', 'frog-jump', 'frogjump', 'lily_pad'].includes(typeInput.toLowerCase())) {
+      type = 'frog_jump';
+    } else if (['whack_word', 'whack-word', 'whackword', 'whack_a_word', 'whack_a_mole'].includes(typeInput.toLowerCase())) {
+      type = 'whack_word';
     }
 
     // 2. Extract explanation & options
@@ -370,6 +382,11 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
       normalized.correctWords = raw.correctWords || additional.correctWords || [];
       normalized.wrongWords = raw.wrongWords || additional.wrongWords || [];
       normalized.speed = raw.speed || additional.speed || 'normal';
+    } else if (type === 'fish_catcher' || type === 'frog_jump' || type === 'whack_word') {
+      normalized.question = this.convertEditorJsToHtml(raw.question || raw.question_text || raw.title || '');
+      normalized.rounds = raw.rounds || additional.rounds || [];
+      normalized.speed = raw.speed || additional.speed || 'normal';
+      normalized.options = raw.options || additional.options || [];
     }
 
     this.normalizedActivity.set(normalized);
@@ -509,6 +526,15 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
     this.answered.emit({
       questionId: this.activity?.id,
       type: 'space_defender',
+      ...event
+    });
+  }
+
+  /** Fish Catcher / Frog Jump / Whack-a-Word */
+  onRoundsGameAnswered(type: 'fish_catcher' | 'frog_jump' | 'whack_word', event: any): void {
+    this.answered.emit({
+      questionId: this.activity?.id,
+      type,
       ...event
     });
   }

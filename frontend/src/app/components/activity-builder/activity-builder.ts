@@ -112,6 +112,9 @@ export class ActivityBuilder {
     { type: 'flappy_word', title: 'Flappy Word', category: 'games', icon: 'bi-feather', color: '#0891b2', bg: '#cffafe', tag: '🕊️ Flight Game', desc: 'Flap through skies and glide through correct cloud gates.' },
     { type: 'space_defender', title: 'Space Word Defender', category: 'games', icon: 'bi-rocket-takeoff', color: '#7c3aed', bg: '#ede9fe', tag: '🚀 Galaxy Shooter', desc: 'Shoot target enemy alien ships with laser cannons.' },
     { type: 'balloon_pop', title: 'Balloon Word Pop', category: 'games', icon: 'bi-balloon-fill', color: '#db2777', bg: '#fce7f3', tag: '🎈 Sky Tap Game', desc: 'Tap rising balloons to pop correct vocabulary before they float away.' },
+    { type: 'fish_catcher', title: 'Fish Catcher', category: 'games', icon: 'bi-water', color: '#0891b2', bg: '#cffafe', tag: '🎣 Fishing Game', desc: 'Move the boat and cast the hook to catch the fish carrying the correct answer.' },
+    { type: 'frog_jump', title: 'Frog Jump', category: 'games', icon: 'bi-flower1', color: '#16a34a', bg: '#dcfce7', tag: '🐸 Lily Pad Game', desc: 'Hop the frog onto the lily pad with the right answer before time runs out.' },
+    { type: 'whack_word', title: 'Whack-a-Word', category: 'games', icon: 'bi-hammer', color: '#d97706', bg: '#fef3c7', tag: '🔨 Mole Tap Game', desc: 'Moles pop up holding words — whack the correct one, skip the wrong ones.' },
     { type: 'crossword', title: 'Dynamic Crossword', category: 'games', icon: 'bi-grid-3x3', color: '#dc2626', bg: '#fee2e2', tag: '🧩 Word Puzzle', desc: 'Auto-generating crossword puzzle grid with word clues.' },
     { type: 'mcq', title: 'Multiple Choice (MCQ)', category: 'core', icon: 'bi-question-circle-fill', color: '#2563eb', bg: '#dbeafe', tag: 'Quiz & Audio', desc: 'Audio clip or question with multiple choice options and instant feedback.' },
     { type: 'fill_blanks', title: 'Fill in the Blanks', category: 'core', icon: 'bi-input-cursor-text', color: '#0284c7', bg: '#e0f2fe', tag: 'Dictation & Gap', desc: 'Sentences with missing word blanks for typing or selection.' },
@@ -187,6 +190,9 @@ export class ActivityBuilder {
       case 'flappy_word':
       case 'space_defender':
       case 'balloon_pop':
+      case 'fish_catcher':
+      case 'frog_jump':
+      case 'whack_word':
         return 'games';
       default:
         return 'listening';
@@ -535,6 +541,9 @@ export class ActivityBuilder {
       case 'flappy_word': return 'Flappy Word';
       case 'space_defender': return 'Space Defender';
       case 'balloon_pop': return 'Balloon Pop';
+      case 'fish_catcher': return 'Fish Catcher';
+      case 'frog_jump': return 'Frog Jump';
+      case 'whack_word': return 'Whack-a-Word';
       default: return 'All Exercise Types';
     }
   }
@@ -567,7 +576,10 @@ export class ActivityBuilder {
       word_ninja: 'Word Ninja Mission',
       flappy_word: 'Flappy Word Flight',
       space_defender: 'Space Defender Mission',
-      balloon_pop: 'Balloon Word Pop'
+      balloon_pop: 'Balloon Word Pop',
+      fish_catcher: 'Fish Catcher Challenge',
+      frog_jump: 'Frog Jump Challenge',
+      whack_word: 'Whack-a-Word Challenge'
     };
 
     const prefix = names[type] || 'Activity';
@@ -999,6 +1011,9 @@ export class ActivityBuilder {
       case 'flappy_word': return 'bi-feather';
       case 'space_defender': return 'bi-rocket-takeoff';
       case 'balloon_pop': return 'bi-balloon';
+      case 'fish_catcher': return 'bi-water';
+      case 'frog_jump': return 'bi-flower1';
+      case 'whack_word': return 'bi-hammer';
       default: return 'bi-gear';
     }
   }
@@ -1023,6 +1038,9 @@ export class ActivityBuilder {
       case 'flappy_word': return 'Flappy Word';
       case 'space_defender': return 'Space Defender';
       case 'balloon_pop': return 'Balloon Pop';
+      case 'fish_catcher': return 'Fish Catcher';
+      case 'frog_jump': return 'Frog Jump';
+      case 'whack_word': return 'Whack-a-Word';
       default: return type;
     }
   }
@@ -1066,6 +1084,10 @@ export class ActivityBuilder {
         return `Sectors: ${data.challenges?.length || 1} | Pace: ${data.speed || 'normal'}`;
       case 'balloon_pop':
         return `Mission: "${data.question || ''}" | Words: ${data.correctWords?.length || 0}`;
+      case 'fish_catcher':
+      case 'frog_jump':
+      case 'whack_word':
+        return `Questions: ${data.rounds?.length || 1} | Pace: ${data.speed || 'normal'}`;
       default:
         return 'No details available';
     }

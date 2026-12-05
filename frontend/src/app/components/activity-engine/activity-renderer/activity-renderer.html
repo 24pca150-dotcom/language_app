@@ -132,6 +132,30 @@
               (answered)="onBalloonPopAnswered($event)">
             </app-activity-balloon-pop>
           }
+          @case ('fish_catcher') {
+            <app-activity-fish-catcher
+              class="w-100 h-100 d-flex flex-column align-items-center justify-content-center overflow-hidden"
+              [activity]="data"
+              [showFeedback]="showFeedback"
+              (answered)="onRoundsGameAnswered('fish_catcher', $event)">
+            </app-activity-fish-catcher>
+          }
+          @case ('frog_jump') {
+            <app-activity-frog-jump
+              class="w-100 h-100 d-flex flex-column align-items-center justify-content-center overflow-hidden"
+              [activity]="data"
+              [showFeedback]="showFeedback"
+              (answered)="onRoundsGameAnswered('frog_jump', $event)">
+            </app-activity-frog-jump>
+          }
+          @case ('whack_word') {
+            <app-activity-whack-word
+              class="w-100 h-100 d-flex flex-column align-items-center justify-content-center overflow-hidden"
+              [activity]="data"
+              [showFeedback]="showFeedback"
+              (answered)="onRoundsGameAnswered('whack_word', $event)">
+            </app-activity-whack-word>
+          }
         }
       </div>
     }

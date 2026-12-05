@@ -37,6 +37,8 @@ class _LearnScreenState extends State<LearnScreen> {
   void didUpdateWidget(covariant LearnScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isActive && widget.isActive) {
+      // Entering the Learn tab always starts at the course list.
+      _selectedCourse = null;
       _loadCourses();
     }
   }
@@ -52,8 +54,11 @@ class _LearnScreenState extends State<LearnScreen> {
         setState(() {
           _courses = list;
           _isLoading = false;
-          if (_selectedCourse == null && list.isNotEmpty) {
-            _selectedCourse = list.first;
+          // Keep an open course only if it is still assigned; otherwise
+          // show the full course list so every enrolled course is visible.
+          if (_selectedCourse != null &&
+              !list.any((c) => c.id == _selectedCourse!.id)) {
+            _selectedCourse = null;
           }
         });
       }

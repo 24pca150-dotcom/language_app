@@ -884,6 +884,9 @@ class DashboardController extends Controller
             case 'flappy_word':
             case 'space_defender':
             case 'balloon_pop':
+            case 'fish_catcher':
+            case 'frog_jump':
+            case 'whack_word':
             case 'game':
                 $xpEarned = max(35, (int) round(($validated['score'] / max($validated['total'], 1)) * 60));
                 break;
@@ -896,7 +899,7 @@ class DashboardController extends Controller
         }
 
         // Record the activity in user_course_progress
-        $isGame = in_array($validated['activity_type'], ['car_racer', 'word_ninja', 'flappy_word', 'space_defender', 'balloon_pop', 'game']);
+        $isGame = in_array($validated['activity_type'], ['car_racer', 'word_ninja', 'flappy_word', 'space_defender', 'balloon_pop', 'fish_catcher', 'frog_jump', 'whack_word', 'game']);
         // Practice rows use the topic ids that the practice progress cards look up
         $practiceTopics = ['mcq' => 'quiz', 'flashcard' => 'flashcards', 'word_arrange' => 'scramble', 'fill_blanks' => 'blanks'];
         $statusKey = $isGame

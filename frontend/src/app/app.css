@@ -404,3 +404,62 @@
 .lx-nav {
   padding-top: 16px;
 }
+
+/* =========================================================================
+   Learner shell polish
+   ========================================================================= */
+.lx-sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #111a33 100%);
+}
+
+.lx-brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.6);
+}
+
+.lx-brand-sub {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+}
+
+.lx-nav-link {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.lx-nav-link.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.8);
+  font-weight: 600;
+}
+
+.lx-nav-link:not(.lx-logout).active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #a5b4fc;
+}
+
+.lx-sidebar-footer {
+  background: rgba(2, 6, 23, 0.35);
+}
+
+.lx-user .lx-avatar {
+  background: linear-gradient(135deg, #334155, #1e293b);
+  border: 1px solid #334155;
+}
+
+.lx-logout {
+  justify-content: center;
+  border-radius: 10px;
+  font-weight: 600;
+}

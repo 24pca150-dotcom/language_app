@@ -803,6 +803,9 @@ export class UserActivity implements OnInit, OnDestroy {
       case 'flappy_word': return 'bi-feather';
       case 'space_defender': return 'bi-rocket-takeoff';
       case 'balloon_pop': return 'bi-balloon-fill';
+      case 'fish_catcher': return 'bi-water';
+      case 'frog_jump': return 'bi-flower1';
+      case 'whack_word': return 'bi-hammer';
       default: return 'bi-lightning-charge-fill';
     }
   }

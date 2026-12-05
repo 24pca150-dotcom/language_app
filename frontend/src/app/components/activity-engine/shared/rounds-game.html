@@ -1,0 +1,105 @@
+<div class="rg-container position-relative user-select-none" [style]="themeStyle">
+  <!-- HUD -->
+  <div class="rg-hud d-flex justify-content-between align-items-center">
+    <span class="rg-badge">
+      <i class="bi bi-star-fill text-warning me-1"></i>
+      <strong>{{ score() }}</strong>
+    </span>
+
+    <div class="rg-round">
+      <span class="text-white-50 small text-uppercase fw-bold">{{ config.roundLabel }}</span>
+      <span class="fw-bold text-white ms-1">{{ Math.min(roundIndex() + 1, totalRounds()) }}/{{ totalRounds() }}</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <div class="d-flex gap-1">
+        @for (heart of hearts; track heart) {
+          <i class="bi bi-heart-fill rg-heart" [class.lost]="heart > lives()"></i>
+        }
+      </div>
+      <button type="button" class="btn btn-sm btn-dark text-white rounded-circle p-1 rg-sound-btn"
+              (click)="toggleSound()" [title]="soundEnabled() ? 'Mute' : 'Unmute'">
+        <i class="bi" [class.bi-volume-up-fill]="soundEnabled()" [class.bi-volume-mute-fill]="!soundEnabled()"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Question banner -->
+  <div class="rg-banner text-center">
+    <span class="rg-banner-label d-block">{{ config.emoji }} {{ config.promptLabel }}</span>
+    <h5 class="rg-prompt text-white fw-bold mb-0">{{ currentPrompt() }}</h5>
+  </div>
+
+  <!-- Game canvas -->
+  <div class="rg-canvas-wrapper">
+    <canvas #gameCanvas class="rg-canvas" (pointerdown)="onCanvasPointer($event)"></canvas>
+
+    @if (gameState() === 'start') {
+      <div class="rg-overlay text-center">
+        <div class="rg-overlay-icon mb-1"><i class="bi {{ config.icon }} fs-1"></i></div>
+        <h4 class="fw-bold text-white mb-1">{{ config.emoji }} {{ config.title }}</h4>
+        <p class="rg-overlay-text mb-3">{{ config.intro }}</p>
+        <button type="button" class="btn btn-warning fw-bold px-4 py-1.5 rounded-pill shadow rg-pulse"
+                (click)="startGame(); $event.stopPropagation()">
+          <i class="bi bi-play-fill fs-5 me-1"></i> Start Game
+        </button>
+      </div>
+    }
+
+    @if (gameState() === 'victory') {
+      <div class="rg-overlay text-center">
+        <div class="rg-overlay-icon text-warning mb-1"><i class="bi bi-trophy-fill fs-1"></i></div>
+        <h4 class="fw-bold text-white mb-1">{{ config.winTitle }}</h4>
+        <p class="rg-overlay-text mb-2">{{ config.winText }}</p>
+        <div class="rg-stats mx-auto mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-white-50">Final Score:</span>
+            <span class="fw-bold text-warning">{{ score() }} pts</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-white-50">Correct:</span>
+            <span class="fw-bold text-success">{{ correctHits }}/{{ totalRounds() }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-warning fw-bold px-4 py-1.5 rounded-pill shadow"
+                (click)="restartGame(); $event.stopPropagation()">
+          <i class="bi bi-arrow-repeat me-1"></i> Play Again
+        </button>
+      </div>
+    }
+
+    @if (gameState() === 'gameover') {
+      <div class="rg-overlay text-center">
+        <div class="rg-overlay-icon text-danger mb-1"><i class="bi bi-emoji-frown fs-1"></i></div>
+        <h4 class="fw-bold text-white mb-1">{{ config.loseTitle }}</h4>
+        <p class="rg-overlay-text mb-2">{{ config.loseText }}</p>
+        <div class="rg-stats mx-auto mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-white-50">Score:</span>
+            <span class="fw-bold text-warning">{{ score() }}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-white-50">Correct:</span>
+            <span class="fw-bold text-light">{{ correctHits }}/{{ totalRounds() }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger fw-bold px-4 py-1.5 rounded-pill shadow"
+                (click)="restartGame(); $event.stopPropagation()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Try Again
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="rg-bottom text-center w-100">
+    @if (config.actionLabel) {
+      <button type="button" class="btn rounded-pill px-4 py-1.5 fw-bold shadow-sm rg-action-btn"
+              (click)="onAction()" [disabled]="gameState() !== 'playing'">
+        <i class="bi {{ config.actionIcon || 'bi-hand-index-thumb' }} me-1"></i> {{ config.actionLabel }}
+      </button>
+    } @else {
+      <span class="rg-hint">{{ config.hint }}</span>
+    }
+  </div>
+</div>
