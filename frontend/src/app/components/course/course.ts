@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { ListSearch, matchesSearch } from '../list-search/list-search';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -15,6 +16,7 @@ import {
   selector: 'app-course',
   standalone: true,
   imports: [
+    ListSearch,
     CommonModule,
     ReactiveFormsModule,
     McvInputField,
@@ -33,6 +35,10 @@ export class Course implements OnInit {
 
   courseForm: FormGroup;
   courses = signal<CourseData[]>([]);
+  searchQuery = signal('');
+  filteredCourses = computed(() =>
+    this.courses().filter((c) => matchesSearch(this.searchQuery(), c.name, c.code, c.description))
+  );
   isEditMode = signal(false);
   isFormVisible = signal(false);
   currentCourseId = signal<number | null>(null);

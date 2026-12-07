@@ -2047,3 +2047,49 @@ html, body {
   background: var(--lx-primary-soft) !important;
   color: var(--lx-primary) !important;
 }
+
+/* ==========================================================================
+   Lesson text formatting from the Word-style editor toolbar.
+   Stored as classes (not inline styles) so it survives Angular's HTML
+   sanitizer on every learner screen. Keep in sync with editor-plugins/format-tools.ts.
+   ========================================================================== */
+.ed-color-red { color: #dc2626; }
+.ed-color-orange { color: #ea580c; }
+.ed-color-green { color: #16a34a; }
+.ed-color-blue { color: #2563eb; }
+.ed-color-purple { color: #7c3aed; }
+.ed-color-pink { color: #db2777; }
+.ed-color-gray { color: #6b7280; }
+
+mark.cdx-marker { padding: 0 0.15em; border-radius: 3px; color: inherit; background: #fef08a; }
+mark.ed-hl-yellow { background: #fef08a; }
+mark.ed-hl-green { background: #bbf7d0; }
+mark.ed-hl-blue { background: #bfdbfe; }
+mark.ed-hl-pink { background: #fbcfe8; }
+
+.ed-text-justify { text-align: justify; }
+
+/* Font family and size from the editor toolbar (FONT_FAMILIES / FONT_SIZES in format-tools.ts) */
+.ed-font-times { font-family: 'Times New Roman', Times, serif; }
+.ed-font-arial { font-family: Arial, Helvetica, sans-serif; }
+.ed-font-calibri { font-family: Calibri, Carlito, sans-serif; }
+.ed-font-georgia { font-family: Georgia, serif; }
+.ed-font-verdana { font-family: Verdana, Geneva, sans-serif; }
+.ed-font-tahoma { font-family: Tahoma, Geneva, sans-serif; }
+.ed-font-trebuchet { font-family: 'Trebuchet MS', sans-serif; }
+.ed-font-comic { font-family: 'Comic Sans MS', 'Comic Neue', cursive; }
+.ed-font-courier { font-family: 'Courier New', Courier, monospace; }
+.ed-font-tamil { font-family: 'Nirmala UI', 'Latha', 'Noto Sans Tamil', sans-serif; }
+.ed-size-10 { font-size: 10px; line-height: 1.35; }
+.ed-size-12 { font-size: 12px; line-height: 1.35; }
+.ed-size-14 { font-size: 14px; line-height: 1.35; }
+.ed-size-16 { font-size: 16px; line-height: 1.35; }
+.ed-size-18 { font-size: 18px; line-height: 1.35; }
+.ed-size-20 { font-size: 20px; line-height: 1.35; }
+.ed-size-24 { font-size: 24px; line-height: 1.35; }
+.ed-size-28 { font-size: 28px; line-height: 1.35; }
+.ed-size-32 { font-size: 32px; line-height: 1.35; }
+.ed-size-36 { font-size: 36px; line-height: 1.35; }
+.ed-size-48 { font-size: 48px; line-height: 1.35; }
+.ed-size-60 { font-size: 60px; line-height: 1.35; }
+.ed-size-72 { font-size: 72px; line-height: 1.35; }

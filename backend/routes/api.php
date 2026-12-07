@@ -124,6 +124,7 @@ Route::middleware(['auth:sanctum', 'identify.tenant'])->group(function () {
         Route::put('contents/{content}', [ContentController::class, 'update']);
         Route::delete('contents/{content}', [ContentController::class, 'destroy']);
         Route::post('contents/upload', [ContentController::class, 'upload']);
+        Route::post('question-import/smart', [App\Http\Controllers\QuestionImportController::class, 'smartExtract']);
 
         Route::post('assessments', [AssessmentController::class, 'store']);
         Route::put('assessments/{assessment}', [AssessmentController::class, 'update']);

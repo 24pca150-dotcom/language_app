@@ -1,0 +1,232 @@
+<div class="qi-backdrop" (click)="close()">
+  <div class="qi-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="qi-title">
+    <!-- Header -->
+    <div class="qi-header">
+      <div>
+        <h5 id="qi-title" class="mb-0 fw-bold"><i class="bi bi-ui-checks-grid text-primary me-2"></i>Import Questions</h5>
+        <div class="small text-secondary">
+          @if (step() === 'preview' || step() === 'saving') {
+            {{ fileName() }} · {{ questions().length }} found
+          } @else {
+            Turn Word, PDF, Excel or photos into activities
+          }
+        </div>
+      </div>
+      <button type="button" class="btn-close shadow-none" (click)="close()" [disabled]="step() === 'saving'"></button>
+    </div>
+
+    <div class="qi-body">
+      <!-- ============ Upload ============ -->
+      @if (step() === 'upload') {
+        <div class="qi-modes">
+          <button type="button" class="qi-mode" [class.active]="mode() === 'template'" (click)="setMode('template')">
+            <i class="bi bi-file-earmark-ruled"></i>
+            <div>
+              <div class="fw-bold">Template import <span class="badge bg-success-subtle text-success ms-1">Free</span></div>
+              <div class="small text-secondary">Word, PDF, Excel or CSV written in the template format. Instant.</div>
+            </div>
+          </button>
+          <button type="button" class="qi-mode" [class.active]="mode() === 'smart'" (click)="setMode('smart')">
+            <i class="bi bi-stars"></i>
+            <div>
+              <div class="fw-bold">Smart import <span class="badge bg-primary-subtle text-primary ms-1">AI</span></div>
+              <div class="small text-secondary">Any question paper — old formats, answer keys at the end, scanned PDFs and photos.</div>
+            </div>
+          </button>
+        </div>
+
+        <label class="qi-drop">
+          <i class="bi bi-cloud-arrow-up fs-2 text-primary"></i>
+          <div class="fw-bold mt-2">Choose a file</div>
+          <div class="small text-secondary">
+            @if (mode() === 'template') { .docx · .pdf · .xlsx · .csv · .txt } @else { .docx · .pdf · .jpg · .png · .webp · .txt }
+            — up to 20 MB
+          </div>
+          <input type="file" class="d-none" [accept]="mode() === 'template' ? templateAccept : smartAccept" (change)="onFileChosen($event)">
+        </label>
+
+        <details class="qi-paste">
+          <summary>Or paste the questions as text</summary>
+          <textarea class="form-control mt-2" rows="6" [ngModel]="pastedText()" (ngModelChange)="pastedText.set($event)"
+            placeholder="[MCQ]&#10;1. What is the capital of India?&#10;A) Chennai&#10;B) Delhi *&#10;C) Mumbai"></textarea>
+          <button type="button" class="btn btn-sm btn-primary mt-2" [disabled]="!pastedText().trim()" (click)="readPasted()">Read questions</button>
+        </details>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger small mt-3 mb-0 d-flex gap-2"><i class="bi bi-exclamation-triangle"></i><span>{{ errorMessage() }}</span></div>
+        }
+
+        @if (mode() === 'template') {
+          <div class="qi-help">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="fw-bold small">Templates:</span>
+              <a class="btn btn-sm btn-outline-primary" href="templates/question-template.docx" download><i class="bi bi-file-earmark-word me-1"></i>Word template</a>
+              <a class="btn btn-sm btn-outline-success" href="templates/question-template.xlsx" download><i class="bi bi-file-earmark-excel me-1"></i>Excel template</a>
+            </div>
+            <div class="qi-format">
+              <div><code>[MCQ]</code> numbered questions, options <code>A)</code>–<code>D)</code>, put <code>*</code> after the right option or add <code>Answer: B</code></div>
+              <div><code>[FILL]</code> write the answer in brackets: <code>The sun [rises] in the east.</code> or <code>____</code> + <code>Answer: rises</code></div>
+              <div><code>[MATCH]</code> a 2-column table, or lines like <code>Apple = ஆப்பிள்</code></div>
+              <div><code>[TF]</code> <code>The sun is a star - True</code> · <code>[ORDER]</code> steps in the right order · <code>[FLASHCARD]</code> <code>word = meaning</code></div>
+              <div>An <code>Answer Key</code> heading at the end (<code>1. B  2. C ...</code>) also works.</div>
+            </div>
+          </div>
+        } @else {
+          <div class="qi-help small text-secondary">
+            <i class="bi bi-info-circle me-1"></i>
+            The file is sent to the AI service to read the questions. Answers it could not find in the document are marked
+            <span class="badge bg-warning-subtle text-warning-emphasis">check</span> — please verify them before importing.
+          </div>
+        }
+      }
+
+      <!-- ============ Reading ============ -->
+      @if (step() === 'reading') {
+        <div class="qi-loading">
+          <div class="spinner-border text-primary"></div>
+          <div class="fw-bold mt-3">Reading {{ fileName() }}…</div>
+          @if (mode() === 'smart') {
+            <div class="small text-secondary">Smart import can take up to a minute for long papers.</div>
+          }
+        </div>
+      }
+
+      <!-- ============ Preview ============ -->
+      @if (step() === 'preview' || step() === 'saving') {
+        <div class="qi-summary">
+          <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>{{ ready().length }} ready</span>
+          @if (needsAttention().length) {
+            <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle me-1"></i>{{ needsAttention().length }} need a fix (skipped until fixed)</span>
+          }
+          <span class="ms-auto small">
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="setAllIncluded(true)">Select all</button>
+            ·
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="setAllIncluded(false)">None</button>
+          </span>
+        </div>
+
+        @if (aiNotes()) {
+          <div class="alert alert-info small py-2"><i class="bi bi-chat-left-text me-1"></i>{{ aiNotes() }}</div>
+        }
+
+        <div class="qi-list">
+          @for (q of questions(); track q.uid; let i = $index) {
+            <div class="qi-card" [class.excluded]="!q.include" [class.warn]="q.include && q.warnings.length">
+              <div class="qi-card-head">
+                <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="q.include" (ngModelChange)="changed(q)" title="Include">
+                <span class="qi-num">{{ i + 1 }}</span>
+                <span class="badge qi-kind"><i class="bi me-1" [class]="kindIcon(q.kind)"></i>{{ kindLabels[q.kind] }}</span>
+                @for (w of q.warnings; track w) {
+                  <span class="badge bg-warning-subtle text-warning-emphasis text-wrap text-start">{{ w }}</span>
+                }
+                <button type="button" class="btn btn-sm btn-light text-danger ms-auto" (click)="remove(q)" title="Remove"><i class="bi bi-trash3"></i></button>
+              </div>
+
+              @switch (q.kind) {
+                @case ('fill_blanks') {
+                  <input class="form-control form-control-sm" [(ngModel)]="q.text" (ngModelChange)="changed(q)" placeholder="The sun [rises] in the east.">
+                  <div class="form-text">Answers go in [brackets]. Choices: [right|wrong|wrong].</div>
+                }
+                @case ('match') {
+                  <input class="form-control form-control-sm mb-2" [(ngModel)]="q.question" (ngModelChange)="changed(q)" placeholder="Instruction (optional)">
+                  @for (p of q.pairs; track trackIndex(j); let j = $index) {
+                    <div class="qi-row">
+                      <input class="form-control form-control-sm" [(ngModel)]="p.left" (ngModelChange)="changed(q)" placeholder="Left">
+                      <i class="bi bi-arrow-left-right text-secondary"></i>
+                      <input class="form-control form-control-sm" [(ngModel)]="p.right" (ngModelChange)="changed(q)" placeholder="Right">
+                      <button type="button" class="btn btn-sm btn-light" (click)="removePair(q, j)"><i class="bi bi-x"></i></button>
+                    </div>
+                  }
+                  <button type="button" class="btn btn-sm btn-link px-0" (click)="addPair(q)">+ Add pair</button>
+                }
+                @case ('sequencing') {
+                  <input class="form-control form-control-sm mb-2" [(ngModel)]="q.question" (ngModelChange)="changed(q)" placeholder="Arrange in the correct order">
+                  @for (item of q.items; track trackIndex(j); let j = $index) {
+                    <div class="qi-row">
+                      <span class="qi-step">{{ j + 1 }}</span>
+                      <input class="form-control form-control-sm" [ngModel]="item" (ngModelChange)="q.items[j] = $event; changed(q)">
+                      <button type="button" class="btn btn-sm btn-light" (click)="moveItem(q, j, -1)" [disabled]="j === 0"><i class="bi bi-arrow-up"></i></button>
+                      <button type="button" class="btn btn-sm btn-light" (click)="moveItem(q, j, 1)" [disabled]="j === q.items.length - 1"><i class="bi bi-arrow-down"></i></button>
+                      <button type="button" class="btn btn-sm btn-light" (click)="removeItem(q, j)"><i class="bi bi-x"></i></button>
+                    </div>
+                  }
+                  <button type="button" class="btn btn-sm btn-link px-0" (click)="addItem(q)">+ Add step</button>
+                }
+                @case ('flashcard') {
+                  <div class="qi-row">
+                    <input class="form-control form-control-sm" [(ngModel)]="q.front" (ngModelChange)="changed(q)" placeholder="Word">
+                    <i class="bi bi-arrow-right text-secondary"></i>
+                    <input class="form-control form-control-sm" [(ngModel)]="q.back" (ngModelChange)="changed(q)" placeholder="Meaning">
+                  </div>
+                }
+                @default {
+                  <input class="form-control form-control-sm mb-2" [(ngModel)]="q.question" (ngModelChange)="changed(q)" placeholder="Question">
+                  @for (o of q.options; track trackIndex(j); let j = $index) {
+                    <div class="qi-row">
+                      <input type="radio" class="form-check-input mt-0" [name]="'correct-' + q.uid" [checked]="o.isCorrect" (change)="setCorrect(q, j)" title="Correct answer">
+                      <input class="form-control form-control-sm" [class.qi-correct]="o.isCorrect" [(ngModel)]="o.text" (ngModelChange)="changed(q)" [readonly]="q.kind === 'true_false'">
+                      @if (q.kind === 'mcq') {
+                        <button type="button" class="btn btn-sm btn-light" (click)="removeOption(q, j)"><i class="bi bi-x"></i></button>
+                      }
+                    </div>
+                  }
+                  @if (q.kind === 'mcq') {
+                    <button type="button" class="btn btn-sm btn-link px-0" (click)="addOption(q)">+ Add option</button>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Footer -->
+    @if (step() === 'preview' || step() === 'saving') {
+      <div class="qi-footer">
+        <div class="qi-settings">
+          <label class="small fw-semibold">Activity name
+            <input class="form-control form-control-sm" [(ngModel)]="titlePrefix" placeholder="Lesson 1">
+          </label>
+          @if (hasChoiceQuestions()) {
+            <label class="small fw-semibold">Show MCQ / True-False as
+              <select class="form-select form-select-sm" [(ngModel)]="mcqDisplay">
+                <option value="mcq">One MCQ activity per question</option>
+                <option value="fish_catcher">🎣 One Fish Catcher game</option>
+                <option value="frog_jump">🐸 One Frog Jump game</option>
+                <option value="whack_word">🔨 One Whack-a-Word game</option>
+              </select>
+            </label>
+            @if (mcqDisplay !== 'mcq') {
+              <label class="small fw-semibold">Speed
+                <select class="form-select form-select-sm" [(ngModel)]="gameSpeed">
+                  <option value="gentle">Gentle</option>
+                  <option value="normal">Normal</option>
+                  <option value="fast">Fast</option>
+                </select>
+              </label>
+            }
+          }
+          <label class="small fw-semibold">Match style
+            <select class="form-select form-select-sm" [(ngModel)]="matchTheme">
+              <option value="standard">Standard</option>
+              <option value="cloud">Cloud</option>
+            </select>
+          </label>
+        </div>
+        <div class="d-flex gap-2 ms-auto">
+          <button type="button" class="btn btn-light" (click)="backToUpload()" [disabled]="step() === 'saving'">
+            <i class="bi bi-arrow-left me-1"></i>Another file
+          </button>
+          <button type="button" class="btn btn-primary" (click)="importQuestions()" [disabled]="!ready().length || step() === 'saving'">
+            @if (step() === 'saving') {
+              <span class="spinner-border spinner-border-sm me-1"></span>Saving…
+            } @else {
+              <i class="bi bi-download me-1"></i>Import {{ ready().length }} into lesson
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

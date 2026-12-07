@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
 import { AudioService } from '../../services/audio.service';
 import { LearnerShellService } from '../../services/learner-shell.service';
+import { alignmentClass } from '../../editor-plugins/format-tools';
 
 export interface LessonStep {
   type: 'video' | 'pdf' | 'reading' | 'activity' | 'assessment';
@@ -133,8 +134,8 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
         if (!pageData) return '';
 
         const renderBlock = (block: any) => {
-          if (block.type === 'paragraph') return `<div class="mb-3 kids-reading-paragraph">${block.data.text}</div>`;
-          else if (block.type === 'header') return `<h4 class="fw-bold mb-3 kids-reading-heading">${block.data.text}</h4>`;
+          if (block.type === 'paragraph') return `<div class="mb-3 kids-reading-paragraph ${alignmentClass(block)}">${block.data.text}</div>`;
+          else if (block.type === 'header') return `<h4 class="fw-bold mb-3 kids-reading-heading ${alignmentClass(block)}">${block.data.text}</h4>`;
           else if (block.type === 'list') {
             return `<ul class="mb-3 ps-3 text-start d-inline-block kids-reading-list">` + block.data.items.map((i: any) => `<li class="mb-2">${typeof i === 'string' ? i : (i.content || '')}</li>`).join('') + `</ul>`;
           }

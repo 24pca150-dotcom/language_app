@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { ListSearch, matchesSearch } from '../list-search/list-search';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,6 +16,7 @@ import {
   selector: 'app-level',
   standalone: true,
   imports: [
+    ListSearch,
     CommonModule,
     ReactiveFormsModule,
     McvInputField,
@@ -33,6 +35,10 @@ export class Level implements OnInit {
 
   levelForm: FormGroup;
   levels = signal<LevelData[]>([]);
+  searchQuery = signal('');
+  filteredLevels = computed(() =>
+    this.levels().filter((c) => matchesSearch(this.searchQuery(), c.name, c.code, c.description))
+  );
 
   isEditMode = signal(false);
   isFormVisible = signal(false);

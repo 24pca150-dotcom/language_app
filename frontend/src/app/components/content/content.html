@@ -2,7 +2,8 @@
 
   <!-- List View -->
   @if (!isFormVisible()) {
-  <div class="d-flex justify-content-end mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <app-list-search [(query)]="searchQuery" placeholder="Search contents by name or title..." [shown]="filteredContents().length" [total]="contents().length"></app-list-search>
     <button class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2 shadow-sm rounded-3"
       (click)="showCreateForm()">
       <i class="bi bi-plus-lg"></i>
@@ -22,7 +23,7 @@
           </tr>
         </thead>
         <tbody class="border-top-0">
-          @for (content of contents(); track content.id) {
+          @for (content of filteredContents(); track content.id) {
           <tr>
             <td class="px-4 py-3">
               <div class="fw-bold text-dark">{{ content.name }}</div>
@@ -61,7 +62,7 @@
           <tr>
             <td colspan="4" class="text-center py-5 text-secondary fs-5 opacity-50">
               <i class="bi bi-file-earmark-text fs-1 d-block mb-2"></i>
-              {{ 'CONTENT.EMPTY' | translate }}
+              @if (searchQuery()) { No results for "{{ searchQuery() }}" } @else { {{ 'CONTENT.EMPTY' | translate }} }
             </td>
           </tr>
           }
@@ -109,7 +110,14 @@
 
           <div class="col-12">
             <label class="form-label small text-secondary fw-semibold mb-2">{{ 'CONTENT.TEXT_CONTENT' | translate }}</label>
-            <div class="editorjs-wrapper border rounded-4 bg-white p-4 shadow-sm" style="min-height: 450px;">
+            <app-word-toolbar [editor]="getEditor" (importWord)="onImportWord($event)" (importQuestions)="openQuestionImport()"></app-word-toolbar>
+            <div class="editorjs-wrapper border bg-white p-4 shadow-sm position-relative" style="min-height: 450px; border-radius: 0 0 16px 16px;">
+              @if (isImportingWord()) {
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-white bg-opacity-75" style="z-index: 5;">
+                  <div class="spinner-border text-primary"></div>
+                  <div class="fw-semibold mt-2">Importing Word file…</div>
+                </div>
+              }
               <div id="editorjs"></div>
             </div>
           </div>
@@ -319,6 +327,11 @@
   </div>
   }
 
+  @if (isQuestionImportOpen()) {
+    <app-question-import [defaultTitle]="contentForm.value.name || ''"
+      (closed)="isQuestionImportOpen.set(false)" (imported)="onQuestionsImported($event)"></app-question-import>
+  }
+
   <!-- Preview Modal -->
   @if (previewContent(); as content) {
   <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5); z-index: 1060;">
@@ -336,24 +349,24 @@
             <div class="editorjs-blocks">
               @for (block of getParsedPreviewBlocks(content.text_content); track $index) {
                 @if (block.type === 'paragraph') {
-                  <p class="mb-3 fs-5 text-dark" [innerHTML]="block.data.text"></p>
+                  <p class="mb-3 fs-5 text-dark" [ngClass]="alignClass(block)" [innerHTML]="block.data.text"></p>
                 } @else if (block.type === 'header') {
                   @if (block.data.level === 1) {
-                    <h1 class="fw-bold text-dark mb-3" [innerHTML]="block.data.text"></h1>
+                    <h1 class="fw-bold text-dark mb-3" [ngClass]="alignClass(block)" [innerHTML]="block.data.text"></h1>
                   } @else if (block.data.level === 2) {
-                    <h2 class="fw-bold text-dark mb-3" [innerHTML]="block.data.text"></h2>
+                    <h2 class="fw-bold text-dark mb-3" [ngClass]="alignClass(block)" [innerHTML]="block.data.text"></h2>
                   } @else {
-                    <h3 class="fw-bold text-dark mb-3" [innerHTML]="block.data.text"></h3>
+                    <h3 class="fw-bold text-dark mb-3" [ngClass]="alignClass(block)" [innerHTML]="block.data.text"></h3>
                   }
                 } @else if (block.type === 'list') {
                   @if (block.data.style === 'ordered') {
-                    <ol class="mb-3 text-dark fs-5">
+                    <ol class="mb-3 text-dark fs-5" [ngClass]="alignClass(block)">
                       @for (item of block.data.items; track $index) {
                         <li [innerHTML]="getItemText(item)"></li>
                       }
                     </ol>
                   } @else {
-                    <ul class="mb-3 text-dark fs-5">
+                    <ul class="mb-3 text-dark fs-5" [ngClass]="alignClass(block)">
                       @for (item of block.data.items; track $index) {
                         <li [innerHTML]="getItemText(item)"></li>
                       }

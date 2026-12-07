@@ -8,6 +8,7 @@ import '../services/content_service.dart';
 import '../services/course_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/celebration_dialog.dart';
+import 'activity_practice_screen.dart' show plainText;
 import 'balloon_pop_screen.dart';
 import 'fill_blanks_game_screen.dart';
 import 'flashcard_game_screen.dart';
@@ -727,13 +728,29 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
     }
   }
 
+  TextAlign _textAlign(String alignment) {
+    switch (alignment) {
+      case 'center':
+        return TextAlign.center;
+      case 'right':
+        return TextAlign.right;
+      case 'justify':
+        return TextAlign.justify;
+      default:
+        return TextAlign.left;
+    }
+  }
+
   Widget _buildBlock(ContentBlock block) {
     if (block.type == 'header') {
       return Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 8),
-        child: Text(
-          block.data['text'] ?? '',
-          style: TextStyle(
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            plainText(block.data['text']),
+            textAlign: _textAlign(block.alignment),
+            style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimary,
@@ -744,6 +761,7 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
                 offset: Offset(0, 1.5),
               ),
             ],
+          ),
           ),
         ),
       );
@@ -766,7 +784,8 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
             ],
           ),
           child: Text(
-            block.data['text'] ?? '',
+            plainText(block.data['text']),
+            textAlign: _textAlign(block.alignment),
             style: TextStyle(
               fontSize: 14.5,
               height: 1.6,
@@ -850,7 +869,7 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.primary)),
-                Expanded(child: Text(it.toString(), style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.textPrimary))),
+                Expanded(child: Text(plainText(it is Map ? it['content'] : it), style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.textPrimary))),
               ],
             ),
           )).toList(),

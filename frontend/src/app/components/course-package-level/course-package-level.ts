@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
+import { ListSearch, matchesSearch } from '../list-search/list-search';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { NotificationService } from '../../services/notification.service';
 @Component({
   selector: 'app-course-package-level',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, ListSearch],
   templateUrl: './course-package-level.html',
   styleUrls: ['./course-package-level.css'],
 })
@@ -37,6 +38,13 @@ export class CoursePackageLevel implements OnInit {
   isDropdownOpen = signal(false);
   isCourseDropdownOpen = signal(false);
   isPackageDropdownOpen = signal(false);
+
+  // Search box in the header filters every list on the page
+  searchQuery = signal('');
+  filteredCourses = computed(() => this.courses().filter((c) => matchesSearch(this.searchQuery(), c.name, c.code)));
+  filteredPackages = computed(() => this.packages().filter((p) => matchesSearch(this.searchQuery(), p.name, p.code)));
+  filteredAvailableLevels = computed(() => this.availableLevels().filter((l) => matchesSearch(this.searchQuery(), l.name, l.code)));
+  filteredMappedLevels = computed(() => this.mappedLevels().filter((l) => matchesSearch(this.searchQuery(), l.name, l.code)));
 
   ngOnInit(): void {
     this.loadPackages();

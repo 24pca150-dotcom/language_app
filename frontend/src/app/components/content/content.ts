@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, HostListener, computed, Pipe, PipeTransform } from '@angular/core';
+import { ListSearch, matchesSearch } from '../list-search/list-search';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
@@ -26,7 +27,22 @@ import { CustomList as List } from '../../editor-plugins/custom-list';
 import Table from '@editorjs/table';
 import Header from '@editorjs/header';
 import { ActivityBlock } from '../../editor-plugins/activity-block';
+import {
+  AlignmentTune,
+  HighlightInlineTool,
+  StrikeInlineTool,
+  SubscriptInlineTool,
+  SuperscriptInlineTool,
+  TextColorInlineTool,
+  UnderlineInlineTool,
+  alignmentClass,
+} from '../../editor-plugins/format-tools';
 import { NotificationService } from '../../services/notification.service';
+import { DocumentImportService } from '../../services/document-import.service';
+import { Activity } from '../../services/activity.service';
+import { WordToolbar } from './word-toolbar/word-toolbar';
+import { QuestionImport } from './question-import/question-import';
+import { firstValueFrom } from 'rxjs';
 
 import {
   McvInputField,
@@ -37,13 +53,16 @@ import {
   selector: 'app-content',
   standalone: true,
   imports: [
+    ListSearch,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
     McvInputField,
     McvToggleField,
     TranslateModule,
-    SafeHtmlPipe
+    SafeHtmlPipe,
+    WordToolbar,
+    QuestionImport
   ],
   templateUrl: './content.html',
   styleUrls: ['./content.css'],
@@ -53,9 +72,19 @@ export class Content implements OnInit {
   private contentService = inject(ContentService);
   private chapterService = inject(ChapterService);
   private notificationService = inject(NotificationService);
+  private documentImport = inject(DocumentImportService);
 
   contentForm: FormGroup;
+
+  /** Passed to the Word toolbar so it always acts on the current editor instance. */
+  readonly getEditor = () => this.editorjsInstance;
+  isQuestionImportOpen = signal(false);
+  isImportingWord = signal(false);
   contents = signal<ContentData[]>([]);
+  searchQuery = signal('');
+  filteredContents = computed(() =>
+    this.contents().filter((c) => matchesSearch(this.searchQuery(), c.name, c.title))
+  );
   chapters = signal<ChapterData[]>([]);
 
   isEditMode = signal(false);
@@ -153,20 +182,41 @@ export class Content implements OnInit {
       this.editorjsInstance = new EditorJS({
         holder: 'editorjs',
         data: initialData || {},
+        // Word-style formatting: inline tools in the selection toolbar, alignment on every text block
+        inlineToolbar: ['bold', 'italic', 'underline', 'strike', 'textColor', 'marker', 'superscript', 'subscript', 'link'],
+        tunes: ['alignment'],
         tools: {
+          underline: { class: UnderlineInlineTool as any, shortcut: 'CMD+U' },
+          strike: { class: StrikeInlineTool as any },
+          textColor: { class: TextColorInlineTool as any },
+          marker: { class: HighlightInlineTool as any, shortcut: 'CMD+SHIFT+H' },
+          superscript: { class: SuperscriptInlineTool as any },
+          subscript: { class: SubscriptInlineTool as any },
+          alignment: { class: AlignmentTune as any },
           activity: {
             class: ActivityBlock,
             inlineToolbar: true
           },
           header: {
             class: Header as any,
-            inlineToolbar: true
+            inlineToolbar: true,
+            config: { levels: [1, 2, 3, 4], defaultLevel: 2 }
           },
           image: {
             class: ImageTool,
             config: {
-              endpoints: {
-                byFile: 'http://127.0.0.1:8000/api/contents/upload',
+              // Upload through HttpClient so the auth token and the configured API URL are used
+              uploader: {
+                uploadByFile: async (file: File) => {
+                  try {
+                    const res: any = await firstValueFrom(this.contentService.uploadFile(file));
+                    const url = res?.url || res?.file?.url;
+                    return url ? { success: 1, file: { url } } : { success: 0 };
+                  } catch {
+                    return { success: 0 };
+                  }
+                },
+                uploadByUrl: async (url: string) => ({ success: 1, file: { url } })
               }
             }
           },
@@ -185,6 +235,59 @@ export class Content implements OnInit {
         placeholder: 'Start writing your lesson content... Press Tab or type "/" for interactive activities!'
       });
     }, 100);
+  }
+
+  /** Option C: converts a Word file into blocks and adds them where the caret is (or at the end). */
+  async onImportWord(file: File): Promise<void> {
+    const editor = this.editorjsInstance;
+    if (!editor) return;
+    this.isImportingWord.set(true);
+    try {
+      const { blocks, warnings } = await this.documentImport.docxToBlocks(file);
+      if (!blocks.length) {
+        this.showFeedback('error', 'No text was found in this Word file.');
+        return;
+      }
+      const current = editor.blocks.getCurrentBlockIndex();
+      // An empty editor has one blank paragraph: replace it instead of keeping a blank line on top.
+      const onlyBlank = editor.blocks.getBlocksCount() === 1 && !(editor.blocks.getBlockByIndex(0)?.holder?.textContent || '').trim();
+      let index = onlyBlank ? 0 : (current >= 0 ? current + 1 : editor.blocks.getBlocksCount());
+      for (const block of blocks) {
+        editor.blocks.insert(block.type, block.data, undefined, index++, false);
+      }
+      if (onlyBlank) editor.blocks.delete(index);
+      const imageNote = warnings.some((w) => /image/i.test(w)) ? ' Some pictures could not be imported.' : '';
+      this.showFeedback('success', `Imported ${blocks.length} blocks from ${file.name}.${imageNote} Check the result, then save.`);
+      if (!this.contentForm.value.name) {
+        this.contentForm.patchValue({ name: file.name.replace(/\.docx$/i, '') });
+      }
+    } catch (err) {
+      console.error('Word import failed', err);
+      this.showFeedback('error', 'Could not read this Word file. Only .docx files are supported (save .doc files as .docx first).');
+    } finally {
+      this.isImportingWord.set(false);
+    }
+  }
+
+  openQuestionImport(): void {
+    this.isQuestionImportOpen.set(true);
+  }
+
+  /** Phase 1/2: links the activities created by the import dialog into the lesson. */
+  onQuestionsImported(activities: Activity[]): void {
+    this.isQuestionImportOpen.set(false);
+    const editor = this.editorjsInstance;
+    if (!editor) return;
+    const current = editor.blocks.getCurrentBlockIndex();
+    let index = current >= 0 ? current + 1 : editor.blocks.getBlocksCount();
+    for (const act of activities) {
+      editor.blocks.insert('activity', {
+        type: 'activity_reference',
+        activityReferenceId: act.id,
+        activityReferenceTitle: act.title,
+        activityReferenceType: act.type,
+      }, undefined, index++, false);
+    }
   }
 
   showCreateForm(): void {
@@ -373,6 +476,10 @@ export class Content implements OnInit {
   /** Number of activity blocks in a content (shown once as a note instead of the activities). */
   countActivityBlocks(text?: string): number {
     return this.getParsedPreviewBlocks(text).filter((b: any) => b?.type === 'activity').length;
+  }
+
+  alignClass(block: any): string {
+    return alignmentClass(block);
   }
 
   getItemText(item: any): string {

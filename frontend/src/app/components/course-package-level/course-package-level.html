@@ -1,11 +1,12 @@
 <div class="container-fluid py-4">
 
   <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-    <div class="card-header bg-white border-bottom border-light p-4">
+    <div class="card-header bg-white border-bottom border-light p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
       <h4 class="mb-0 fw-bold text-dark">
         <i class="bi bi-diagram-3 me-2 text-primary"></i>
         {{ selectedCourseName() ? (selectedCourseName() + ' - Mapping') : ('MAPPING.TITLE' | translate) }}
       </h4>
+      <app-list-search [(query)]="searchQuery" placeholder="Search courses, packages or levels..."></app-list-search>
     </div>
 
     <div class="card-body p-4 p-lg-5">
@@ -23,7 +24,7 @@
           @if (isCourseDropdownOpen()) {
             <div class="custom-dropdown-menu position-absolute start-0 end-0 mt-1 bg-white rounded-3 shadow-lg border p-1 z-3" 
                  (click)="$event.stopPropagation()" style="max-height: 250px; overflow-y: auto;">
-              @for (course of courses(); track course.id) {
+              @for (course of filteredCourses(); track course.id) {
                 <button type="button" class="dropdown-item py-2 px-3 rounded-2 text-start d-flex justify-content-between align-items-center"
                         [class.active-item]="selectedCourseId() === course.id"
                         (click)="selectCourse(course.id!)">
@@ -48,7 +49,7 @@
           @if (isPackageDropdownOpen()) {
             <div class="custom-dropdown-menu position-absolute start-0 end-0 mt-1 bg-white rounded-3 shadow-lg border p-1 z-3"
                  (click)="$event.stopPropagation()" style="max-height: 250px; overflow-y: auto;">
-              @for (pkg of packages(); track pkg.id) {
+              @for (pkg of filteredPackages(); track pkg.id) {
                 <button type="button" class="dropdown-item py-2 px-3 rounded-2 text-start d-flex justify-content-between align-items-center"
                         [class.active-item]="selectedPackageId() === pkg.id"
                         (click)="selectPackage(pkg.id!)">
@@ -72,7 +73,7 @@
             @if (isDropdownOpen()) {
             <div class="dropdown-menu show w-100 border-light shadow-lg rounded-3 p-2 animate-in fade-in" 
                  (click)="$event.stopPropagation()" style="max-height: 250px; overflow-y: auto;">
-              @for (level of availableLevels(); track level.id) {
+              @for (level of filteredAvailableLevels(); track level.id) {
               <div class="dropdown-item px-3 py-2 rounded-2 cursor-pointer d-flex align-items-center" (click)="toggleLevelSelection(level.id!)">
                 <input class="form-check-input m-0 shadow-none cursor-pointer" type="checkbox" 
                        [id]="'level-' + level.id"
@@ -84,6 +85,8 @@
               }
               @if (availableLevels().length === 0) {
               <div class="text-center p-3 text-secondary small italic">No more levels available</div>
+              } @else if (filteredAvailableLevels().length === 0) {
+              <div class="text-center p-3 text-secondary small italic">No levels match "{{ searchQuery() }}"</div>
               }
             </div>
             }
@@ -103,7 +106,7 @@
       <div class="p-4 bg-light rounded-4 border border-light">
         <h6 class="fw-bold text-secondary text-uppercase mb-4 tracking-wider" style="font-size: 0.75rem;">Currently Mapped Levels</h6>
         <div class="d-flex flex-wrap gap-2">
-          @for (level of mappedLevels(); track level.id) {
+          @for (level of filteredMappedLevels(); track level.id) {
           <div class="badge bg-white text-dark border shadow-sm px-3 py-2 rounded-3 d-flex align-items-center gap-2">
             <span class="fw-medium text-primary">Level</span>
             <span class="fw-bold">{{ level.name }}</span>
@@ -111,6 +114,9 @@
               <i class="bi bi-x-circle-fill fs-6"></i>
             </button>
           </div>
+          }
+          @if (mappedLevels().length > 0 && filteredMappedLevels().length === 0) {
+          <div class="text-center py-4 w-100 text-secondary opacity-50">No mapped levels match "{{ searchQuery() }}"</div>
           }
           @if (mappedLevels().length === 0) {
           <div class="text-center py-4 w-100 text-secondary opacity-50 italic">

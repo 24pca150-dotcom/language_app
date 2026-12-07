@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, HostListener, computed } from '@angular/core';
+import { ListSearch, matchesSearch } from '../list-search/list-search';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,6 +20,7 @@ import {
   selector: 'app-chapter',
   standalone: true,
   imports: [
+    ListSearch,
     CommonModule,
     ReactiveFormsModule,
     McvInputField,
@@ -37,6 +39,10 @@ export class Chapter implements OnInit {
 
   chapterForm: FormGroup;
   chapters = signal<ChapterData[]>([]);
+  searchQuery = signal('');
+  filteredChapters = computed(() =>
+    this.chapters().filter((c) => matchesSearch(this.searchQuery(), c.name, c.code, c.description))
+  );
   allLevels = signal<LevelData[]>([]);
   selectedLevelIds = signal<number[]>([]);
   isLevelDropdownOpen = signal(false);

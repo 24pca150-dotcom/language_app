@@ -1,0 +1,199 @@
+<div class="word-toolbar" role="toolbar" aria-label="Formatting">
+  <!-- Paragraph style -->
+  <div class="wt-group">
+    <div class="wt-dropdown">
+      <button type="button" class="wt-btn wt-style-btn" (mousedown)="keepSelection($event)" (click)="toggleMenu('style')" title="Text style">
+        <span>{{ currentStyle() }}</span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      @if (openMenu() === 'style') {
+        <div class="wt-menu">
+          @for (s of styles; track s.level) {
+            <button type="button" class="wt-menu-item" (mousedown)="keepSelection($event)" (click)="setStyle(s.level)">
+              <span [class]="'wt-style-preview wt-style-' + s.level">{{ s.label }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Font name and size (like Word) -->
+  <div class="wt-group">
+    <div class="wt-dropdown">
+      <button type="button" class="wt-btn wt-font-btn" (mousedown)="keepSelection($event)" (click)="toggleMenu('font')" title="Font">
+        <span class="text-truncate" [style.font-family]="currentFont() ? fontCss(currentFont()!) : null">{{ fontLabel() }}</span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      @if (openMenu() === 'font') {
+        <div class="wt-menu wt-font-menu">
+          <button type="button" class="wt-menu-item" (mousedown)="keepSelection($event)" (click)="applyFont(null)">
+            <span class="text-secondary">Default font</span>
+          </button>
+          @for (f of fonts; track f.name) {
+            <button type="button" class="wt-menu-item" [class.selected]="currentFont() === f.name" (mousedown)="keepSelection($event)" (click)="applyFont(f.name)">
+              <span [style.font-family]="f.css">{{ f.label }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="wt-dropdown wt-size">
+      <input class="wt-size-input" [value]="sizeInput()" placeholder="16" title="Font size (type and press Enter)"
+        (mousedown)="rememberSelection()" (keydown.enter)="$event.preventDefault(); applyTypedSize($any($event.target).value)">
+      <button type="button" class="wt-btn wt-arrow" (mousedown)="keepSelection($event)" (click)="toggleMenu('size')" title="Font size">
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      @if (openMenu() === 'size') {
+        <div class="wt-menu wt-size-menu">
+          @for (z of sizes; track z) {
+            <button type="button" class="wt-menu-item justify-content-center" [class.selected]="currentSize() === z" (mousedown)="keepSelection($event)" (click)="applySize(z)">{{ z }}</button>
+          }
+          <button type="button" class="wt-menu-item small text-secondary" (mousedown)="keepSelection($event)" (click)="applySize(null)">Default</button>
+        </div>
+      }
+    </div>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="stepSize(1)" title="Increase font size">
+      <span class="wt-grow">A<sup>+</sup></span>
+    </button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="stepSize(-1)" title="Decrease font size">
+      <span class="wt-shrink">A<sup>−</sup></span>
+    </button>
+  </div>
+
+  <!-- Character formatting -->
+  <div class="wt-group">
+    <button type="button" class="wt-btn" [class.active]="isBold()" (mousedown)="keepSelection($event)" (click)="exec('bold')" title="Bold (Ctrl+B)">
+      <i class="bi bi-type-bold"></i>
+    </button>
+    <button type="button" class="wt-btn" [class.active]="isItalic()" (mousedown)="keepSelection($event)" (click)="exec('italic')" title="Italic (Ctrl+I)">
+      <i class="bi bi-type-italic"></i>
+    </button>
+    <button type="button" class="wt-btn" [class.active]="isUnderline()" (mousedown)="keepSelection($event)" (click)="underline()" title="Underline">
+      <i class="bi bi-type-underline"></i>
+    </button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="strike()" title="Strikethrough">
+      <i class="bi bi-type-strikethrough"></i>
+    </button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="script('SUP')" title="Superscript (x²)">
+      <span class="wt-script">x<sup>2</sup></span>
+    </button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="script('SUB')" title="Subscript (x₂)">
+      <span class="wt-script">x<sub>2</sub></span>
+    </button>
+
+    <!-- Text colour: main part re-applies the last colour, arrow opens the palette (like Word) -->
+    <div class="wt-dropdown wt-split">
+      <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="applyColor(lastColor().name)" [title]="'Text colour: ' + lastColor().label">
+        <span class="wt-color-icon">A<span class="wt-color-bar" [style.background]="lastColor().hex"></span></span>
+      </button>
+      <button type="button" class="wt-btn wt-arrow" (mousedown)="keepSelection($event)" (click)="toggleMenu('color')" title="More colours">
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      @if (openMenu() === 'color') {
+        <div class="wt-menu wt-palette">
+          <div class="wt-palette-title">Text colour</div>
+          <div class="wt-swatches">
+            @for (c of textColors; track c.name) {
+              <button type="button" class="wt-swatch" [style.background]="c.hex" [title]="c.label" (mousedown)="keepSelection($event)" (click)="applyColor(c.name)"></button>
+            }
+          </div>
+          <button type="button" class="wt-menu-item small" (mousedown)="keepSelection($event)" (click)="applyColor('default')">
+            <i class="bi bi-x-circle me-2"></i>Automatic (remove colour)
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="wt-dropdown wt-split">
+      <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="applyHighlight(lastHighlight().name)" [title]="'Highlight: ' + lastHighlight().label">
+        <span class="wt-color-icon"><i class="bi bi-highlighter"></i><span class="wt-color-bar" [style.background]="lastHighlight().hex"></span></span>
+      </button>
+      <button type="button" class="wt-btn wt-arrow" (mousedown)="keepSelection($event)" (click)="toggleMenu('highlight')" title="More highlight colours">
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      @if (openMenu() === 'highlight') {
+        <div class="wt-menu wt-palette">
+          <div class="wt-palette-title">Highlight</div>
+          <div class="wt-swatches">
+            @for (c of highlightColors; track c.name) {
+              <button type="button" class="wt-swatch" [style.background]="c.hex" [title]="c.label" (mousedown)="keepSelection($event)" (click)="applyHighlight(c.name)"></button>
+            }
+          </div>
+          <button type="button" class="wt-menu-item small" (mousedown)="keepSelection($event)" (click)="applyHighlight('none')">
+            <i class="bi bi-x-circle me-2"></i>No highlight
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="wt-dropdown">
+      <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="toggleMenu('case')" title="Change case">
+        <span class="wt-case">Aa</span><i class="bi bi-chevron-down ms-1" style="font-size: 0.6rem;"></i>
+      </button>
+      @if (openMenu() === 'case') {
+        <div class="wt-menu">
+          @for (c of cases; track c.mode) {
+            <button type="button" class="wt-menu-item" (mousedown)="keepSelection($event)" (click)="changeCase(c.mode)">{{ c.label }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="clearFormatting()" title="Clear formatting">
+      <i class="bi bi-eraser"></i>
+    </button>
+  </div>
+
+  <!-- Links -->
+  <div class="wt-group">
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="insertLink()" title="Insert link">
+      <i class="bi bi-link-45deg fs-5"></i>
+    </button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="removeLink()" title="Remove link">
+      <i class="bi bi-link-45deg"></i><i class="bi bi-slash-lg" style="margin-left: -14px;"></i>
+    </button>
+  </div>
+
+  <!-- Paragraph -->
+  <div class="wt-group">
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="align('left')" title="Align left"><i class="bi bi-text-left"></i></button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="align('center')" title="Centre"><i class="bi bi-text-center"></i></button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="align('right')" title="Align right"><i class="bi bi-text-right"></i></button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="align('justify')" title="Justify"><i class="bi bi-justify"></i></button>
+    <span class="wt-sep"></span>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="makeList('unordered')" title="Bullet list"><i class="bi bi-list-ul"></i></button>
+    <button type="button" class="wt-btn" (mousedown)="keepSelection($event)" (click)="makeList('ordered')" title="Numbered list"><i class="bi bi-list-ol"></i></button>
+  </div>
+
+  <!-- Insert -->
+  <div class="wt-group">
+    <button type="button" class="wt-btn wt-labeled" (mousedown)="keepSelection($event)" (click)="insertTable()" title="Insert table">
+      <i class="bi bi-table"></i><span>Table</span>
+    </button>
+    <label class="wt-btn wt-labeled mb-0" [class.disabled]="isUploadingImage()" title="Insert picture" (mousedown)="keepSelection($event)">
+      @if (isUploadingImage()) {
+        <span class="spinner-border spinner-border-sm"></span>
+      } @else {
+        <i class="bi bi-image"></i>
+      }
+      <span>Picture</span>
+      <input type="file" accept="image/*" class="d-none" (change)="onImageChosen($event)">
+    </label>
+    <button type="button" class="wt-btn wt-labeled" (mousedown)="keepSelection($event)" (click)="insertActivity()" title="Insert activity / game">
+      <i class="bi bi-controller"></i><span>Activity</span>
+    </button>
+  </div>
+
+  <!-- Import -->
+  <div class="wt-group wt-import ms-auto">
+    <label class="wt-btn wt-labeled wt-word mb-0" title="Import a lesson from a Word file (.docx)">
+      <i class="bi bi-file-earmark-word"></i><span>Import Word</span>
+      <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="d-none" (change)="onWordChosen($event)">
+    </label>
+    <button type="button" class="wt-btn wt-labeled wt-questions" (click)="importQuestions.emit()" title="Import questions from Word, PDF, Excel or a photo">
+      <i class="bi bi-ui-checks-grid"></i><span>Import Questions</span>
+    </button>
+  </div>
+</div>

@@ -22,6 +22,7 @@ import { BalloonPopComponent, BalloonPopData } from '../balloon-pop/balloon-pop'
 import { FishCatcherComponent } from '../fish-catcher/fish-catcher';
 import { FrogJumpComponent } from '../frog-jump/frog-jump';
 import { WhackWordComponent } from '../whack-word/whack-word';
+import { alignmentClass } from '../../../editor-plugins/format-tools';
 
 
 export interface NormalizedActivity {
@@ -153,9 +154,9 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
           if (isCode) {
             return `<pre class="code-line m-0 px-3 py-0.5 font-monospace bg-dark bg-opacity-50 text-light border-0 text-start d-block" style="font-family: 'Courier New', Courier, monospace; white-space: pre; font-size: 0.95rem; line-height: 1.5; letter-spacing: normal; text-shadow: none; min-height: 1.5rem;">${text}</pre>`;
           }
-          return `<p class="mb-3">${text}</p>`;
+          return `<p class="mb-3 ${alignmentClass(block)}">${text}</p>`;
         } else if (block.type === 'header') {
-          return `<h${block.data.level} class="fw-bold mb-3">${block.data.text || ''}</h${block.data.level}>`;
+          return `<h${block.data.level} class="fw-bold mb-3 ${alignmentClass(block)}">${block.data.text || ''}</h${block.data.level}>`;
         } else if (block.type === 'list') {
           const items = (block.data.items || []).map((item: string) => `<li>${item}</li>`).join('');
           return block.data.style === 'ordered' ? `<ol>${items}</ol>` : `<ul>${items}</ul>`;

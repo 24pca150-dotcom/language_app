@@ -8,17 +8,22 @@ import 'auth_service.dart';
 class ContentBlock {
   final String type;
   final Map<String, dynamic> data;
+  /// Text alignment set in the admin editor toolbar: left, center, right or justify.
+  final String alignment;
 
-  ContentBlock({required this.type, required this.data});
+  ContentBlock({required this.type, required this.data, this.alignment = 'left'});
 
   factory ContentBlock.fromJson(Map<String, dynamic> json) {
     Map<String, dynamic> blockData = {};
     if (json['data'] is Map) {
       blockData = Map<String, dynamic>.from(json['data'] as Map);
     }
+    final tunes = json['tunes'];
+    final align = tunes is Map && tunes['alignment'] is Map ? tunes['alignment']['alignment'] : null;
     return ContentBlock(
       type: json['type'] ?? 'paragraph',
       data: blockData,
+      alignment: align is String ? align : 'left',
     );
   }
 }
