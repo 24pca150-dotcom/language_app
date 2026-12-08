@@ -47,7 +47,10 @@ class ContentController extends Controller
         };
 
         $path = $file->storeAs("contents/{$folder}", $uniqueId, 'public');
-        $url  = Storage::disk('public')->url($path);
+        // Build the public URL from the address this request actually came in on
+        // (e.g. https://learn-api.macvelsoftware.com), not from APP_URL: a wrong APP_URL
+        // such as http://localhost gives an image URL the browser cannot load.
+        $url  = asset('storage/' . $path);
 
         return response()->json([
             'success'       => 1,
