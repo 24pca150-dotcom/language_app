@@ -2,6 +2,7 @@ import { Component, signal, computed, inject, ViewChild, ElementRef, effect, unt
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Observable, of, map, switchMap } from 'rxjs';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { environment } from '../../../environments/environment';
 import { ActivityService, Activity } from '../../services/activity.service';
@@ -329,6 +330,26 @@ export class ActivityBuilder {
   activityTitle = signal<string>('');
   activityType = signal<string>('mcq');
   activityCourseId = signal<number | null>(null);
+
+  // Where learners see the activity: Level -> Chapter -> Content of the chosen course
+  placementStructure = signal<any | null>(null);
+  placementLevelId = signal<number | null>(null);
+  placementChapterId = signal<number | null>(null);
+  isLoadingPlacement = signal(false);
+  placementLevels = computed<any[]>(() => this.placementStructure()?.levels ?? []);
+  placementChapters = computed<any[]>(() =>
+    this.placementLevels().find(l => l.id === this.placementLevelId())?.chapters ?? []);
+  placementContents = computed<any[]>(() =>
+    this.placementChapters().find(c => c.id === this.placementChapterId())?.contents ?? []);
+  // Learners only see activities inside a lesson, so a chapter's activity goes into its
+  // last lesson (contents come sorted by sort_order; the last one is usually the exercises).
+  private placementContent = computed<any | null>(() => {
+    const contents = this.placementContents();
+    return contents.length ? contents[contents.length - 1] : null;
+  });
+  placementContentId = computed<number | null>(() => this.placementContent()?.id ?? null);
+  placementContentName = computed<string>(() => this.placementContent()?.title || this.placementContent()?.name || '');
+
   activityCoverImage = signal<string>(''); // Background picture of the mobile game card
   isCoverUploading = signal<boolean>(false);
   coursesList = signal<CourseData[]>([]);
@@ -603,6 +624,7 @@ export class ActivityBuilder {
     this.isTitleManuallyEdited.set(false);
     this.activityType.set(type);
     this.activityCourseId.set(null);
+    this.resetPlacement();
     this.activityCoverImage.set('');
     this.activityTitle.set(this.generateNextTitle(type));
     this.nodes.set([]);
@@ -616,7 +638,8 @@ export class ActivityBuilder {
   editActivity(activity: Activity) {
     this.activityId.set(activity.id || null);
     this.activityTitle.set(activity.title);
-    this.activityCourseId.set(activity.course_id || null);
+    // Also loads that course's levels, so the activity can be added to another lesson
+    this.onActivityCourseChange(activity.course_id || null);
     this.activityCoverImage.set(activity.cover_image || '');
     this.isTitleManuallyEdited.set(true);
     
@@ -792,12 +815,7 @@ export class ActivityBuilder {
 
     if (this.activityId()) {
       this.activityService.updateActivity(this.activityId()!, payload).subscribe({
-        next: (res) => {
-          this.isSaving.set(false);
-          this.notificationService.show('success', 'Activity updated successfully!');
-          this.loadActivities();
-          this.isFormVisible.set(false);
-        },
+        next: (res) => this.afterActivitySaved(res, 'Activity updated successfully!'),
         error: (err) => {
           this.isSaving.set(false);
           this.notificationService.show('error', 'Failed to update activity');
@@ -805,18 +823,103 @@ export class ActivityBuilder {
       });
     } else {
       this.activityService.createActivity(payload).subscribe({
-        next: (res) => {
-          this.isSaving.set(false);
-          this.notificationService.show('success', 'Activity saved successfully!');
-          this.loadActivities();
-          this.isFormVisible.set(false);
-        },
+        next: (res) => this.afterActivitySaved(res, 'Activity saved successfully!'),
         error: (err) => {
           this.isSaving.set(false);
           this.notificationService.show('error', 'Failed to save activity');
         }
       });
     }
+  }
+
+  /** After create/update: place the activity in the chosen lesson content (if any), then close the form. */
+  private afterActivitySaved(saved: any, message: string) {
+    const contentId = this.placementContentId();
+    const id = saved?.id ?? this.activityId();
+    const finish = (msg: string, kind: 'success' | 'error' = 'success') => {
+      this.isSaving.set(false);
+      this.notificationService.show(kind, msg);
+      this.loadActivities();
+      this.isFormVisible.set(false);
+    };
+
+    if (!contentId || !id) {
+      finish(message);
+      return;
+    }
+
+    const activity = { id, title: saved?.title ?? this.activityTitle(), type: saved?.type ?? this.activityType() } as Activity;
+    this.addActivityReferenceToContent(contentId, activity).subscribe({
+      next: (added) => finish(added ? `${message} Added to the chapter.` : `${message} (It was already in that chapter.)`),
+      error: () => finish('Activity saved, but adding it to the chapter failed. Use the link button to add it.', 'error')
+    });
+  }
+
+  /** Appends an activity_reference block to a content, unless it is already there. Emits true when added. */
+  private addActivityReferenceToContent(contentId: number, activity: Activity): Observable<boolean> {
+    return this.contentService.getById(contentId).pipe(
+      switchMap((content: ContentData) => {
+        let doc: any = { blocks: [] };
+        if (content.text_content) {
+          try {
+            doc = typeof content.text_content === 'string' ? JSON.parse(content.text_content) : content.text_content;
+          } catch {
+            doc = { blocks: [] };
+          }
+        }
+        if (!Array.isArray(doc.blocks)) doc.blocks = [];
+
+        const exists = doc.blocks.some((b: any) =>
+          b?.type === 'activity' && b?.data?.type === 'activity_reference' && Number(b?.data?.activityReferenceId) === Number(activity.id));
+        if (exists) return of(false);
+
+        doc.blocks.push({
+          type: 'activity',
+          data: {
+            type: 'activity_reference',
+            activityReferenceId: activity.id,
+            activityReferenceTitle: activity.title,
+            activityReferenceType: activity.type
+          }
+        });
+        return this.contentService.update(contentId, { ...content, text_content: JSON.stringify(doc) }).pipe(map(() => true));
+      })
+    );
+  }
+
+  // ---------- Placement pickers: Course -> Level -> Chapter -> Content ----------
+  onActivityCourseChange(courseId: number | null) {
+    this.activityCourseId.set(courseId);
+    this.resetPlacement();
+    if (!courseId) return;
+
+    this.isLoadingPlacement.set(true);
+    this.http.get<any>(`${environment.apiUrl}/courses/${courseId}/player-structure`).subscribe({
+      next: (structure) => {
+        // Ignore a late response for a course that is no longer selected
+        if (this.activityCourseId() === courseId) this.placementStructure.set(structure);
+        this.isLoadingPlacement.set(false);
+      },
+      error: () => {
+        this.isLoadingPlacement.set(false);
+        this.notificationService.show('error', 'Failed to load levels for this course');
+      }
+    });
+  }
+
+  onPlacementLevelChange(levelId: number | null) {
+    this.placementLevelId.set(levelId);
+    this.placementChapterId.set(null);
+  }
+
+  onPlacementChapterChange(chapterId: number | null) {
+    this.placementChapterId.set(chapterId);
+  }
+
+  private resetPlacement() {
+    this.placementStructure.set(null);
+    this.placementLevelId.set(null);
+    this.placementChapterId.set(null);
   }
 
   private generateId(): string {

@@ -630,12 +630,56 @@
         </div>
         <div class="col-md-4">
           <label class="form-label fw-bold text-secondary small">Associated Course (Practice Arena)</label>
-          <select class="form-select border-secondary" [(ngModel)]="activityCourseId">
+          <select class="form-select border-secondary" [ngModel]="activityCourseId()" (ngModelChange)="onActivityCourseChange($event)">
             <option [ngValue]="null">🌐 All Courses / General Practice</option>
             @for (c of coursesList(); track c.id) {
             <option [ngValue]="c.id">{{ c.name }} ({{ c.code }})</option>
             }
           </select>
+        </div>
+
+        <!-- Where learners see it: Level -> Chapter -> Content -->
+        <div class="col-12">
+          <div class="placement-box rounded-3 p-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-diagram-3-fill text-primary"></i>
+              <span class="fw-bold small text-dark">Show to learners in (Level → Chapter)</span>
+              @if (isLoadingPlacement()) {
+              <span class="spinner-border spinner-border-sm text-primary ms-1" role="status" aria-hidden="true"></span>
+              }
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small mb-1">Level</label>
+                <select class="form-select border-secondary" [ngModel]="placementLevelId()" (ngModelChange)="onPlacementLevelChange($event)"
+                  [disabled]="!activityCourseId() || isLoadingPlacement()">
+                  <option [ngValue]="null">{{ activityCourseId() ? '— Select level —' : 'Pick a course first' }}</option>
+                  @for (l of placementLevels(); track l.id) {
+                  <option [ngValue]="l.id">{{ l.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small mb-1">Chapter</label>
+                <select class="form-select border-secondary" [ngModel]="placementChapterId()" (ngModelChange)="onPlacementChapterChange($event)"
+                  [disabled]="!placementLevelId()">
+                  <option [ngValue]="null">— Select chapter —</option>
+                  @for (ch of placementChapters(); track ch.id) {
+                  <option [ngValue]="ch.id">{{ ch.name || ch.title }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            @if (placementChapterId() && placementContentId()) {
+            <div class="small text-success mt-2"><i class="bi bi-check-circle-fill me-1"></i>On save, this activity is added to this chapter (at the end of its last lesson, “{{ placementContentName() }}”), so learners can see it.</div>
+            } @else if (placementChapterId()) {
+            <div class="small text-danger mt-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>This chapter has no lesson content yet. Add one in Contents first, otherwise learners cannot see the activity.</div>
+            } @else if (activityId()) {
+            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Optional: pick a chapter to also add this activity there. Existing chapter links are kept.</div>
+            } @else {
+            <div class="small text-warning-emphasis mt-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Learners only see an activity once it is in a chapter. Pick Level and Chapter.</div>
+            }
+          </div>
         </div>
 
         <!-- Mobile game card background picture -->

@@ -337,6 +337,12 @@
   transition: all 0.2s ease;
 }
 
+/* Activity form: Level -> Chapter -> Content placement */
+.placement-box {
+  background: #f5f7ff;
+  border: 1px dashed #c7d2fe;
+}
+
 /* Bulk actions (Select / Delete All) */
 .filter-bulk-actions {
   display: inline-flex;
