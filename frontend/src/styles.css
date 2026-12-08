@@ -1636,6 +1636,13 @@ html, body {
   border: 1px solid var(--t-main, var(--lx-primary));
 }
 
+/* Outline button on hover: fill with the theme colour so the white text stays readable */
+.lx-ccard-btn.outline:hover:not(:disabled) {
+  background: var(--t-main, var(--lx-primary));
+  color: #fff;
+  filter: none;
+}
+
 /* Coloured number badge for list rows */
 .lx-num {
   width: 36px;

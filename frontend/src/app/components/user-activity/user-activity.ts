@@ -148,6 +148,18 @@ export class UserActivity implements OnInit, OnDestroy {
     return null;
   });
 
+  // Arcade games (Fish Catcher, Frog Jump, ...) get the full-height player with only a corner back button
+  private static readonly ARCADE_TYPES = new Set([
+    'carracer', 'wordninja', 'flappyword', 'spacedefender', 'balloonpop',
+    'fishcatcher', 'fishing', 'frogjump', 'whackword',
+  ]);
+  isGameMode = computed(() => {
+    if (this.stage() !== 'player' || this.isSessionFinished()) return false;
+    const act = this.currentActivity();
+    const type = String(act?.data?.type || act?.type || '').toLowerCase().replace(/[^a-z]/g, '');
+    return UserActivity.ARCADE_TYPES.has(type);
+  });
+
   // Distinct activity types present in current set
   availableActivityTypes = computed(() => {
     const types = new Set<string>();

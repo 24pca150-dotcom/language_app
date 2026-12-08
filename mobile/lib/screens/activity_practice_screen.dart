@@ -175,156 +175,36 @@ class GameCourseGroupsScreen extends StatelessWidget {
 
   void _openGroup(BuildContext context, String key, List<MobileGameItem> items) {
     if (!_supportedTypes.contains(key) && onOpenGame != null) {
-      // Arcade games have their own screens: let the learner pick which one
-      if (items.length == 1) {
-        onOpenGame!(items.first);
-      } else {
-        _showPicker(
-          context,
-          title: activityTypeLabel(key),
-          options: items.map((g) => (label: g.title, count: 0, onTap: () => onOpenGame!(g))).toList(),
-        );
-      }
+      // Arcade games go straight into the game: every question set of this game is played as one game
+      onOpenGame!(_mergeGameItems(key, items));
       return;
     }
 
-    // Group this game's questions by level; ask which level when there is more than one
-    final byLevel = <int, List<MobileGameItem>>{};
-    for (final item in items) {
-      final ids = item.levelIds.isEmpty ? const [0] : item.levelIds;
-      for (final id in ids) {
-        byLevel.putIfAbsent(id, () => []).add(item);
-      }
-    }
-    void start(String title, List<MobileGameItem> list) => Navigator.push(
+    // Straight into the game: every level's questions together, first level first
+    final order = {for (var i = 0; i < levels.length; i++) levels[i].id: i};
+    int rank(MobileGameItem g) => g.levelIds.isEmpty ? 999 : g.levelIds.map((id) => order[id] ?? 999).reduce(min);
+    final sorted = [...items]..sort((x, y) => rank(x).compareTo(rank(y)));
+    Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ActivityPracticeScreen(title: title, items: expandQuestionPools(list)),
+        builder: (_) => ActivityPracticeScreen(title: activityTypeLabel(key), items: expandQuestionPools(sorted)),
       ),
-    );
-
-    if (byLevel.length <= 1) {
-      start(activityTypeLabel(key), items);
-      return;
-    }
-
-    final order = {for (var i = 0; i < levels.length; i++) levels[i].id: i};
-    final ids = byLevel.keys.toList()..sort((a, b) => (order[a] ?? 999).compareTo(order[b] ?? 999));
-    String nameOf(int id) => id == 0
-        ? 'Other'
-        : levels
-              .firstWhere(
-                (l) => l.id == id,
-                orElse: () => MobileLevelInfo(id: id, name: 'Level $id'),
-              )
-              .name;
-
-    _showPicker(
-      context,
-      title: '${activityTypeLabel(key)} – Choose a level',
-      options: ids
-          .map(
-            (id) => (
-              label: nameOf(id),
-              count: expandQuestionPools(byLevel[id]!).length,
-              onTap: () => start('${activityTypeLabel(key)} · ${nameOf(id)}', byLevel[id]!),
-            ),
-          )
-          .toList(),
     );
   }
 
-  /// Colourful bottom sheet listing choices (levels or games).
-  void _showPicker(BuildContext context, {required String title, required List<({String label, int count, VoidCallback onTap})> options}) {
-    const palette = [Color(0xFF6366F1), Color(0xFFF59E0B), Color(0xFF10B981), Color(0xFFEC4899), Color(0xFF0EA5E9), Color(0xFF8B5CF6)];
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppTheme.surfaceWhite,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(color: AppTheme.boxBorderStrong, borderRadius: BorderRadius.circular(3)),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                style: TextStyle(color: AppTheme.textPrimary, fontSize: 17, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: options.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) {
-                    final o = options[i];
-                    final color = palette[i % palette.length];
-                    return Material(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () {
-                          Navigator.pop(sheetContext);
-                          o.onTap();
-                        },
-                        child: Ink(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            gradient: LinearGradient(colors: [color, Color.lerp(color, Colors.black, 0.25)!]),
-                          ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundColor: Colors.white.withValues(alpha: 0.25),
-                                child: Text(
-                                  '${i + 1}',
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  o.label,
-                                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
-                                ),
-                              ),
-                              if (o.count > 0)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(color: const Color(0xFFFBBF24), borderRadius: BorderRadius.circular(12)),
-                                  child: Text(
-                                    '${o.count} Q',
-                                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12),
-                                  ),
-                                ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.play_circle_fill_rounded, color: Colors.white),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  /// Joins the rounds of several question sets (Example 3, Exercise 2...) into one game.
+  /// Games without rounds simply use the first set.
+  MobileGameItem _mergeGameItems(String key, List<MobileGameItem> items) {
+    final first = items.first;
+    if (items.length == 1) return first;
+    final rounds = <dynamic>[
+      for (final item in items)
+        if (item.dataJson?['rounds'] is List) ...(item.dataJson!['rounds'] as List),
+    ];
+    if (rounds.isEmpty) return first;
+    return first.copyWith(
+      title: activityTypeLabel(key),
+      dataJson: {...?first.dataJson, 'rounds': rounds},
     );
   }
 
@@ -430,7 +310,6 @@ class GameCourseGroupsScreen extends StatelessWidget {
                           return _GameTypeCard(
                             typeKey: e.key,
                             count: _supportedTypes.contains(e.key) ? expandQuestionPools(e.value).length : e.value.length,
-                            coverUrl: gameCoverOf(e.value),
                             onTap: () => _openGroup(context, e.key, e.value),
                           );
                         }, childCount: entries.length),
@@ -599,33 +478,13 @@ Widget gameCoverPicture(String url, Color color) {
   return Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback);
 }
 
-/// How much of each game's falling effect is stars vs snow (rest is snow).
-double _starRatioFor(String typeKey) {
-  switch (typeKey) {
-    case 'mcq':
-    case 'speaking':
-    case 'match':
-      return 0.85; // starry night / sparkles
-    case 'parts_of_speech':
-    case 'space_defender':
-      return 0.6; // fireflies & stars
-    case 'word_arrange':
-    case 'fill_blanks':
-    case 'flappy_word':
-      return 0.15; // mostly snow
-    default:
-      return 0.4;
-  }
-}
-
 /// Colourful picture card for one activity type, with a press-down bounce.
 class _GameTypeCard extends StatefulWidget {
   final String typeKey;
   final int count;
-  final String coverUrl; // Admin-uploaded picture; empty = colour gradient
   final VoidCallback onTap;
 
-  const _GameTypeCard({required this.typeKey, required this.count, required this.onTap, this.coverUrl = ''});
+  const _GameTypeCard({required this.typeKey, required this.count, required this.onTap});
 
   @override
   State<_GameTypeCard> createState() => _GameTypeCardState();
@@ -652,43 +511,27 @@ class _GameTypeCardState extends State<_GameTypeCard> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: color.withValues(alpha: 0.9), width: 2),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 6))],
+            border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
+            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                gameCoverPicture(widget.coverUrl, color),
-                // ❄️⭐ Snow / stars falling inside this game's box (each game its own mix)
-                Positioned.fill(
-                  child: IgnorePointer(child: FallingStarsOverlay(count: 16, starRatio: _starRatioFor(widget.typeKey), speedScale: 1.8)),
-                ),
-                // Colour wash + dark bottom so the text is readable
+                // Simple colour background with the game's icon
                 DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [color.withValues(alpha: 0.10), Colors.transparent, Colors.black.withValues(alpha: 0.85)],
-                      stops: const [0.0, 0.45, 1.0],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color.lerp(color, Colors.white, 0.1)!, Color.lerp(color, Colors.black, 0.35)!],
                     ),
                   ),
                 ),
-                // Type icon (top-left)
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 6)],
-                    ),
-                    child: Icon(activityTypeIcon(widget.typeKey), color: Colors.white, size: 18),
-                  ),
+                Align(
+                  alignment: const Alignment(0, -0.35),
+                  child: Icon(activityTypeIcon(widget.typeKey), size: 64, color: Colors.white.withValues(alpha: 0.9)),
                 ),
                 // Question count (top-right)
                 Positioned(
@@ -720,7 +563,6 @@ class _GameTypeCardState extends State<_GameTypeCard> {
                           fontWeight: FontWeight.w900,
                           fontSize: 15,
                           height: 1.15,
-                          shadows: [Shadow(color: Colors.black, blurRadius: 6)],
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -733,7 +575,7 @@ class _GameTypeCardState extends State<_GameTypeCard> {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 7),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [color, Color.lerp(color, Colors.white, 0.25)!]),
+                          color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Row(

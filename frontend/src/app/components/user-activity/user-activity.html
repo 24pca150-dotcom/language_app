@@ -1,6 +1,7 @@
-<div class="lx-page" [class.ua-page-player]="stage() === 'player'">
+<div class="lx-page" [class.ua-page-player]="stage() === 'player'" [class.ua-game-mode]="isGameMode()">
 
-  <!-- Page header -->
+  <!-- Page header (hidden while a game is playing: the game takes its place) -->
+  @if (!isGameMode()) {
   <div class="lx-page-header" [class.mb-3]="stage() === 'player'">
     <div class="lx-page-header-main">
       @if (stage() !== 'courses') {
@@ -49,6 +50,7 @@
       }
     </div>
   </div>
+  }
 
   <!-- ============================================================== -->
   <!-- STAGE 1: COURSES                                               -->
@@ -248,12 +250,21 @@
       <div class="activity-player-container">
         <div class="activity-stage-box">
 
+          @if (isGameMode()) {
+            <button type="button" class="lx-back-btn ua-game-back" (click)="goBack()" title="Back to activities" aria-label="Back to activities">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            @if (filteredActivities().length > 1) {
+              <span class="lx-badge lx-badge-primary ua-game-count">Question {{ currentPlayIndex() + 1 }} of {{ filteredActivities().length }}</span>
+            }
+          } @else {
           <div class="activity-card-title d-flex align-items-center justify-content-between gap-2">
             <div class="lx-min-w-0">
               <h4 class="mb-0 text-truncate">{{ act.title }}</h4>
               <span>Follow the instructions and submit your answer</span>
             </div>
           </div>
+          }
 
           <!-- Game / activity renderer (unchanged) -->
           <div class="activity-render-wrapper">

@@ -15,6 +15,7 @@ import 'game_play_screen.dart';
 import 'highway_racer_screen.dart';
 import 'match_game_screen.dart';
 import 'mcq_game_screen.dart';
+import 'rounds_game_screen.dart';
 import 'word_ninja_screen.dart';
 
 class GamesScreen extends StatefulWidget {
@@ -212,6 +213,15 @@ class _GamesScreenState extends State<GamesScreen> with SingleTickerProviderStat
 
   void _openGame(MobileGameItem game) {
     final type = game.type.toLowerCase();
+    // Fish Catcher, Frog Jump, Whack-a-Word: play the questions the admin added
+    final roundsMode = roundsGameModeOf(type);
+    if (roundsMode != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => RoundsGameScreen(title: game.title, mode: roundsMode, data: game.dataJson)),
+      );
+      return;
+    }
     if (type.contains('racer') || type.contains('car')) {
       _openHighwayRacer(game.title);
     } else if (type.contains('ninja')) {

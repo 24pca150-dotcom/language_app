@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, computed } from '@angular/core';
+import { Component, signal, inject, OnInit, computed, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -36,6 +36,12 @@ export class App implements OnInit {
   isAdventureView = signal(false);
   currentPath = signal('');
 
+  // Re-load the branding after every login / logout, not only when the app first opens
+  private brandingOnLogin = effect(() => {
+    this.authService.currentUser();
+    untracked(() => this.loadBranding());
+  });
+
   /** "My Courses" stays highlighted while a course is open in the player. */
   isCoursesActive = computed(() => {
     const path = this.currentPath();
@@ -62,8 +68,10 @@ export class App implements OnInit {
         this.checkRoute(event.urlAfterRedirects || event.url);
       }
     });
+  }
 
-    // Fetch and apply branding based on user's active tenant
+  /** Loads the school name and colours for whoever is logged in. */
+  private loadBranding() {
     const user = this.authService.getUser();
     const tenantCode = this.authService.getTenantCode();
     if (user && user.tenant_id && tenantCode) {

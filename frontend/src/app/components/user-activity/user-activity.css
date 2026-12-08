@@ -200,3 +200,44 @@
     padding: 6px;
   }
 }
+
+/* ==========================================================================
+   Game mode (arcade games): no page header, the game fills the page height,
+   a back button sits in the top-left corner. MCQ / match / fill-ups unchanged.
+   ========================================================================== */
+.ua-game-mode .activity-player-container {
+  height: calc(100vh - 32px);
+}
+
+.ua-game-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 25;
+  background: var(--lx-surface);
+  box-shadow: var(--lx-shadow-md);
+}
+
+.ua-game-count {
+  position: absolute;
+  top: 18px;
+  left: 62px;
+  z-index: 25;
+}
+
+.ua-game-mode .ua-feedback {
+  top: 16px;
+}
+
+@media (max-width: 991.98px) {
+  .ua-game-mode .activity-player-container {
+    height: calc(100vh - 56px - 32px);
+  }
+}
+
+/* Narrow screens: the game is full width, so keep the corner buttons above it */
+@media (max-width: 767.98px) {
+  .ua-game-mode .activity-stage-box .activity-render-wrapper {
+    padding-top: 60px;
+  }
+}
