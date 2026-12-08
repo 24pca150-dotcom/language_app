@@ -171,7 +171,27 @@ export class ActivityBuilder {
   // Data State
   savedActivities = signal<Activity[]>([]);
 
-  // Skill categorization helper
+  /**
+   * Skill tab of an activity. Games stay under Games. Otherwise the level the activity is
+   * placed in decides (e.g. level "Listening skill" -> Listening); only when it is in no
+   * level, or the level name names no skill, the activity type decides.
+   */
+  getSkillFor(activity: Activity): 'listening' | 'speaking' | 'reading' | 'writing' | 'games' {
+    const byType = this.getActivitySkill(activity.type);
+    if (byType === 'games') return byType;
+
+    const levels = this.levelsList();
+    for (const levelId of activity.level_ids || []) {
+      const name = (levels.find(l => l.id === levelId)?.name || '').toLowerCase();
+      if (name.includes('listen')) return 'listening';
+      if (name.includes('speak')) return 'speaking';
+      if (name.includes('read')) return 'reading';
+      if (name.includes('writ')) return 'writing';
+    }
+    return byType;
+  }
+
+  // Skill categorization by activity type (fallback)
   getActivitySkill(type: string): 'listening' | 'speaking' | 'reading' | 'writing' | 'games' {
     switch (type) {
       case 'mcq':
@@ -217,7 +237,7 @@ export class ActivityBuilder {
       games: 0
     };
     for (const act of all) {
-      const skill = this.getActivitySkill(act.type);
+      const skill = this.getSkillFor(act);
       if (counts[skill] !== undefined) {
         counts[skill]++;
       }
@@ -236,7 +256,7 @@ export class ActivityBuilder {
     
     // 1. Skill Tab Filter
     if (skill !== 'all') {
-      list = list.filter(act => this.getActivitySkill(act.type) === skill);
+      list = list.filter(act => this.getSkillFor(act) === skill);
     }
 
     // 2. Type Dropdown Filter
