@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { applyChildVoice } from '../../../services/audio.service';
 
 export interface SpeakingData {
   id?: number;
@@ -99,7 +100,7 @@ export class SpeakingComponent implements OnDestroy, OnChanges {
 
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(this.activity.targetText);
-    utter.lang = 'en-US';
+    applyChildVoice(utter, 'en-US');
 
     utter.onend = () => this.isPlaying.set(false);
     utter.onerror = () => this.isPlaying.set(false);

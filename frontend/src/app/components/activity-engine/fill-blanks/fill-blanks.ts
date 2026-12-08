@@ -43,6 +43,11 @@ export class FillBlanksComponent implements OnInit, OnChanges, OnDestroy {
   }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['activity']) {
+      // A new question reuses this same component: clear the previous question's
+      // "submitted" state, or the dropdowns stay locked with answers revealed.
+      this.hasSubmitted.set(false);
+      this.audioService.stopAll();
+      this.isPlaying.set(false);
       this.parseSentence();
     }
   }
@@ -158,7 +163,6 @@ export class FillBlanksComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.isPlaying.set(true);
     this.audioService.speak(this.activity.audioText, {
-      rate: 0.9,
       onEnd: () => this.isPlaying.set(false),
       onError: () => this.isPlaying.set(false)
     });

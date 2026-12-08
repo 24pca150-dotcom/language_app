@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { applyChildVoice } from '../../../services/audio.service';
 
 export interface FlashcardData {
   id?: number;
@@ -40,12 +41,7 @@ export class FlashcardComponent implements OnChanges {
 
     // Use SpeechSynthesis
     const utter = new SpeechSynthesisUtterance(this.activity.front);
-    if (this.activity.langCode) {
-      utter.lang = this.activity.langCode;
-    } else {
-      // Auto detect or default to Tamil/English
-      utter.lang = 'en-US';
-    }
+    applyChildVoice(utter, this.activity.langCode || 'en-US');
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
   }

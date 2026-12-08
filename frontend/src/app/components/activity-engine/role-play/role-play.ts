@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { applyChildVoice } from '../../../services/audio.service';
 
 export interface DialogueLine {
   role: 'system' | 'student';
@@ -120,8 +121,7 @@ export class RolePlayComponent implements OnInit, OnDestroy, OnChanges {
   speakSystemLine(text: string, callback: () => void): void {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US';
-    utter.rate = 0.95;
+    applyChildVoice(utter, 'en-US');
     utter.onend = () => callback();
     utter.onerror = () => callback(); // fallback in case of synthesis error
     window.speechSynthesis.speak(utter);

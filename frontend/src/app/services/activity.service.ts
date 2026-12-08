@@ -56,4 +56,8 @@ export class ActivityService {
   deleteActivity(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
+  bulkDeleteActivities(ids: number[]): Observable<{ deleted: number }> {
+    return this.http.post<{ deleted: number }>(`${this.apiUrl}/bulk-delete`, { ids });
+  }
 }

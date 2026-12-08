@@ -99,6 +99,11 @@ export class ActivityBuilder {
   isPreviewMode = signal(false);
   isTitleManuallyEdited = signal(false);
   viewMode = signal<'grid' | 'list'>('grid');
+
+  // Multi-select / bulk delete
+  isSelectMode = signal(false);
+  selectedIds = signal<Set<number>>(new Set());
+  isBulkDeleting = signal(false);
   isTemplatePickerVisible = signal(false);
   testingActivity = signal<Activity | null>(null);
 
@@ -648,6 +653,81 @@ export class ActivityBuilder {
         error: () => this.notificationService.show('error', 'Failed to delete activity')
       });
     }
+  }
+
+  // ---------- Multi-select / bulk delete ----------
+  toggleSelectMode() {
+    this.isSelectMode.update(v => !v);
+    this.selectedIds.set(new Set());
+  }
+
+  isSelected(id: number | undefined): boolean {
+    return id != null && this.selectedIds().has(id);
+  }
+
+  toggleSelected(id: number | undefined) {
+    if (id == null) return;
+    const next = new Set(this.selectedIds());
+    next.has(id) ? next.delete(id) : next.add(id);
+    this.selectedIds.set(next);
+  }
+
+  /** True when every activity on the current page is selected. */
+  isPageSelected(): boolean {
+    const page = this.paginatedActivities();
+    return page.length > 0 && page.every(a => this.isSelected(a.id));
+  }
+
+  togglePageSelection() {
+    const next = new Set(this.selectedIds());
+    const ids = this.paginatedActivities().map(a => a.id!).filter(id => id != null);
+    if (this.isPageSelected()) ids.forEach(id => next.delete(id));
+    else ids.forEach(id => next.add(id));
+    this.selectedIds.set(next);
+  }
+
+  clearSelection() {
+    this.selectedIds.set(new Set());
+  }
+
+  selectAllFiltered() {
+    this.selectedIds.set(new Set(this.filteredActivities().map(a => a.id!).filter(id => id != null)));
+  }
+
+  deleteSelectedActivities() {
+    const ids = Array.from(this.selectedIds());
+    if (ids.length === 0) return;
+    if (!confirm(`Delete ${ids.length} selected ${ids.length === 1 ? 'activity' : 'activities'}? This cannot be undone.`)) return;
+    this.runBulkDelete(ids);
+  }
+
+  /** Deletes every activity matching the current filters (all activities when no filter is set). */
+  deleteAllActivities() {
+    const ids = this.filteredActivities().map(a => a.id!).filter(id => id != null);
+    if (ids.length === 0) return;
+    const isFiltered = ids.length !== this.savedActivities().length;
+    const what = isFiltered ? `all ${ids.length} activities matching the current filters` : `ALL ${ids.length} activities`;
+    const typed = prompt(`This will permanently delete ${what}.\n\nType DELETE to confirm.`);
+    if (typed?.trim().toUpperCase() !== 'DELETE') return;
+    this.runBulkDelete(ids);
+  }
+
+  private runBulkDelete(ids: number[]) {
+    this.isBulkDeleting.set(true);
+    this.activityService.bulkDeleteActivities(ids).subscribe({
+      next: (res) => {
+        this.isBulkDeleting.set(false);
+        this.notificationService.show('success', `${res?.deleted ?? ids.length} activities deleted`);
+        this.selectedIds.set(new Set());
+        this.isSelectMode.set(false);
+        this.currentPage.set(1);
+        this.loadActivities();
+      },
+      error: () => {
+        this.isBulkDeleting.set(false);
+        this.notificationService.show('error', 'Failed to delete activities');
+      }
+    });
   }
 
   renderEngineForm() {

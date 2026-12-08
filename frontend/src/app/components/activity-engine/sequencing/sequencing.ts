@@ -82,7 +82,6 @@ export class SequencingComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.isSpeaking.set(true);
     this.audioService.speak(this.activity.audioText, {
-      rate: 0.9,
       onEnd: () => this.isSpeaking.set(false),
       onError: () => this.isSpeaking.set(false)
     });

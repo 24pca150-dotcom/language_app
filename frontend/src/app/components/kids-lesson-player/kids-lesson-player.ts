@@ -2,7 +2,7 @@ import { Component, input, Output, EventEmitter, OnInit, OnDestroy, signal, effe
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
-import { AudioService } from '../../services/audio.service';
+import { AudioService, applyChildVoice } from '../../services/audio.service';
 import { LearnerShellService } from '../../services/learner-shell.service';
 import { alignmentClass } from '../../editor-plugins/format-tools';
 
@@ -455,9 +455,8 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
         }
       }
 
-      // 1.5x slower than before (0.82 / 0.85) so learners can follow clearly
-      utterance.rate = isTamil ? 0.55 : 0.57;
-      utterance.pitch = 1.0;
+      // Child voice: female voice pitched up, kept slow so learners can follow clearly
+      applyChildVoice(utterance, isTamil ? 'ta-IN' : 'en-US', isTamil ? 0.55 : 0.57);
 
       this.activeUtterances.push(utterance);
 

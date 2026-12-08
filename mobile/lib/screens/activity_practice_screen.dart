@@ -628,7 +628,9 @@ class _ActivityPracticeScreenState extends State<ActivityPracticeScreen> {
   @override
   void initState() {
     super.initState();
-    _tts.setSpeechRate(0.42);
+    // Small-child voice: higher pitch (1.0 normal, 2.0 max) and slower speed.
+    _tts.setSpeechRate(0.36);
+    _tts.setPitch(1.6);
     _tts.setLanguage('en-US');
   }
 

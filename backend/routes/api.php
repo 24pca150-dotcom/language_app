@@ -136,6 +136,7 @@ Route::middleware(['auth:sanctum', 'identify.tenant'])->group(function () {
         Route::delete('learning-modes/{learning_mode}', [LearningModeController::class, 'destroy']);
 
         Route::post('activities', [App\Http\Controllers\ActivityController::class, 'store']);
+        Route::post('activities/bulk-delete', [App\Http\Controllers\ActivityController::class, 'bulkDestroy']);
         Route::put('activities/{activity}', [App\Http\Controllers\ActivityController::class, 'update']);
         Route::delete('activities/{activity}', [App\Http\Controllers\ActivityController::class, 'destroy']);
 

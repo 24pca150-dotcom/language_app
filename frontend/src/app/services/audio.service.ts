@@ -1,6 +1,51 @@
 import { Injectable } from '@angular/core';
 import { Howl } from 'howler';
 
+/**
+ * Small-child voice settings used for ALL text-to-speech in the web app.
+ * Browsers have no real child voices, so we take a female voice and raise the
+ * pitch (1.0 = normal, 2.0 = max) and lower the rate (1.0 = normal speed).
+ * Change these two numbers to tune the voice everywhere.
+ */
+export const CHILD_VOICE = {
+  rate: 0.72,
+  pitch: 1.6,
+};
+
+const MALE_VOICE_NAMES = ['david', 'mark', 'guy', 'george', 'james', 'ravi', 'daniel', 'fred', 'alex', 'tom', 'male'];
+const FEMALE_VOICE_NAMES = ['female', 'girl', 'woman', 'samantha', 'jenny', 'aria', 'zira', 'siri', 'ana', 'heera', 'valluvar', 'pallavi', 'karen', 'moira', 'tessa', 'victoria', 'susan', 'hazel'];
+
+/** Picks the voice that sounds most like a child once pitched up: female, natural/neural first. */
+export function pickChildVoice(lang: string = 'en-US'): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
+  const prefix = lang.split('-')[0].toLowerCase();
+  const matching = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(prefix));
+  if (matching.length === 0) return null;
+
+  const score = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    let s = 0;
+    if (name.includes('natural') || name.includes('neural')) s += 100;
+    if (name.includes('online')) s += 50;
+    if (name.includes('google')) s += 45;
+    if (FEMALE_VOICE_NAMES.some(n => name.includes(n))) s += 60;
+    if (MALE_VOICE_NAMES.some(n => name.includes(n))) s -= 80; // pitched-up male voices sound odd
+    if (v.lang.toLowerCase() === lang.toLowerCase()) s += 25;
+    return s;
+  };
+
+  return matching.reduce((best, curr) => (score(curr) > score(best) ? curr : best), matching[0]);
+}
+
+/** Applies the child voice (voice, pitch, slow rate) to an utterance. */
+export function applyChildVoice(utterance: SpeechSynthesisUtterance, lang: string = 'en-US', rate: number = CHILD_VOICE.rate): void {
+  utterance.lang = lang;
+  utterance.rate = rate;
+  utterance.pitch = CHILD_VOICE.pitch;
+  const voice = pickChildVoice(lang);
+  if (voice) utterance.voice = voice;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -41,28 +86,7 @@ export class AudioService {
   }
 
   getBestVoice(langPrefix: string = 'en'): SpeechSynthesisVoice | null {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return null;
-    if (this.voices.length === 0) {
-      this.voices = window.speechSynthesis.getVoices();
-    }
-    const matching = this.voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix.toLowerCase()));
-    if (matching.length === 0) return null;
-
-    const getScore = (name: string, lang: string): number => {
-      let score = 0;
-      const lower = name.toLowerCase();
-      if (lower.includes('natural') || lower.includes('neural')) score += 100;
-      if (lower.includes('online')) score += 50;
-      if (lower.includes('google')) score += 45;
-      if (lower.includes('samantha') || lower.includes('jenny') || lower.includes('aria') || lower.includes('zira') || lower.includes('siri')) score += 35;
-      if (lower.includes('us') || lang.toLowerCase().includes('en-us') || lang.toLowerCase().includes('en-gb')) score += 25;
-      if (lower.includes('david')) score += 15;
-      return score;
-    };
-
-    return matching.reduce((best, curr) => {
-      return getScore(curr.name, curr.lang) > getScore(best.name, best.lang) ? curr : best;
-    }, matching[0]);
+    return pickChildVoice(langPrefix === 'en' ? 'en-US' : langPrefix);
   }
 
   playSuccess(speechText: string = "Super!") {
@@ -113,14 +137,9 @@ export class AudioService {
       try {
         const utterance = new SpeechSynthesisUtterance(cleanText);
         const lang = options?.lang || 'en-US';
-        utterance.lang = lang;
-        utterance.rate = options?.rate ?? 0.88;
-        utterance.pitch = options?.pitch ?? 1.0;
-
-        const bestVoice = this.getBestVoice(lang.split('-')[0]);
-        if (bestVoice) {
-          utterance.voice = bestVoice;
-        }
+        // Child voice everywhere; a caller may ask for slower, never faster.
+        applyChildVoice(utterance, lang, Math.min(options?.rate ?? CHILD_VOICE.rate, CHILD_VOICE.rate));
+        if (options?.pitch !== undefined) utterance.pitch = options.pitch;
 
         utterance.onend = () => {
           if (options?.onEnd) options.onEnd();
@@ -156,8 +175,7 @@ export class AudioService {
         const spelledLetters = letters.join(', ');
         const speechText = `${clean}... ${spelledLetters}... ${clean}.`;
         this.speak(speechText, {
-          rate: 0.82,
-          pitch: 1.0,
+          rate: CHILD_VOICE.rate * 0.92, // a little slower while spelling
           onEnd,
           onError
         });
@@ -166,8 +184,6 @@ export class AudioService {
     }
 
     this.speak(clean, {
-      rate: 0.88,
-      pitch: 1.0,
       onEnd,
       onError
     });

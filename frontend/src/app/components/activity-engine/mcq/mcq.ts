@@ -121,8 +121,6 @@ export class MCQComponent implements OnInit, OnChanges, OnDestroy {
       .trim();
 
     this.audioService.speak(readable, {
-      rate: 0.88,
-      pitch: 1.0,
       onEnd: () => this.isQuestionSpeaking.set(false),
       onError: () => this.isQuestionSpeaking.set(false)
     });

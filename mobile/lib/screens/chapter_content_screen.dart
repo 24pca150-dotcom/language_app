@@ -82,7 +82,9 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
   }
 
   Future<String?> _configureSpeech() async {
-    await _textToSpeech.setSpeechRate(0.45);
+    // Small-child voice: higher pitch (1.0 normal, 2.0 max) and slower speed.
+    await _textToSpeech.setSpeechRate(0.38);
+    await _textToSpeech.setPitch(1.6);
     await _textToSpeech.setVolume(1.0);
     await _textToSpeech.awaitSpeakCompletion(false);
 

@@ -157,4 +157,37 @@ class ActivityController extends Controller
 
         return response()->json(null, 204);
     }
+
+    /**
+     * Delete many activities at once (Activity Builder "Delete selected" / "Delete all").
+     * Body: { ids: [1, 2, 3] }. Same tenant rule as destroy(): a tenant user can only
+     * delete their own tenant's activities and global ones.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $query = Activity::whereIn('id', $validated['ids']);
+
+        if ($request->user() && $request->user()->tenant_id) {
+            $tenantId = $request->user()->tenant_id;
+            $query->where(function ($q) use ($tenantId) {
+                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
+            });
+        }
+
+        $deleted = 0;
+        DB::transaction(function () use ($query, &$deleted) {
+            // Delete one by one so model events (and soft deletes, if used) still run
+            $query->get()->each(function (Activity $activity) use (&$deleted) {
+                $activity->delete();
+                $deleted++;
+            });
+        });
+
+        return response()->json(['deleted' => $deleted]);
+    }
 }
