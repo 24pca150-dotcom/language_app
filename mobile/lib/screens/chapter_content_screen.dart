@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../services/content_service.dart';
 import '../services/course_service.dart';
+import '../services/voice_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/celebration_dialog.dart';
 import 'activity_practice_screen.dart' show plainText;
@@ -135,6 +136,7 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
 
     if (_isSpeaking && _speakingText == text) {
       _speechRequestId++;
+      await VoiceService.stop();
       await _textToSpeech.stop();
       if (mounted) {
         setState(() {
@@ -153,6 +155,18 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
 
     try {
       await _textToSpeech.stop();
+
+      // ElevenLabs child voice first; falls through to the device voice when not available
+      final playing = await VoiceService.speak(speechText, onComplete: () {
+        if (mounted && requestId == _speechRequestId) {
+          setState(() {
+            _isSpeaking = false;
+            _speakingText = null;
+          });
+        }
+      });
+      if (playing || !mounted || requestId != _speechRequestId) return;
+
       final language = await _speechLanguage;
       if (!mounted || requestId != _speechRequestId) return;
       if (language == null) {
@@ -204,6 +218,7 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
   @override
   void dispose() {
     _speechRequestId++;
+    unawaited(VoiceService.stop());
     unawaited(_textToSpeech.stop());
     super.dispose();
   }

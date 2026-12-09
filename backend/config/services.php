@@ -34,6 +34,15 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
     ],
 
+    // ElevenLabs text-to-speech: the child voice of the web and mobile apps (TtsController).
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'voice_id' => env('ELEVENLABS_VOICE_ID', 'mSBBhhehKHhzCdUCrPVu'),
+        'model' => env('ELEVENLABS_MODEL', 'eleven_multilingual_v2'),
+        // 0.7 (slow) .. 1.2 (fast); slightly slow suits young learners
+        'speed' => (float) env('ELEVENLABS_SPEED', 0.85),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

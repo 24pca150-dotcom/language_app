@@ -318,6 +318,7 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
 
   stopSpeech() {
     clearTimeout(this.speechDebounceTimeout);
+    this.audioService.stopAll(); // also stops ElevenLabs audio
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
@@ -334,7 +335,7 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
     }
   }
 
-  speakText(text: string | null) {
+  speakText(text: string | null, deviceVoiceOnly = false) {
     if (!text) return;
 
     this.stopSpeech();
@@ -390,6 +391,22 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
     };
 
     this.speechStartTimeout = setTimeout(startTypewriterSafely, 800);
+
+    // ElevenLabs child voice first; if it is not available, read sentence by sentence with the device voice
+    if (!deviceVoiceOnly && cleanText.length <= 2500) {
+      this.isSpeaking.set(true);
+      this.audioService.speak(cleanText, {
+        lang: isTamil ? 'ta-IN' : 'en-US',
+        noDeviceFallback: true,
+        onStart: () => {
+          clearTimeout(this.speechStartTimeout);
+          startTypewriterSafely();
+        },
+        onEnd: () => this.isSpeaking.set(false),
+        onError: () => this.speakText(text, true)
+      });
+      return;
+    }
 
     const rawSentences = cleanText.split(/([.?!:;]+)/);
     const sentences: string[] = [];

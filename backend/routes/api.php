@@ -177,6 +177,9 @@ Route::middleware(['auth:sanctum', 'identify.tenant'])->group(function () {
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index']);
     Route::get('activities/{activity}', [App\Http\Controllers\ActivityController::class, 'show']);
 
+    // ElevenLabs child voice (audio is cached per sentence)
+    Route::post('tts', [App\Http\Controllers\TtsController::class, 'speak'])->middleware('throttle:120,1');
+
     Route::get('packages/{packageId}/levels', [PackageController::class, 'getLevels']);
 
     // Assessment submission

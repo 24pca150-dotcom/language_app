@@ -1,5 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Howl } from 'howler';
+import { firstValueFrom, timeout } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 /**
  * Small-child voice settings used for ALL text-to-speech in the web app.
@@ -46,6 +49,17 @@ export function applyChildVoice(utterance: SpeechSynthesisUtterance, lang: strin
   if (voice) utterance.voice = voice;
 }
 
+export interface SpeakOptions {
+  rate?: number;
+  pitch?: number;
+  lang?: string;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: () => void;
+  /** Call onError instead of using the device voice when ElevenLabs is not available. */
+  noDeviceFallback?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,6 +70,12 @@ export class AudioService {
 
   private voices: SpeechSynthesisVoice[] = [];
   private speechTimeout: any = null;
+
+  // ElevenLabs voice (via backend /api/tts). Falls back to the device voice on any failure.
+  private http = inject(HttpClient);
+  private ttsUrlCache = new Map<string, string>();
+  private ttsUnavailable = false; // set when the server says TTS is not configured
+  private speakSeq = 0;           // bumps on stop / new speech, so late replies are ignored
 
   constructor() {
     this.initVoices();
@@ -118,17 +138,72 @@ export class AudioService {
     this.speak(speechText);
   }
 
-  speak(text: string, options?: { rate?: number; pitch?: number; lang?: string; onEnd?: () => void; onError?: () => void }) {
-    if (typeof window === 'undefined' || !window.speechSynthesis) {
-      if (options?.onError) options.onError();
+  /**
+   * Speaks text in the ElevenLabs child voice (generated once per sentence on the server).
+   * If that is not available, uses the device's voice instead.
+   */
+  speak(text: string, options?: SpeakOptions) {
+    this.stopAll();
+
+    const cleanText = (text || '').trim();
+    if (!cleanText) {
+      options?.onEnd?.();
       return;
     }
 
-    this.stopAll();
+    const seq = this.speakSeq;
+    this.fetchTtsUrl(cleanText, options?.lang || 'en-US').then(url => {
+      if (seq !== this.speakSeq) return; // stopped or replaced meanwhile
+      const useDevice = () => options?.noDeviceFallback ? options.onError?.() : this.speakWithDevice(cleanText, options);
+      if (!url) {
+        useDevice();
+        return;
+      }
 
-    const cleanText = text.trim();
-    if (!cleanText) {
-      if (options?.onEnd) options.onEnd();
+      const audio = new Audio(url);
+      this.currentPlayingAudio = audio;
+      let fellBack = false;
+      const fallback = () => {
+        if (fellBack || seq !== this.speakSeq) return;
+        fellBack = true;
+        this.currentPlayingAudio = null;
+        useDevice();
+      };
+      audio.onplaying = () => options?.onStart?.();
+      audio.onended = () => {
+        if (this.currentPlayingAudio === audio) this.currentPlayingAudio = null;
+        options?.onEnd?.();
+      };
+      audio.onerror = fallback;
+      audio.play().catch(fallback);
+    });
+  }
+
+  /** Server URL of the ElevenLabs MP3 for this text, or null to use the device voice. */
+  private async fetchTtsUrl(text: string, lang: string): Promise<string | null> {
+    if (this.ttsUnavailable) return null;
+    const key = `${lang}|${text}`;
+    const cached = this.ttsUrlCache.get(key);
+    if (cached) return cached;
+
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ url: string }>(`${environment.apiUrl}/tts`, { text, lang }).pipe(timeout(15000))
+      );
+      if (!res?.url) return null;
+      this.ttsUrlCache.set(key, res.url);
+      return res.url;
+    } catch (err: any) {
+      // 503 = not configured / out of credits: stop asking for this session
+      if (err?.status === 503) this.ttsUnavailable = true;
+      return null;
+    }
+  }
+
+  /** Device (browser) voice, pitched up to sound like a child. */
+  private speakWithDevice(cleanText: string, options?: SpeakOptions) {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      options?.onError?.();
       return;
     }
 
@@ -141,6 +216,7 @@ export class AudioService {
         applyChildVoice(utterance, lang, Math.min(options?.rate ?? CHILD_VOICE.rate, CHILD_VOICE.rate));
         if (options?.pitch !== undefined) utterance.pitch = options.pitch;
 
+        utterance.onstart = () => options?.onStart?.();
         utterance.onend = () => {
           if (options?.onEnd) options.onEnd();
         };
@@ -211,6 +287,7 @@ export class AudioService {
   }
 
   stopAll() {
+    this.speakSeq++; // drop any ElevenLabs reply still on its way
     if (this.speechTimeout) {
       clearTimeout(this.speechTimeout);
       this.speechTimeout = null;

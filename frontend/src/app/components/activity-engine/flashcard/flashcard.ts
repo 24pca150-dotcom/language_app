@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { applyChildVoice } from '../../../services/audio.service';
+import { AudioService } from '../../../services/audio.service';
 
 export interface FlashcardData {
   id?: number;
@@ -39,12 +39,10 @@ export class FlashcardComponent implements OnChanges {
     event.stopPropagation(); // Avoid flipping card
     if (!this.activity || !this.activity.front) return;
 
-    // Use SpeechSynthesis
-    const utter = new SpeechSynthesisUtterance(this.activity.front);
-    applyChildVoice(utter, this.activity.langCode || 'en-US');
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
+    this.audioService.speak(this.activity.front, { lang: this.activity.langCode || 'en-US' });
   }
+
+  private audioService = inject(AudioService);
 
   logFeedback(studyAgain: boolean): void {
     this.studyLogged.set(true);

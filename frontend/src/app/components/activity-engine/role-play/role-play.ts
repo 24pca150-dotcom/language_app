@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { applyChildVoice } from '../../../services/audio.service';
+import { inject } from '@angular/core';
+import { AudioService } from '../../../services/audio.service';
 
 export interface DialogueLine {
   role: 'system' | 'student';
@@ -118,13 +119,14 @@ export class RolePlayComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
+  private audioService = inject(AudioService);
+
   speakSystemLine(text: string, callback: () => void): void {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    applyChildVoice(utter, 'en-US');
-    utter.onend = () => callback();
-    utter.onerror = () => callback(); // fallback in case of synthesis error
-    window.speechSynthesis.speak(utter);
+    this.audioService.speak(text, {
+      lang: 'en-US',
+      onEnd: () => callback(),
+      onError: () => callback() // keep the dialogue going even if speech fails
+    });
   }
 
   toggleRecording(): void {
@@ -199,7 +201,7 @@ export class RolePlayComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   reset(): void {
-    window.speechSynthesis.cancel();
+    this.audioService.stopAll();
     if (this.recognition) {
       try {
         this.recognition.stop();
@@ -210,7 +212,7 @@ export class RolePlayComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy(): void {
-    window.speechSynthesis.cancel();
+    this.audioService.stopAll();
     if (this.recognition) {
       this.recognition.onend = null;
       this.recognition.onerror = null;

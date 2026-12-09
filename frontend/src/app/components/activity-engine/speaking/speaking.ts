@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { applyChildVoice } from '../../../services/audio.service';
+import { AudioService } from '../../../services/audio.service';
 
 export interface SpeakingData {
   id?: number;
@@ -98,16 +98,15 @@ export class SpeakingComponent implements OnDestroy, OnChanges {
   playSample(): void {
     if (!this.activity?.targetText) return;
 
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(this.activity.targetText);
-    applyChildVoice(utter, 'en-US');
-
-    utter.onend = () => this.isPlaying.set(false);
-    utter.onerror = () => this.isPlaying.set(false);
-
     this.isPlaying.set(true);
-    window.speechSynthesis.speak(utter);
+    this.audioService.speak(this.activity.targetText, {
+      lang: 'en-US',
+      onEnd: () => this.isPlaying.set(false),
+      onError: () => this.isPlaying.set(false)
+    });
   }
+
+  private audioService = inject(AudioService);
 
   evaluateSpeech(spoken: string): void {
     if (!this.activity?.targetText) {
@@ -154,11 +153,11 @@ export class SpeakingComponent implements OnDestroy, OnChanges {
     this.isPlaying.set(false);
     this.matchScore.set(null);
     this.hasSubmitted.set(false);
-    window.speechSynthesis.cancel();
+    this.audioService.stopAll();
   }
 
   ngOnDestroy(): void {
-    window.speechSynthesis.cancel();
+    this.audioService.stopAll();
     if (this.recognition) {
       this.recognition.onend = null;
       this.recognition.onerror = null;

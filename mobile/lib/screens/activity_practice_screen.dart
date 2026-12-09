@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../services/game_service.dart';
+import '../services/voice_service.dart';
 import '../theme/app_theme.dart';
 
 // =============================================================================
@@ -637,6 +638,7 @@ class _ActivityPracticeScreenState extends State<ActivityPracticeScreen> {
   @override
   void dispose() {
     _tts.stop();
+    VoiceService.stop();
     if (_correctCount > 0) {
       GameService.recordActivity(
         'practice',
@@ -647,9 +649,11 @@ class _ActivityPracticeScreenState extends State<ActivityPracticeScreen> {
     super.dispose();
   }
 
-  void _speak(String text) {
+  // ElevenLabs child voice; the device voice when it is not available
+  Future<void> _speak(String text) async {
     _tts.stop();
-    _tts.speak(text);
+    final playing = await VoiceService.speak(text);
+    if (!playing && mounted) _tts.speak(text);
   }
 
   void _onAnswered(bool correct) {
@@ -663,6 +667,7 @@ class _ActivityPracticeScreenState extends State<ActivityPracticeScreen> {
 
   void _next() {
     _tts.stop();
+    VoiceService.stop();
     if (_index + 1 >= widget.items.length) {
       setState(() => _finished = true);
       return;
