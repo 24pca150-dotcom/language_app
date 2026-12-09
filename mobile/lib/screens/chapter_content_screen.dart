@@ -82,19 +82,45 @@ class _ChapterContentScreenState extends State<ChapterContentScreen> {
   }
 
   Future<String?> _configureSpeech() async {
-    // Small-child voice: higher pitch (1.0 normal, 2.0 max) and slower speed.
-    await _textToSpeech.setSpeechRate(0.38);
-    await _textToSpeech.setPitch(1.6);
+    // Indian English voice: natural pitch, slightly slow so learners can follow.
+    await _textToSpeech.setSpeechRate(0.32);
+    await _textToSpeech.setPitch(1.0);
     await _textToSpeech.setVolume(1.0);
     await _textToSpeech.awaitSpeakCompletion(false);
 
-    for (final language in ['en-US', 'en-GB', 'en']) {
+    for (final language in ['en-IN', 'en-US', 'en-GB', 'en']) {
       if (await _textToSpeech.isLanguageAvailable(language) == true) {
         final result = await _textToSpeech.setLanguage(language);
-        if (result == 1) return language;
+        if (result == 1) {
+          if (language == 'en-IN') await _useIndianVoice(_textToSpeech);
+          return language;
+        }
       }
     }
     return null;
+  }
+
+  /// Picks an en-IN voice on the device (female / network-quality first) when the engine lists them.
+  Future<void> _useIndianVoice(FlutterTts tts) async {
+    try {
+      final voices = await tts.getVoices;
+      if (voices is! List) return;
+      final indian = voices
+          .whereType<Map>()
+          .where((v) => '${v['locale']}'.toLowerCase().replaceAll('_', '-') == 'en-in')
+          .toList();
+      if (indian.isEmpty) return;
+      int score(Map v) {
+        final name = '${v['name']}'.toLowerCase();
+        var s = 0;
+        if (name.contains('network') || name.contains('neural')) s += 10;
+        if (name.contains('female') || name.contains('veena') || name.contains('heera')) s += 5;
+        return s;
+      }
+      indian.sort((a, b) => score(b).compareTo(score(a)));
+      final best = indian.first;
+      await tts.setVoice({'name': '${best['name']}', 'locale': '${best['locale']}'});
+    } catch (_) {}
   }
 
   Future<void> _loadContents() async {

@@ -2,7 +2,7 @@ import { Component, input, Output, EventEmitter, OnInit, OnDestroy, signal, effe
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
-import { AudioService, applyChildVoice } from '../../services/audio.service';
+import { AudioService, applyIndianVoice } from '../../services/audio.service';
 import { LearnerShellService } from '../../services/learner-shell.service';
 import { alignmentClass } from '../../editor-plugins/format-tools';
 
@@ -403,60 +403,11 @@ export class KidsLessonPlayer implements OnInit, OnDestroy {
 
     if (sentences.length === 0) return;
 
-    const getTamilVoiceScore = (name: string): number => {
-      let score = 0;
-      const lower = name.toLowerCase();
-      if (lower.includes('kid') || lower.includes('child') || lower.includes('junior') || lower.includes('girl') || lower.includes('young')) score += 150;
-      if (lower.includes('natural') || lower.includes('neural')) score += 100;
-      if (lower.includes('online')) score += 50;
-      if (lower.includes('google')) score += 40;
-      if (lower.includes('lekha')) score += 30;
-      if (lower.includes('heera')) score += 25;
-      if (lower.includes('female') || lower.includes('girl') || lower.includes('woman') || lower.includes('pallavi') || lower.includes('kalpana') || lower.includes('siri')) score += 20;
-      if (lower.includes('valluvar')) score += 15;
-      if (lower.includes('microsoft')) score += 10;
-      return score;
-    };
-
-    const getEnglishVoiceScore = (name: string): number => {
-      let score = 0;
-      const lower = name.toLowerCase();
-      if (lower.includes('kid') || lower.includes('child') || lower.includes('junior') || lower.includes('girl') || lower.includes('young')) score += 150;
-      if (lower.includes('natural') || lower.includes('neural')) score += 100;
-      if (lower.includes('online')) score += 50;
-      if (lower.includes('google')) score += 40;
-      if (lower.includes('female') || lower.includes('girl') || lower.includes('woman') || lower.includes('zira') || lower.includes('samantha') || lower.includes('aria') || lower.includes('jenny') || lower.includes('siri')) score += 30;
-      if (lower.includes('microsoft') || lower.includes('david')) score += 10;
-      return score;
-    };
-
     sentences.forEach((sentence, idx) => {
       const utterance = new SpeechSynthesisUtterance(sentence);
 
-      if (isTamil) {
-        utterance.lang = 'ta-IN';
-        const voices = window.speechSynthesis.getVoices();
-        const tamilVoices = voices.filter(v => v.lang.startsWith('ta') || v.name.toLowerCase().includes('tamil'));
-        if (tamilVoices.length > 0) {
-          const bestTamilVoice = tamilVoices.reduce((prev, curr) => {
-            return getTamilVoiceScore(curr.name) > getTamilVoiceScore(prev.name) ? curr : prev;
-          });
-          utterance.voice = bestTamilVoice;
-        }
-      } else {
-        utterance.lang = 'en-US';
-        const voices = window.speechSynthesis.getVoices();
-        const englishVoices = voices.filter(v => v.lang.startsWith('en'));
-        if (englishVoices.length > 0) {
-          const bestEnglishVoice = englishVoices.reduce((prev, curr) => {
-            return getEnglishVoiceScore(curr.name) > getEnglishVoiceScore(prev.name) ? curr : prev;
-          });
-          utterance.voice = bestEnglishVoice;
-        }
-      }
-
-      // Child voice: female voice pitched up, kept slow so learners can follow clearly
-      applyChildVoice(utterance, isTamil ? 'ta-IN' : 'en-US', isTamil ? 0.55 : 0.57);
+      // Indian voice (en-IN / ta-IN), natural pitch, a little slow so learners can follow clearly
+      applyIndianVoice(utterance, isTamil ? 'ta-IN' : 'en-IN', isTamil ? 0.6 : 0.65);
 
       this.activeUtterances.push(utterance);
 
