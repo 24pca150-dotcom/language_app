@@ -5,48 +5,66 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 /**
- * Small-child voice settings used for ALL text-to-speech in the web app.
- * Browsers have no real child voices, so we take a female voice and raise the
- * pitch (1.0 = normal, 2.0 = max) and lower the rate (1.0 = normal speed).
- * Change these two numbers to tune the voice everywhere.
+ * Indian-accent voice settings used for ALL text-to-speech in the web app.
+ * English is spoken with an Indian English (en-IN) voice, Tamil with a ta-IN voice,
+ * at natural pitch and a slightly slow, clear speed for learners.
+ * Change these numbers to tune the voice everywhere.
  */
-export const CHILD_VOICE = {
-  rate: 0.72,
-  pitch: 1.6,
+export const INDIAN_VOICE = {
+  rate: 0.7,
+  pitch: 1.0,
 };
 
-const MALE_VOICE_NAMES = ['david', 'mark', 'guy', 'george', 'james', 'ravi', 'daniel', 'fred', 'alex', 'tom', 'male'];
-const FEMALE_VOICE_NAMES = ['female', 'girl', 'woman', 'samantha', 'jenny', 'aria', 'zira', 'siri', 'ana', 'heera', 'valluvar', 'pallavi', 'karen', 'moira', 'tessa', 'victoria', 'susan', 'hazel'];
+/** Indian voices shipped by Edge/Windows (Neerja, Prabhat, Heera, Ravi, Pallavi, Valluvar),
+ *  macOS/iOS (Veena, Rishi, Lekha) and Google/Android. Female voices are preferred. */
+const INDIAN_FEMALE_VOICE_NAMES = ['neerja', 'heera', 'veena', 'pallavi', 'kalpana', 'lekha', 'swara', 'aarohi', 'ananya', 'female'];
+const INDIAN_MALE_VOICE_NAMES = ['prabhat', 'ravi', 'rishi', 'valluvar', 'hemant', 'madhur', 'male'];
 
-/** Picks the voice that sounds most like a child once pitched up: female, natural/neural first. */
-export function pickChildVoice(lang: string = 'en-US'): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
+/** Maps any English locale (en-US, en-GB, en) to Indian English; other languages keep their Indian locale. */
+export function toIndianLang(lang: string = 'en-IN'): string {
   const prefix = lang.split('-')[0].toLowerCase();
-  const matching = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(prefix));
+  return `${prefix}-IN`;
+}
+
+/** Picks the best Indian-accent voice for the language: en-IN / ta-IN, natural/neural and female first. */
+export function pickIndianVoice(lang: string = 'en-IN'): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
+  const target = toIndianLang(lang).toLowerCase();
+  const prefix = target.split('-')[0];
+  const voices = window.speechSynthesis.getVoices();
+  const isIndian = (v: SpeechSynthesisVoice) =>
+    v.lang.toLowerCase().replace('_', '-') === target || /india/i.test(v.name);
+
+  // Indian voices for this language first; any voice of the language only as a last resort.
+  let matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix) && isIndian(v));
+  if (matching.length === 0) matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
   if (matching.length === 0) return null;
 
   const score = (v: SpeechSynthesisVoice): number => {
     const name = v.name.toLowerCase();
     let s = 0;
+    if (isIndian(v)) s += 200;
     if (name.includes('natural') || name.includes('neural')) s += 100;
     if (name.includes('online')) s += 50;
-    if (name.includes('google')) s += 45;
-    if (FEMALE_VOICE_NAMES.some(n => name.includes(n))) s += 60;
-    if (MALE_VOICE_NAMES.some(n => name.includes(n))) s -= 80; // pitched-up male voices sound odd
-    if (v.lang.toLowerCase() === lang.toLowerCase()) s += 25;
+    if (name.includes('google')) s += 40;
+    if (INDIAN_FEMALE_VOICE_NAMES.some(n => name.includes(n))) s += 30;
+    if (INDIAN_MALE_VOICE_NAMES.some(n => name.includes(n))) s += 10;
     return s;
   };
 
   return matching.reduce((best, curr) => (score(curr) > score(best) ? curr : best), matching[0]);
 }
 
-/** Applies the child voice (voice, pitch, slow rate) to an utterance. */
-export function applyChildVoice(utterance: SpeechSynthesisUtterance, lang: string = 'en-US', rate: number = CHILD_VOICE.rate): void {
-  utterance.lang = lang;
+/** Applies the Indian voice (en-IN / ta-IN voice, natural pitch, clear rate) to an utterance. */
+export function applyIndianVoice(utterance: SpeechSynthesisUtterance, lang: string = 'en-IN', rate: number = INDIAN_VOICE.rate): void {
+  utterance.lang = toIndianLang(lang);
   utterance.rate = rate;
-  utterance.pitch = CHILD_VOICE.pitch;
-  const voice = pickChildVoice(lang);
-  if (voice) utterance.voice = voice;
+  utterance.pitch = INDIAN_VOICE.pitch;
+  const voice = pickIndianVoice(lang);
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
 }
 
 export interface SpeakOptions {
@@ -106,7 +124,7 @@ export class AudioService {
   }
 
   getBestVoice(langPrefix: string = 'en'): SpeechSynthesisVoice | null {
-    return pickChildVoice(langPrefix === 'en' ? 'en-US' : langPrefix);
+    return pickIndianVoice(langPrefix);
   }
 
   playSuccess(speechText: string = "Super!") {
@@ -211,9 +229,9 @@ export class AudioService {
     this.speechTimeout = setTimeout(() => {
       try {
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        const lang = options?.lang || 'en-US';
-        // Child voice everywhere; a caller may ask for slower, never faster.
-        applyChildVoice(utterance, lang, Math.min(options?.rate ?? CHILD_VOICE.rate, CHILD_VOICE.rate));
+        const lang = options?.lang || 'en-IN';
+        // Indian voice everywhere; a caller may ask for slower, never faster.
+        applyIndianVoice(utterance, lang, Math.min(options?.rate ?? INDIAN_VOICE.rate, INDIAN_VOICE.rate));
         if (options?.pitch !== undefined) utterance.pitch = options.pitch;
 
         utterance.onstart = () => options?.onStart?.();
@@ -251,7 +269,7 @@ export class AudioService {
         const spelledLetters = letters.join(', ');
         const speechText = `${clean}... ${spelledLetters}... ${clean}.`;
         this.speak(speechText, {
-          rate: CHILD_VOICE.rate * 0.92, // a little slower while spelling
+          rate: INDIAN_VOICE.rate * 0.92, // a little slower while spelling
           onEnd,
           onError
         });

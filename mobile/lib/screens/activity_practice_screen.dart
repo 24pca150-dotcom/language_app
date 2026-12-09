@@ -629,10 +629,37 @@ class _ActivityPracticeScreenState extends State<ActivityPracticeScreen> {
   @override
   void initState() {
     super.initState();
-    // Small-child voice: higher pitch (1.0 normal, 2.0 max) and slower speed.
-    _tts.setSpeechRate(0.36);
-    _tts.setPitch(1.6);
-    _tts.setLanguage('en-US');
+    // Indian English voice: natural pitch, slightly slow so learners can follow.
+    _tts.setSpeechRate(0.32);
+    _tts.setPitch(1.0);
+    _setupIndianVoice();
+  }
+
+  Future<void> _setupIndianVoice() async {
+    final hasIndian = await _tts.isLanguageAvailable('en-IN') == true;
+    await _tts.setLanguage(hasIndian ? 'en-IN' : 'en-US');
+    if (!hasIndian) return;
+    try {
+      final voices = await _tts.getVoices;
+      if (voices is! List) return;
+      final indian = voices
+          .whereType<Map>()
+          .where((v) => '${v['locale']}'.toLowerCase().replaceAll('_', '-') == 'en-in')
+          .toList();
+      if (indian.isEmpty) return;
+      // Prefer female / network-quality voices when the engine labels them.
+      indian.sort((a, b) => _voiceScore(b).compareTo(_voiceScore(a)));
+      final best = indian.first;
+      await _tts.setVoice({'name': '${best['name']}', 'locale': '${best['locale']}'});
+    } catch (_) {}
+  }
+
+  int _voiceScore(Map v) {
+    final name = '${v['name']}'.toLowerCase();
+    var s = 0;
+    if (name.contains('network') || name.contains('neural')) s += 10;
+    if (name.contains('female') || name.contains('veena') || name.contains('heera')) s += 5;
+    return s;
   }
 
   @override

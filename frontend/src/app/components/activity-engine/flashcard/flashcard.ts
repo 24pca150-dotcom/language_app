@@ -1,6 +1,10 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+<<<<<<< HEAD
 import { AudioService } from '../../../services/audio.service';
+=======
+import { applyIndianVoice } from '../../../services/audio.service';
+>>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
 
 export interface FlashcardData {
   id?: number;
@@ -39,7 +43,15 @@ export class FlashcardComponent implements OnChanges {
     event.stopPropagation(); // Avoid flipping card
     if (!this.activity || !this.activity.front) return;
 
+<<<<<<< HEAD
     this.audioService.speak(this.activity.front, { lang: this.activity.langCode || 'en-US' });
+=======
+    // Use SpeechSynthesis
+    const utter = new SpeechSynthesisUtterance(this.activity.front);
+    applyIndianVoice(utter, this.activity.langCode || 'en-IN');
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+>>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
   }
 
   private audioService = inject(AudioService);
