@@ -15,13 +15,8 @@
       <span class="fw-bold text-white ms-1">{{ currentWaveIndex() + 1 }}/{{ totalWaves() }}</span>
     </div>
 
-    <!-- Lives & Sound -->
+    <!-- Sound -->
     <div class="hud-item d-flex align-items-center gap-2">
-      <div class="lives-container d-flex gap-1">
-        @for (heart of [1, 2, 3, 4, 5]; track heart) {
-          <i class="bi bi-heart-fill heart-icon" [class.lost]="heart > lives()"></i>
-        }
-      </div>
       <button type="button" class="btn btn-sm btn-dark text-white rounded-circle p-1 ms-1 sound-btn"
               (click)="toggleSound()" [title]="soundEnabled() ? 'Mute' : 'Unmute'">
         <i class="bi" [class.bi-volume-up-fill]="soundEnabled()" [class.bi-volume-mute-fill]="!soundEnabled()"></i>
@@ -67,7 +62,7 @@
           <i class="bi bi-trophy-fill fs-1"></i>
         </div>
         <h4 class="fw-bold text-white mb-1">🌤️ Skies Cleared!</h4>
-        <p class="text-light opacity-75 small mb-2" style="font-size: 0.78rem;">You navigated every word gate safely!</p>
+        <p class="text-light opacity-75 small mb-2" style="font-size: 0.78rem;">You flew through all the word clouds!</p>
 
         <div class="stats-panel bg-dark bg-opacity-50 border border-secondary rounded-3 p-2 mb-3 mx-auto" style="max-width: 240px; font-size: 0.8rem;">
           <div class="d-flex justify-content-between mb-1">
@@ -83,33 +78,6 @@
         <button type="button" class="btn btn-warning fw-bold px-4 py-1.5 rounded-pill shadow"
                 (click)="restartGame(); $event.stopPropagation()">
           <i class="bi bi-arrow-repeat me-1"></i> Fly Again
-        </button>
-      </div>
-    }
-
-    <!-- Overlay: Game Over -->
-    @if (gameState() === 'gameover') {
-      <div class="overlay-card text-center animate__animated animate__shakeX">
-        <div class="overlay-icon text-danger mb-1">
-          <i class="bi bi-cloud-lightning-rain fs-1"></i>
-        </div>
-        <h4 class="fw-bold text-white mb-1">Flight Lost!</h4>
-        <p class="text-light opacity-75 small mb-2" style="font-size: 0.78rem;">You ran out of flight shields.</p>
-
-        <div class="stats-panel bg-dark bg-opacity-50 border border-secondary rounded-3 p-2 mb-3 mx-auto" style="max-width: 240px; font-size: 0.8rem;">
-          <div class="d-flex justify-content-between mb-1">
-            <span class="text-muted">Score Achieved:</span>
-            <span class="fw-bold text-warning">{{ score() }}</span>
-          </div>
-          <div class="d-flex justify-content-between">
-            <span class="text-muted">Gates Passed:</span>
-            <span class="fw-bold text-light">{{ correctHits }}/{{ totalWaves() }}</span>
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-danger fw-bold px-4 py-1.5 rounded-pill shadow"
-                (click)="restartGame(); $event.stopPropagation()">
-          <i class="bi bi-arrow-clockwise me-1"></i> Try Again
         </button>
       </div>
     }

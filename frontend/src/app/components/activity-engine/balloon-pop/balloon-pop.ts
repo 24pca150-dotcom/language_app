@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef, HostListener, signal } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 
 export interface BalloonPopData {
@@ -280,7 +281,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
       // Book the next frame first, so an error in one frame can never freeze the game
       this.animFrameId = requestAnimationFrame(loop);
-      this.update(dt);
+      this.update(dt * GAME_PACE);
       this.render();
     };
     this.animFrameId = requestAnimationFrame(loop);
@@ -475,12 +476,12 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
       // Text inside balloon
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px "Times New Roman", Times, serif';
+      ctx.font = 'bold 18px "Times New Roman", Times, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = 4;
-      ctx.fillText(b.text, 0, 0);
+      ctx.fillText(b.text, 0, 0, 72);
 
       ctx.restore();
     });

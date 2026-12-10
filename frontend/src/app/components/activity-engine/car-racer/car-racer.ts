@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef, HostListener, signal, computed } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 
 export interface CarRacerOption {
@@ -366,7 +367,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
 
       // Book the next frame first, so an error in one frame can never freeze the game
       this.animFrameId = requestAnimationFrame(loop);
-      this.update(dt);
+      this.update(dt * GAME_PACE);
       this.render();
     };
     this.animFrameId = requestAnimationFrame(loop);
@@ -902,10 +903,10 @@ export class CarRacerComponent implements OnInit, OnDestroy {
 
   private drawAnswerPlate(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, isCorrect: boolean) {
     ctx.save();
-    ctx.font = 'bold 13px "Times New Roman", Times, serif';
+    ctx.font = 'bold 17px "Times New Roman", Times, serif';
     const textMetrics = ctx.measureText(text);
     const boxW = Math.min(116, Math.max(74, textMetrics.width + 16));
-    const boxH = 28;
+    const boxH = 32;
 
     // Glowing background box
     ctx.fillStyle = isCorrect ? 'rgba(16, 185, 129, 0.95)' : 'rgba(30, 41, 59, 0.92)';
@@ -924,7 +925,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowBlur = 0;
-    ctx.fillText(text, x, y);
+    ctx.fillText(text, x, y, 108);
 
     ctx.restore();
   }

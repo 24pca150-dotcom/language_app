@@ -1,3 +1,4 @@
+import { GAME_PACE } from './game-data';
 import { Directive, Input, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef, HostListener, signal } from '@angular/core';
 
 /**
@@ -316,7 +317,7 @@ export abstract class RoundsGameBase implements OnInit, OnDestroy {
       this.animFrameId = requestAnimationFrame(loop);
       this.time += dt;
       this.updateParticles(dt);
-      this.updateGame(dt);
+      this.updateGame(dt * GAME_PACE);
       this.renderFrame();
     };
     this.animFrameId = requestAnimationFrame(loop);

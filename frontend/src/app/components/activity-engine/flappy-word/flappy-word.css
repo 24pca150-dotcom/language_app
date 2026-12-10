@@ -53,19 +53,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.heart-icon {
-  color: #ef4444;
-  font-size: 0.95rem;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.6));
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
-.heart-icon.lost {
-  color: #475569;
-  filter: none;
-  opacity: 0.4;
-  transform: scale(0.85);
-}
 
 .sound-btn {
   width: 24px;
@@ -96,7 +84,8 @@
 }
 
 .flight-text {
-  font-size: 0.88rem;
+  font-size: 1.4rem;
+  line-height: 1.25;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -180,6 +169,6 @@
     border-radius: 0.75rem;
   }
   .flight-text {
-    font-size: 0.82rem;
+    font-size: 1.2rem;
   }
 }

@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef, HostListener, signal } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 
 export interface FlappyGateOption {
@@ -56,9 +57,8 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
   @ViewChild('flappyCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
   // Game Signals
-  gameState = signal<'start' | 'playing' | 'gameover' | 'victory'>('start');
+  gameState = signal<'start' | 'playing' | 'victory'>('start');
   score = signal<number>(0);
-  lives = signal<number>(5);
   currentWaveIndex = signal<number>(0);
   totalWaves = signal<number>(1);
   currentPrompt = signal<string>('Fly through the correct word cloud!');
@@ -245,7 +245,6 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     this.initAudio();
     this.gameState.set('playing');
     this.score.set(0);
-    this.lives.set(5);
     this.currentWaveIndex.set(0);
     this.correctHits = 0;
     this.wrongHits = 0;
@@ -308,7 +307,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
       // Book the next frame first, so an error in one frame can never freeze the game
       this.animFrameId = requestAnimationFrame(loop);
-      this.update(dt);
+      this.update(dt * GAME_PACE * 0.85); // flying needs a little more time
       this.render();
     };
     this.animFrameId = requestAnimationFrame(loop);
@@ -350,10 +349,9 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
       this.birdY = 24;
       this.birdVy = 0;
     } else if (this.birdY > canvas.height - 40) {
-      // Hit ground
+      // Rests on the ground until the next flap
       this.birdY = canvas.height - 40;
-      this.handleCrash();
-      return;
+      this.birdVy = 0;
     }
 
     // Move bg clouds
@@ -388,8 +386,8 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
           this.playSynthSound('correct');
           this.addExplosionParticles(this.birdX, this.birdY, '#10b981', 20);
         } else {
-          // WRONG GATE!
-          this.handleCrash();
+          // WRONG GATE! No lives are lost, it just moves on to the next question
+          this.handleWrongGate();
           return;
         }
       }
@@ -401,21 +399,15 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handleCrash() {
+  private handleWrongGate() {
     this.wrongHits++;
-    this.lives.update(l => Math.max(0, l - 1));
     this.playSynthSound('crash');
     this.addExplosionParticles(this.birdX, this.birdY, '#ef4444', 30);
-
-    if (this.lives() <= 0) {
-      this.triggerGameOver();
-      return;
-    }
 
     // Reset position and jump to next gate
     this.birdY = 280;
     this.birdVy = 0;
-    this.crashTimer = 0.8;
+    this.crashTimer = 0.4;
   }
 
   private triggerVictory() {
@@ -423,21 +415,14 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     this.gameState.set('victory');
     this.stopLoop();
     this.playSynthSound('win');
-    this.emitResult(true);
+    this.emitResult();
   }
 
-  private triggerGameOver() {
-    if (this.gameState() !== 'playing') return;
-    this.gameState.set('gameover');
-    this.stopLoop();
-    this.emitResult(false);
-  }
-
-  private emitResult(won: boolean) {
+  private emitResult() {
     const total = this.wavesData.length;
     const accuracy = total > 0 ? Math.round((this.correctHits / total) * 100) : 0;
     this.answered.emit({
-      isCorrect: won && this.correctHits >= Math.ceil(total * 0.6),
+      isCorrect: this.correctHits >= Math.ceil(total * 0.6),
       score: this.score(),
       total: total,
       accuracy: accuracy
@@ -551,10 +536,10 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
     // Option text
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 16px "Times New Roman", Times, serif';
+    ctx.font = 'bold 21px "Times New Roman", Times, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 0, 0);
+    ctx.fillText(text, 0, 0, 128);
 
     ctx.restore();
   }

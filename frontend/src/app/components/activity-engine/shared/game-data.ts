@@ -3,6 +3,9 @@
  * comes from the Activity Builder (or the GamesSeeder on the server).
  */
 
+/** How fast every game runs: 1 is the original speed, smaller is slower. */
+export const GAME_PACE = 0.6;
+
 /** Fields of data_json that belong to each game type. */
 export const GAME_FIELDS: Record<string, string[]> = {
   car_racer: ['speed', 'rounds'],

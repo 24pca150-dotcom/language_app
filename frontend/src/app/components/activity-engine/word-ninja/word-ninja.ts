@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ViewChild, ElementRef, signal } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 
 export interface WordNinjaData {
@@ -556,7 +557,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
 
       // Book the next frame first, so an error in one frame can never freeze the game
       this.animFrameId = requestAnimationFrame(loop);
-      this.update(dt);
+      this.update(dt * GAME_PACE);
       this.render();
     };
     this.animFrameId = requestAnimationFrame(loop);
@@ -1345,10 +1346,10 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
     isBomb: boolean,
     isCorrect: boolean
   ) {
-    ctx.font = 'bold 13.5px "Times New Roman", Times, serif';
+    ctx.font = 'bold 17px "Times New Roman", Times, serif';
     const textWidth = ctx.measureText(text).width;
     const bannerW = Math.max(76, textWidth + 24);
-    const bannerH = 26;
+    const bannerH = 32;
 
     // Plaque background gradient
     const bannerGrad = ctx.createLinearGradient(0, -bannerH / 2, 0, bannerH / 2);

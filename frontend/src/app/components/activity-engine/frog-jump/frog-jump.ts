@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 import { RoundsGameBase, RoundsGameConfig, GameRound, GameOption } from '../shared/rounds-game-base';
 
@@ -146,7 +147,7 @@ export class FrogJumpComponent extends RoundsGameBase {
     }
 
     if (this.frog.state === 'jumping' && this.jumpPad) {
-      this.jumpT = Math.min(1, this.jumpT + dt / 0.55);
+      this.jumpT = Math.min(1, this.jumpT + dt / (0.55 * GAME_PACE));
       const tx = this.padX(this.jumpPad);
       const ty = this.jumpPad.y - 6;
       const t = this.jumpT;

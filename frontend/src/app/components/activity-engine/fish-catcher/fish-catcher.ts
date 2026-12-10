@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { GAME_PACE } from '../shared/game-data';
 import { CommonModule } from '@angular/common';
 import { RoundsGameBase, RoundsGameConfig, GameRound, GameOption } from '../shared/rounds-game-base';
 
@@ -166,14 +167,14 @@ export class FishCatcherComponent extends RoundsGameBase {
     // Boat follows the target while the hook is up
     if (this.hook === 'idle') {
       const diff = this.targetX - this.boatX;
-      const step = 380 * dt;
+      const step = (380 / GAME_PACE) * dt;
       this.boatX = Math.abs(diff) <= step ? this.targetX : this.boatX + Math.sign(diff) * step;
       if (this.castQueued && Math.abs(this.targetX - this.boatX) < 1) this.cast();
     }
 
     // Hook
     if (this.hook === 'down') {
-      this.hookY += 440 * dt;
+      this.hookY += (440 / GAME_PACE) * dt;
       for (const f of this.fishes) {
         if (f.caught || f.gone) continue;
         if (Math.abs(this.boatX - f.x) < f.w / 2 - 6 && Math.abs(this.hookY - f.y) < 20) {
@@ -191,7 +192,7 @@ export class FishCatcherComponent extends RoundsGameBase {
         this.hook = 'up';
       }
     } else if (this.hook === 'up') {
-      this.hookY -= 500 * dt;
+      this.hookY -= (500 / GAME_PACE) * dt;
       if (this.caughtFish) {
         this.caughtFish.x = this.boatX;
         this.caughtFish.y = this.hookY + 26;
