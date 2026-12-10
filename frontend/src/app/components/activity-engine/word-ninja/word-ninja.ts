@@ -164,7 +164,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
   // Words bank
   private correctBank: string[] = [];
   private wrongBank: string[] = [];
-  private targetSlicesNeeded: number = 10;
+  targetSlicesNeeded: number = 10;
   slicedCorrectCount: number = 0;
   slicedWrongCount: number = 0;
 
@@ -175,6 +175,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopLoop();
+    this.gameState.set('start'); // late timers must not end a game that is gone
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
@@ -370,11 +371,11 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
   private getCanvasPoint(e: PointerEvent): { x: number; y: number } {
     const canvas = this.canvasRef.nativeElement;
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    // The canvas keeps its aspect ratio inside the box (object-fit: contain)
+    const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
     return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
+      x: (e.clientX - rect.left - (rect.width - canvas.width * scale) / 2) / scale,
+      y: (e.clientY - rect.top - (rect.height - canvas.height * scale) / 2) / scale
     };
   }
 
@@ -562,12 +563,10 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
       this.lastTime = timestamp;
 
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.update(dt);
       this.render();
-
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }
@@ -706,6 +705,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
   }
 
   private triggerVictory() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('victory');
     this.stopLoop();
     this.playSynthSound('win');
@@ -713,6 +713,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
   }
 
   private triggerGameOver() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('gameover');
     this.stopLoop();
     this.emitResult(false);
@@ -1640,7 +1641,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
     // Cream center
     ctx.fillStyle = '#fef9c3';
     ctx.beginPath();
-    ctx.ellipse(0, 0, isLeft ? -r * 0.22 : r * 0.22, r * 0.35, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, r * 0.22, r * 0.35, 0, startAng, endAng);
     ctx.fill();
 
     // Ring of black seeds

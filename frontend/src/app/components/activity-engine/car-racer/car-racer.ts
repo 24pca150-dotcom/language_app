@@ -113,6 +113,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopGameLoop();
+    this.gameState.set('start'); // late timers must not end a game that is gone
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
@@ -334,6 +335,7 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     this.correctHits = 0;
     this.wrongHits = 0;
     this.currentSpeed = this.baseSpeed;
+    this.nitroActive = false;
     this.targetLane = 1;
     this.currentLane = 1;
     this.playerCarX = this.getLaneCenterX(1);
@@ -393,12 +395,10 @@ export class CarRacerComponent implements OnInit, OnDestroy {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
       this.lastTime = timestamp;
 
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.update(dt);
       this.render();
-
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }
@@ -466,11 +466,8 @@ export class CarRacerComponent implements OnInit, OnDestroy {
 
       // Collision Check: Player Y is around 570
       const collisionY = this.playerCarY - 10;
-      if (this.waveY >= collisionY && this.waveY <= collisionY + 45) {
+      if (this.waveY >= collisionY) { // no upper bound: a slow frame can step past a narrow window
         this.checkCollision();
-      } else if (this.waveY > this.canvasRef.nativeElement.height + 60) {
-        // Missed wave without collision -> treat as miss
-        this.handleMissedWave();
       }
     }
   }
@@ -534,33 +531,15 @@ export class CarRacerComponent implements OnInit, OnDestroy {
     }, 1100);
   }
 
-  private handleMissedWave() {
-    this.waveActive = false;
-    this.wrongHits++;
-    this.streak.set(0);
-    this.lives.update(l => Math.max(0, l - 1));
-    this.playSynthSound('wrong');
-    this.addFloatingText('MISSED! ⏱️', this.playerCarX, this.playerCarY - 30, '#f97316');
-
-    if (this.lives() <= 0) {
-      this.triggerGameOver();
-      return;
-    }
-
-    setTimeout(() => {
-      if (this.gameState() === 'playing') {
-        this.spawnWave(this.currentRoundIndex() + 1);
-      }
-    }, 1000);
-  }
-
   private triggerGameOver() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('gameover');
     this.stopGameLoop();
     this.emitResult(false);
   }
 
   private triggerVictory() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('victory');
     this.stopGameLoop();
     this.playSynthSound('win');

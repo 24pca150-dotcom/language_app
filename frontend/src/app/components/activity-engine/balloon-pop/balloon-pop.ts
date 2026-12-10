@@ -95,6 +95,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopLoop();
+    this.gameState.set('start'); // late timers must not end a game that is gone
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
@@ -234,10 +235,10 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
     if (this.gameState() !== 'playing') return;
     const canvas = this.canvasRef.nativeElement;
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const clickX = (e.clientX - rect.left) * scaleX;
-    const clickY = (e.clientY - rect.top) * scaleY;
+    // The canvas keeps its aspect ratio inside the box (object-fit: contain)
+    const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+    const clickX = (e.clientX - rect.left - (rect.width - canvas.width * scale) / 2) / scale;
+    const clickY = (e.clientY - rect.top - (rect.height - canvas.height * scale) / 2) / scale;
 
     // Check hit balloon (check from top to bottom)
     for (let i = this.balloons.length - 1; i >= 0; i--) {
@@ -286,12 +287,10 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
       this.lastTime = timestamp;
 
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.update(dt);
       this.render();
-
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }
@@ -395,6 +394,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
   }
 
   private triggerVictory() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('victory');
     this.stopLoop();
     this.playSynthSound('win');
@@ -402,6 +402,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
   }
 
   private triggerGameOver() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('gameover');
     this.stopLoop();
     this.emitResult(false);

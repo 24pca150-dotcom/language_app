@@ -85,6 +85,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
   gateX: number = 520;
   gateSpeed: number = 180;
   gatePassed: boolean = false;
+  private crashTimer: number = 0; // seconds of recovery left after a crash
   correctHits: number = 0;
   wrongHits: number = 0;
 
@@ -99,6 +100,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopLoop();
+    this.gameState.set('start'); // late timers must not end a game that is gone
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
@@ -297,6 +299,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
   }
 
   flap() {
+    if (this.crashTimer > 0) return;
     this.birdVy = this.flapStrength;
     this.playSynthSound('flap');
     this.addFeatherParticles();
@@ -311,6 +314,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     this.currentPrompt.set(this.wavesData[waveIdx].question);
     this.gateX = this.canvasRef.nativeElement.width + 60;
     this.gatePassed = false;
+    this.crashTimer = 0;
   }
 
   private startLoop() {
@@ -320,12 +324,10 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
       this.lastTime = timestamp;
 
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.update(dt);
       this.render();
-
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }
@@ -339,6 +341,22 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
 
   private update(dt: number) {
     const canvas = this.canvasRef.nativeElement;
+
+    // Update Particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    // Recovering from a crash: hold the bird and the gate, then go to the next question once
+    if (this.crashTimer > 0) {
+      this.crashTimer -= dt;
+      if (this.crashTimer <= 0) this.spawnGate(this.currentWaveIndex() + 1);
+      return;
+    }
 
     // Bird physics
     this.birdVy += this.gravity * dt;
@@ -399,15 +417,6 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     if (this.gateX < -100) {
       this.spawnGate(this.currentWaveIndex() + 1);
     }
-
-    // Update Particles
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= dt;
-      if (p.life <= 0) this.particles.splice(i, 1);
-    }
   }
 
   private handleCrash() {
@@ -424,14 +433,11 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
     // Reset position and jump to next gate
     this.birdY = 280;
     this.birdVy = 0;
-    setTimeout(() => {
-      if (this.gameState() === 'playing') {
-        this.spawnGate(this.currentWaveIndex() + 1);
-      }
-    }, 800);
+    this.crashTimer = 0.8;
   }
 
   private triggerVictory() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('victory');
     this.stopLoop();
     this.playSynthSound('win');
@@ -439,6 +445,7 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
   }
 
   private triggerGameOver() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('gameover');
     this.stopLoop();
     this.emitResult(false);

@@ -116,6 +116,7 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopLoop();
+    this.gameState.set('start'); // late timers must not end a game that is gone
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
@@ -254,6 +255,8 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
     this.bullets = [];
     this.aliens = [];
     this.particles = [];
+    this.movingLeft = false;
+    this.movingRight = false;
     this.playerX = this.canvasRef.nativeElement.width / 2;
     this.playerY = this.canvasRef.nativeElement.height - 55;
     this.spawnChallenge(0);
@@ -320,7 +323,7 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
     // Combine target and distractors
     const all = [
       { text: ch.targetWord, isCorrect: true },
-      ...ch.distractors.map(d => ({ text: d, isCorrect: false }))
+      ...(ch.distractors || []).map(d => ({ text: d, isCorrect: false }))
     ];
     // Shuffle positions
     all.sort(() => Math.random() - 0.5);
@@ -350,12 +353,10 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
       const dt = Math.min((timestamp - this.lastTime) / 1000, 0.1);
       this.lastTime = timestamp;
 
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.update(dt);
       this.render();
-
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }
@@ -401,7 +402,8 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
       a.x += a.vx * dt;
 
       // Bounce horizontal walls
-      if (a.x < a.radius || a.x > canvas.width - a.radius) a.vx = -a.vx;
+      if (a.x < a.radius) a.vx = Math.abs(a.vx);
+      else if (a.x > canvas.width - a.radius) a.vx = -Math.abs(a.vx);
 
       // Check bullet hit
       for (let j = this.bullets.length - 1; j >= 0; j--) {
@@ -469,6 +471,7 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
   }
 
   private triggerVictory() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('victory');
     this.stopLoop();
     this.playSynthSound('win');
@@ -476,6 +479,7 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
   }
 
   private triggerGameOver() {
+    if (this.gameState() !== 'playing') return;
     this.gameState.set('gameover');
     this.stopLoop();
     this.emitResult(false);

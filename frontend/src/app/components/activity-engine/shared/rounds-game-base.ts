@@ -313,13 +313,12 @@ export abstract class RoundsGameBase implements OnInit, OnDestroy {
     const loop = (ts: number) => {
       const dt = Math.min((ts - this.lastTime) / 1000, 0.1);
       this.lastTime = ts;
+      // Book the next frame first, so an error in one frame can never freeze the game
+      this.animFrameId = requestAnimationFrame(loop);
       this.time += dt;
       this.updateParticles(dt);
       this.updateGame(dt);
       this.renderFrame();
-      if (this.gameState() === 'playing') {
-        this.animFrameId = requestAnimationFrame(loop);
-      }
     };
     this.animFrameId = requestAnimationFrame(loop);
   }

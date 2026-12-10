@@ -670,7 +670,8 @@ export class UserActivity implements OnInit, OnDestroy {
   }
 
   onActivityAnswered(event: any): void {
-    const isCorrect = event && (event.isCorrect || event.score > 0);
+    // A lost game can still carry points, so the score only counts when isCorrect is absent
+    const isCorrect = !!(event?.isCorrect ?? (event?.score > 0));
     this.isAnswered.set(true);
 
     if (isCorrect) {

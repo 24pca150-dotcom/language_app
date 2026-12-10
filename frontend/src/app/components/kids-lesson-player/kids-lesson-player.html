@@ -214,7 +214,7 @@
 
         @if (step.type === 'activity') {
           <div class="lx-card lp-card lp-activity">
-            @if (activityRenderKey()) {
+            @for (key of (activityRenderKey() ? [activityRenderKey()] : []); track key) {
               <app-activity-renderer [activity]="step.data.data" [showFeedback]="true"
                 (answered)="onActivityAnswered($event)" class="w-100"></app-activity-renderer>
             }

@@ -17,7 +17,7 @@
     <!-- Slices Progress -->
     <div class="hud-item slices-tracker">
       <span class="text-white-50 small text-uppercase fw-bold">Slices</span>
-      <span class="fw-bold text-white ms-1">{{ slicedCorrectCount }}/10</span>
+      <span class="fw-bold text-white ms-1">{{ slicedCorrectCount }}/{{ targetSlicesNeeded }}</span>
     </div>
 
     <!-- Lives & Sound -->
@@ -117,7 +117,7 @@
           </div>
           <div class="d-flex justify-content-between">
             <span class="text-muted">Correct Slices:</span>
-            <span class="fw-bold text-light">{{ slicedCorrectCount }}/10</span>
+            <span class="fw-bold text-light">{{ slicedCorrectCount }}/{{ targetSlicesNeeded }}</span>
           </div>
         </div>
 

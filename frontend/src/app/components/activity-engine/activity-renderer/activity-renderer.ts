@@ -414,6 +414,7 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
     this.answered.emit({
       questionId: this.activity?.id,
       type: 'flashcard',
+      isCorrect: !!event?.correct,
       ...event
     });
   }

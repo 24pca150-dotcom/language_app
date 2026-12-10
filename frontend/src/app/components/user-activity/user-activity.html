@@ -268,7 +268,8 @@
 
           <!-- Game / activity renderer (unchanged) -->
           <div class="activity-render-wrapper">
-            @if (activityRenderKey()) {
+            <!-- track: a new key rebuilds the game, so Next never shows the previous game -->
+            @for (key of [activityRenderKey()]; track key) {
               <app-activity-renderer
                 class="w-100"
                 [activity]="act.data"
