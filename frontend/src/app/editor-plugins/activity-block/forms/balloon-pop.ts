@@ -4,14 +4,11 @@ export function renderBalloonPopForm(
   renderExplanationInput: (parent: HTMLDivElement, data: any) => void
 ): void {
   // Ensure data structure
-  if (!data.question) {
-    data.question = 'Pop all Nature Words!';
-  }
   if (!data.correctWords || !Array.isArray(data.correctWords)) {
-    data.correctWords = ['Sun', 'Moon', 'Sky', 'Star', 'Cloud', 'Rain', 'Breeze'];
+    data.correctWords = [];
   }
   if (!data.wrongWords || !Array.isArray(data.wrongWords)) {
-    data.wrongWords = ['Car', 'Table', 'Phone', 'Book', 'Shoe', 'Chair'];
+    data.wrongWords = [];
   }
   if (!data.speed) {
     data.speed = 'normal';
@@ -34,7 +31,7 @@ export function renderBalloonPopForm(
   promptGroup.innerHTML = `
     <label class="activity-editor-label" style="display: block; font-weight: 600; margin-bottom: 0.4rem; color: #334155;">Pop Mission Prompt</label>
     <input type="text" class="balloon-prompt-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.95rem;"
-           placeholder="e.g. Pop all Nature Words! / Pop Sight Words" value="${data.question || ''}">
+           placeholder="Type your question" value="${data.question || ''}">
   `;
   const promptInput = promptGroup.querySelector('.balloon-prompt-input') as HTMLInputElement;
   promptInput.addEventListener('input', (e: any) => {
@@ -52,7 +49,7 @@ export function renderBalloonPopForm(
       Target Words to Pop (Comma-separated)
     </label>
     <textarea class="balloon-correct-input" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.9rem;"
-              placeholder="e.g. Sun, Moon, Sky, Star, Cloud, Rain">${data.correctWords.join(', ')}</textarea>
+              placeholder="Correct words, separated by commas">${data.correctWords.join(', ')}</textarea>
   `;
   const correctInput = correctGroup.querySelector('.balloon-correct-input') as HTMLTextAreaElement;
   correctInput.addEventListener('input', (e: any) => {
@@ -70,7 +67,7 @@ export function renderBalloonPopForm(
       Wrong Distractors (Comma-separated)
     </label>
     <textarea class="balloon-wrong-input" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.9rem;"
-              placeholder="e.g. Car, Table, Phone, Book, Shoe">${data.wrongWords.join(', ')}</textarea>
+              placeholder="Wrong words, separated by commas">${data.wrongWords.join(', ')}</textarea>
   `;
   const wrongInput = wrongGroup.querySelector('.balloon-wrong-input') as HTMLTextAreaElement;
   wrongInput.addEventListener('input', (e: any) => {

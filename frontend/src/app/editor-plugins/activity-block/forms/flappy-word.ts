@@ -6,9 +6,9 @@ export function renderFlappyWordForm(
   if (!data.waves || !Array.isArray(data.waves) || data.waves.length === 0) {
     data.waves = [
       {
-        question: "Fly to the Past Tense of 'Sing':",
-        topOption: { text: 'Sang', isCorrect: true },
-        bottomOption: { text: 'Singed', isCorrect: false }
+        question: '',
+        topOption: { text: '', isCorrect: true },
+        bottomOption: { text: '', isCorrect: false }
       }
     ];
   }
@@ -96,7 +96,7 @@ export function renderFlappyWordForm(
         <div style="margin-bottom: 0.75rem;">
           <label style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: block; margin-bottom: 0.25rem;">Question / Clue</label>
           <input type="text" class="wave-question-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.45rem 0.65rem; font-size: 0.9rem;"
-                 placeholder="e.g. Fly to the Past Tense of 'Sing':" value="${wave.question || ''}">
+                 placeholder="Type your question" value="${wave.question || ''}">
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">

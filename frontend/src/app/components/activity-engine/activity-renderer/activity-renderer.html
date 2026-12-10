@@ -1,5 +1,11 @@
     @if (normalizedActivity(); as data) {
       <div class="activity-renderer-container">
+        @if (data.emptyGame) {
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-controller fs-1 d-block mb-2"></i>
+            No questions have been added to this game yet.
+          </div>
+        } @else {
         @switch (data.type) {
           @case ('mcq') {
             <app-activity-mcq 
@@ -156,6 +162,7 @@
               (answered)="onRoundsGameAnswered('whack_word', $event)">
             </app-activity-whack-word>
           }
+        }
         }
       </div>
     }

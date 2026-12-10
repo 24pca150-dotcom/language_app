@@ -203,24 +203,6 @@ export class FlappyWordComponent implements OnInit, OnDestroy {
         topOption: { text: act.options[0].text || '', isCorrect: !!act.options[0].isCorrect },
         bottomOption: { text: act.options[1].text || '', isCorrect: !!act.options[1].isCorrect }
       }];
-    } else {
-      this.wavesData = [
-        {
-          question: "Fly to the Past Tense of 'Sing':",
-          topOption: { text: 'Sang', isCorrect: true },
-          bottomOption: { text: 'Singed', isCorrect: false }
-        },
-        {
-          question: "Choose the Synonym of 'Huge':",
-          topOption: { text: 'Tiny', isCorrect: false },
-          bottomOption: { text: 'Giant', isCorrect: true }
-        },
-        {
-          question: "Pick the Correct Plural of 'Child':",
-          topOption: { text: 'Children', isCorrect: true },
-          bottomOption: { text: 'Childs', isCorrect: false }
-        }
-      ];
     }
 
     if (act?.speed === 'gentle') {

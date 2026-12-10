@@ -200,24 +200,6 @@ export class SpaceDefenderComponent implements OnInit, OnDestroy {
 
     if (act?.challenges && act.challenges.length > 0) {
       this.challengesData = JSON.parse(JSON.stringify(act.challenges));
-    } else {
-      this.challengesData = [
-        {
-          question: "Shoot the Antonym of 'Cowardly':",
-          targetWord: "Brave",
-          distractors: ["Timid", "Fearful"]
-        },
-        {
-          question: "Shoot the Correct Verb in: 'They ____ soccer':",
-          targetWord: "Play",
-          distractors: ["Plays", "Playing"]
-        },
-        {
-          question: "Shoot the Synonym of 'Fast':",
-          targetWord: "Rapid",
-          distractors: ["Slow", "Lazy"]
-        }
-      ];
     }
 
     this.totalChallenges.set(this.challengesData.length);

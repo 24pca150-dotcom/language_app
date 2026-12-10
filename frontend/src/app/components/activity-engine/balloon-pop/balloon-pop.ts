@@ -183,17 +183,8 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
     const act = this.activity;
     this.targetPrompt.set(act?.question || act?.title || 'Pop the correct target word balloons!');
 
-    if (act?.correctWords && act.correctWords.length > 0) {
-      this.correctBank = [...act.correctWords];
-    } else {
-      this.correctBank = ['Sun', 'Moon', 'Sky', 'Star', 'Cloud', 'Rain', 'Breeze'];
-    }
-
-    if (act?.wrongWords && act.wrongWords.length > 0) {
-      this.wrongBank = [...act.wrongWords];
-    } else {
-      this.wrongBank = ['Car', 'Table', 'Phone', 'Book', 'Shoe', 'Chair'];
-    }
+    this.correctBank = [...(act?.correctWords || [])];
+    this.wrongBank = [...(act?.wrongWords || [])];
 
     if (act?.speed === 'gentle') this.spawnInterval = 1.8;
     else if (act?.speed === 'breezy') this.spawnInterval = 1.1;
@@ -347,7 +338,7 @@ export class BalloonPopComponent implements OnInit, OnDestroy {
 
   private spawnBalloon() {
     const canvas = this.canvasRef.nativeElement;
-    const isCorrect = Math.random() < 0.65;
+    const isCorrect = this.wrongBank.length === 0 || Math.random() < 0.65;
     const text = isCorrect
       ? this.correctBank[Math.floor(Math.random() * this.correctBank.length)]
       : this.wrongBank[Math.floor(Math.random() * this.wrongBank.length)];

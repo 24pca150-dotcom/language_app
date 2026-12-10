@@ -6,9 +6,9 @@ export function renderSpaceDefenderForm(
   if (!data.challenges || !Array.isArray(data.challenges) || data.challenges.length === 0) {
     data.challenges = [
       {
-        question: "Shoot the Antonym of 'Cowardly':",
-        targetWord: "Brave",
-        distractors: ["Timid", "Fearful"]
+        question: '',
+        targetWord: '',
+        distractors: []
       }
     ];
   }
@@ -97,7 +97,7 @@ export function renderSpaceDefenderForm(
         <div style="margin-bottom: 0.75rem;">
           <label style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: block; margin-bottom: 0.25rem;">Question Prompt</label>
           <input type="text" class="ch-prompt-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.45rem 0.65rem; font-size: 0.9rem;"
-                 placeholder="e.g. Shoot the Antonym of 'Cowardly':" value="${ch.question || ''}">
+                 placeholder="Type your question" value="${ch.question || ''}">
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
@@ -105,14 +105,14 @@ export function renderSpaceDefenderForm(
           <div style="background: #ffffff; border: 1px solid #10b981; border-radius: 0.5rem; padding: 0.6rem;">
             <span style="font-size: 0.75rem; font-weight: 700; color: #10b981; display: block; margin-bottom: 0.35rem;">🎯 TARGET WORD (SHOOT THIS)</span>
             <input type="text" class="target-word-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.35rem 0.5rem; font-size: 0.85rem;"
-                   placeholder="e.g. Brave" value="${ch.targetWord || ''}">
+                   placeholder="Correct word" value="${ch.targetWord || ''}">
           </div>
 
           <!-- Distractors (Wrong) -->
           <div style="background: #ffffff; border: 1px solid #ef4444; border-radius: 0.5rem; padding: 0.6rem;">
             <span style="font-size: 0.75rem; font-weight: 700; color: #ef4444; display: block; margin-bottom: 0.35rem;">🚫 DISTRACTORS (AVOID SHOOTING)</span>
             <input type="text" class="distractor-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.35rem 0.5rem; font-size: 0.85rem;"
-                   placeholder="Comma-separated: e.g. Timid, Fearful" value="${ch.distractors.join(', ')}">
+                   placeholder="Wrong words, separated by commas" value="${ch.distractors.join(', ')}">
           </div>
         </div>
       `;

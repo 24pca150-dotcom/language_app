@@ -6,6 +6,7 @@
 import { CrosswordGenerator } from '../services/crossword-generator.service';
 import { ACTIVITY_BLOCK_STYLES } from './activity-block/styles';
 import { environment } from '../../environments/environment';
+import { GAME_FIELDS } from '../components/activity-engine/shared/game-data';
 
 // Import modular sub-forms
 import { renderMCQForm } from './activity-block/forms/mcq';
@@ -99,6 +100,9 @@ export class ActivityBlock {
       minWords: data?.minWords || 1,
       maxWords: data?.maxWords || 1000
     };
+    for (const field of GAME_FIELDS[type] || []) {
+      if (data?.[field] !== undefined) this.data[field] = data[field];
+    }
     this.api = api;
     this.readOnly = readOnly;
     this.inlineEdit = !!inlineEdit;
@@ -550,49 +554,6 @@ export class ActivityBlock {
           { id: 'leaf1', label: '', isPlaceholder: true, parentId: 'branch1' }
         ];
       }
-      if (tempData.type === 'car_racer' && !tempData.rounds) {
-        tempData.rounds = [{
-          question: 'Choose the Past Tense of "Drive":',
-          options: [
-            { text: 'Drove', isCorrect: true },
-            { text: 'Drived', isCorrect: false },
-            { text: 'Driven', isCorrect: false }
-          ]
-        }];
-        tempData.speed = 'normal';
-      }
-      if (tempData.type === 'word_ninja' && !tempData.correctWords) {
-        tempData.question = 'Slice all Adjectives!';
-        tempData.correctWords = ['Brave', 'Gentle', 'Bright', 'Honest', 'Swift', 'Happy'];
-        tempData.wrongWords = ['Run', 'Eat', 'Quickly', 'Table', 'Sleep', 'Loudly'];
-        tempData.speed = 'normal';
-      }
-      if (tempData.type === 'flappy_word' && !tempData.waves) {
-        tempData.waves = [
-          {
-            question: "Fly to the Past Tense of 'Sing':",
-            topOption: { text: 'Sang', isCorrect: true },
-            bottomOption: { text: 'Singed', isCorrect: false }
-          }
-        ];
-        tempData.speed = 'normal';
-      }
-      if (tempData.type === 'space_defender' && !tempData.challenges) {
-        tempData.challenges = [
-          {
-            question: "Shoot the Antonym of 'Cowardly':",
-            targetWord: "Brave",
-            distractors: ["Timid", "Fearful"]
-          }
-        ];
-        tempData.speed = 'normal';
-      }
-      if (tempData.type === 'balloon_pop' && !tempData.correctWords) {
-        tempData.question = 'Pop all Nature Words!';
-        tempData.correctWords = ['Sun', 'Moon', 'Sky', 'Star', 'Cloud', 'Rain'];
-        tempData.wrongWords = ['Car', 'Table', 'Phone', 'Book', 'Shoe'];
-        tempData.speed = 'normal';
-      }
       renderForm();
     });
 
@@ -758,6 +719,10 @@ export class ActivityBlock {
       savedData.minWords = parseInt(this.data.minWords) || 1;
       savedData.maxWords = parseInt(this.data.maxWords) || 1000;
       savedData.modelAnswer = this.data.modelAnswer || '';
+    } else {
+      for (const field of GAME_FIELDS[type] || []) {
+        savedData[field] = this.data[field];
+      }
     }
 
     return savedData;

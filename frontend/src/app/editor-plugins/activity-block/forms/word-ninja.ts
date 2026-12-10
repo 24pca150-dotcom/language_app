@@ -4,14 +4,11 @@ export function renderWordNinjaForm(
   renderExplanationInput: (parent: HTMLDivElement, data: any) => void
 ): void {
   // Ensure data structure
-  if (!data.question) {
-    data.question = 'Slice all Adjectives!';
-  }
   if (!data.correctWords || !Array.isArray(data.correctWords)) {
-    data.correctWords = ['Brave', 'Gentle', 'Bright', 'Honest', 'Swift', 'Happy', 'Clever'];
+    data.correctWords = [];
   }
   if (!data.wrongWords || !Array.isArray(data.wrongWords)) {
-    data.wrongWords = ['Run', 'Eat', 'Quickly', 'Table', 'Sleep', 'Loudly', 'Jump'];
+    data.wrongWords = [];
   }
   if (!data.speed) {
     data.speed = 'normal';
@@ -34,7 +31,7 @@ export function renderWordNinjaForm(
   promptGroup.innerHTML = `
     <label class="activity-editor-label" style="display: block; font-weight: 600; margin-bottom: 0.4rem; color: #334155;">Slice Mission Prompt</label>
     <input type="text" class="ninja-prompt-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.95rem;"
-           placeholder="e.g. Slice all Adjectives! / Slice Synonyms of 'Happy'" value="${data.question || ''}">
+           placeholder="Type your question" value="${data.question || ''}">
   `;
   const promptInput = promptGroup.querySelector('.ninja-prompt-input') as HTMLInputElement;
   promptInput.addEventListener('input', (e: any) => {
@@ -52,7 +49,7 @@ export function renderWordNinjaForm(
       Correct Words to Slice (Comma-separated)
     </label>
     <textarea class="ninja-correct-input" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.9rem;"
-              placeholder="e.g. Brave, Gentle, Bright, Honest, Swift, Happy">${data.correctWords.join(', ')}</textarea>
+              placeholder="Correct words, separated by commas">${data.correctWords.join(', ')}</textarea>
   `;
   const correctInput = correctGroup.querySelector('.ninja-correct-input') as HTMLTextAreaElement;
   correctInput.addEventListener('input', (e: any) => {
@@ -70,7 +67,7 @@ export function renderWordNinjaForm(
       Wrong Words / Distractors to Avoid (Comma-separated)
     </label>
     <textarea class="ninja-wrong-input" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.9rem;"
-              placeholder="e.g. Run, Eat, Quickly, Table, Sleep, Loudly">${data.wrongWords.join(', ')}</textarea>
+              placeholder="Wrong words, separated by commas">${data.wrongWords.join(', ')}</textarea>
   `;
   const wrongInput = wrongGroup.querySelector('.ninja-wrong-input') as HTMLTextAreaElement;
   wrongInput.addEventListener('input', (e: any) => {

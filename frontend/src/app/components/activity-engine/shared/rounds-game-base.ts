@@ -122,7 +122,6 @@ export abstract class RoundsGameBase implements OnInit, OnDestroy {
   }
 
   // ---------- hooks for the concrete games ----------
-  protected abstract defaultRounds(): GameRound[];
   protected abstract setupRound(round: GameRound): void;
   protected abstract updateGame(dt: number): void;
   protected abstract drawGame(ctx: CanvasRenderingContext2D): void;
@@ -184,7 +183,7 @@ export abstract class RoundsGameBase implements OnInit, OnDestroy {
       if (!found) r.options[0].isCorrect = true;
     });
 
-    this.rounds = rounds.length ? rounds : this.defaultRounds();
+    this.rounds = rounds;
     this.totalRounds.set(this.rounds.length);
 
     const speed = (act?.speed || 'normal').toString();

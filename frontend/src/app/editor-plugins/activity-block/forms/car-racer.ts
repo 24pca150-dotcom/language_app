@@ -7,11 +7,11 @@ export function renderCarRacerForm(
   if (!data.rounds || !Array.isArray(data.rounds) || data.rounds.length === 0) {
     data.rounds = [
       {
-        question: 'Choose the Past Tense of "Drive":',
+        question: '',
         options: [
-          { text: 'Drove', isCorrect: true },
-          { text: 'Drived', isCorrect: false },
-          { text: 'Driven', isCorrect: false }
+          { text: '', isCorrect: true },
+          { text: '', isCorrect: false },
+          { text: '', isCorrect: false }
         ]
       }
     ];
@@ -106,7 +106,7 @@ export function renderCarRacerForm(
         <div style="margin-bottom: 0.75rem;">
           <label style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: block; margin-bottom: 0.25rem;">Question / Prompt</label>
           <input type="text" class="wave-question-input" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.45rem 0.65rem; font-size: 0.9rem;"
-                 placeholder="e.g. Find the antonym of 'Bitter':" value="${round.question || ''}">
+                 placeholder="Type your question" value="${round.question || ''}">
         </div>
 
         <label style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: block; margin-bottom: 0.35rem;">

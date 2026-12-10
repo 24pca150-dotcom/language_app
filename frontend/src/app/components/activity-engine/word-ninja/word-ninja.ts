@@ -290,17 +290,8 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
     const act = this.activity;
     this.targetPrompt.set(act?.question || act?.title || 'Slice the correct target words!');
 
-    if (act?.correctWords && act.correctWords.length > 0) {
-      this.correctBank = [...act.correctWords];
-    } else {
-      this.correctBank = ['Brave', 'Gentle', 'Bright', 'Honest', 'Swift', 'Happy', 'Clever'];
-    }
-
-    if (act?.wrongWords && act.wrongWords.length > 0) {
-      this.wrongBank = [...act.wrongWords];
-    } else {
-      this.wrongBank = ['Run', 'Eat', 'Quickly', 'Table', 'Sleep', 'Loudly', 'Jump'];
-    }
+    this.correctBank = [...(act?.correctWords || [])];
+    this.wrongBank = [...(act?.wrongWords || [])];
 
     if (act?.speed === 'fast') this.spawnInterval = 1.3;
     else if (act?.speed === 'ninja') this.spawnInterval = 0.95;
@@ -658,7 +649,7 @@ export class WordNinjaComponent implements OnInit, OnDestroy {
     const count = Math.random() < 0.6 ? 2 : 3;
 
     for (let i = 0; i < count; i++) {
-      const isCorrect = Math.random() < 0.65 || (this.correctBank.length > 0 && Math.random() < 0.45);
+      const isCorrect = this.wrongBank.length === 0 || Math.random() < 0.65 || (this.correctBank.length > 0 && Math.random() < 0.45);
       const text = isCorrect
         ? this.correctBank[Math.floor(Math.random() * this.correctBank.length)]
         : this.wrongBank[Math.floor(Math.random() * this.wrongBank.length)];

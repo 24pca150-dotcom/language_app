@@ -22,6 +22,7 @@ import { BalloonPopComponent, BalloonPopData } from '../balloon-pop/balloon-pop'
 import { FishCatcherComponent } from '../fish-catcher/fish-catcher';
 import { FrogJumpComponent } from '../frog-jump/frog-jump';
 import { WhackWordComponent } from '../whack-word/whack-word';
+import { cleanGameData, GAME_FIELDS, isEmptyGame } from '../shared/game-data';
 import { alignmentClass } from '../../../editor-plugins/format-tools';
 
 
@@ -68,6 +69,9 @@ export interface NormalizedActivity {
   minWords?: number;
   maxWords?: number;
   mode?: 'essay' | 'image_fill';
+
+  /** A game nobody has added questions to yet */
+  emptyGame?: boolean;
 
   // Car Racer properties
   rounds?: any[];
@@ -255,6 +259,9 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
 
     // 2. Extract explanation & options
     const additional = raw.additional_data || {};
+    if (GAME_FIELDS[type]) {
+      raw = cleanGameData({ ...additional, ...raw });
+    }
     const explanation = this.convertEditorJsToHtml(raw.explanation || additional.explanation || '');
 
     const normalized: NormalizedActivity = {
@@ -390,6 +397,7 @@ export class ActivityRenderer implements OnChanges, OnDestroy {
       normalized.options = raw.options || additional.options || [];
     }
 
+    normalized.emptyGame = isEmptyGame(type, normalized);
     this.normalizedActivity.set(normalized);
   }
 

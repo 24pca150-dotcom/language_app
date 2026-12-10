@@ -272,37 +272,6 @@ export class CarRacerComponent implements OnInit, OnDestroy {
         options: opts,
         explanation: act.explanation
       }];
-    } else {
-      // Default demo round matching language learning
-      this.roundsData = [
-        {
-          question: "Find the Past Tense of 'Drive':",
-          options: [
-            { text: "Drove", isCorrect: true },
-            { text: "Drived", isCorrect: false },
-            { text: "Driven", isCorrect: false }
-          ],
-          explanation: "'Drove' is the correct simple past tense of 'Drive'."
-        },
-        {
-          question: "Choose the Antonym of 'Dangerous':",
-          options: [
-            { text: "Risky", isCorrect: false },
-            { text: "Safe", isCorrect: true },
-            { text: "Violent", isCorrect: false }
-          ],
-          explanation: "'Safe' is the opposite of 'Dangerous'."
-        },
-        {
-          question: "Identify the Adjective in: 'Fast sports car':",
-          options: [
-            { text: "Car", isCorrect: false },
-            { text: "Sports", isCorrect: false },
-            { text: "Fast", isCorrect: true }
-          ],
-          explanation: "'Fast' is an adjective describing the car."
-        }
-      ];
     }
 
     // Set speed

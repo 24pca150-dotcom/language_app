@@ -63,43 +63,6 @@ export class FishCatcherComponent extends RoundsGameBase {
   private hookY = this.HOOK_TOP;
   private caughtFish: Fish | null = null;
 
-  protected defaultRounds(): GameRound[] {
-    return [
-      {
-        question: "Catch the Past Tense of 'Swim':",
-        options: [
-          { text: 'Swam', isCorrect: true },
-          { text: 'Swimmed', isCorrect: false },
-          { text: 'Swimming', isCorrect: false }
-        ]
-      },
-      {
-        question: "Catch the Synonym of 'Happy':",
-        options: [
-          { text: 'Angry', isCorrect: false },
-          { text: 'Joyful', isCorrect: true },
-          { text: 'Sleepy', isCorrect: false }
-        ]
-      },
-      {
-        question: "Catch the Plural of 'Mouse':",
-        options: [
-          { text: 'Mouses', isCorrect: false },
-          { text: 'Mice', isCorrect: true }
-        ]
-      },
-      {
-        question: 'Which word is a Noun?',
-        options: [
-          { text: 'Ocean', isCorrect: true },
-          { text: 'Swim', isCorrect: false },
-          { text: 'Blue', isCorrect: false },
-          { text: 'Quickly', isCorrect: false }
-        ]
-      }
-    ];
-  }
-
   protected setupRound(round: GameRound): void {
     this.hook = 'idle';
     this.hookY = this.HOOK_TOP;

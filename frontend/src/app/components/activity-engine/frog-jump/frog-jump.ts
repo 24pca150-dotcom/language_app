@@ -57,43 +57,6 @@ export class FrogJumpComponent extends RoundsGameBase {
   private roundTime = 12;
   private timeLeft = 12;
 
-  protected defaultRounds(): GameRound[] {
-    return [
-      {
-        question: "Jump to the Opposite of 'Hot':",
-        options: [
-          { text: 'Warm', isCorrect: false },
-          { text: 'Cold', isCorrect: true },
-          { text: 'Sunny', isCorrect: false }
-        ]
-      },
-      {
-        question: 'Which word is a Verb?',
-        options: [
-          { text: 'Jump', isCorrect: true },
-          { text: 'Green', isCorrect: false },
-          { text: 'Pond', isCorrect: false },
-          { text: 'Softly', isCorrect: false }
-        ]
-      },
-      {
-        question: "Past Tense of 'Eat':",
-        options: [
-          { text: 'Eated', isCorrect: false },
-          { text: 'Ate', isCorrect: true }
-        ]
-      },
-      {
-        question: 'Choose the correct spelling:',
-        options: [
-          { text: 'Beautiful', isCorrect: true },
-          { text: 'Beutiful', isCorrect: false },
-          { text: 'Beautifull', isCorrect: false }
-        ]
-      }
-    ];
-  }
-
   protected setupRound(round: GameRound): void {
     const opts = this.shuffle(round.options);
     const n = opts.length;

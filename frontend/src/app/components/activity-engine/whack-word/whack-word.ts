@@ -55,43 +55,6 @@ export class WhackWordComponent extends RoundsGameBase {
   private sinceCorrect = 0;
   private hammer: { x: number; y: number; t: number } | null = null;
 
-  protected defaultRounds(): GameRound[] {
-    return [
-      {
-        question: 'Whack the Adjective!',
-        options: [
-          { text: 'Happy', isCorrect: true },
-          { text: 'Run', isCorrect: false },
-          { text: 'Table', isCorrect: false }
-        ]
-      },
-      {
-        question: "Whack the Past Tense of 'Go':",
-        options: [
-          { text: 'Goed', isCorrect: false },
-          { text: 'Went', isCorrect: true },
-          { text: 'Gone', isCorrect: false },
-          { text: 'Going', isCorrect: false }
-        ]
-      },
-      {
-        question: "Whack the Opposite of 'Big':",
-        options: [
-          { text: 'Small', isCorrect: true },
-          { text: 'Large', isCorrect: false },
-          { text: 'Huge', isCorrect: false }
-        ]
-      },
-      {
-        question: 'Whack the correct spelling:',
-        options: [
-          { text: 'Friend', isCorrect: true },
-          { text: 'Freind', isCorrect: false }
-        ]
-      }
-    ];
-  }
-
   protected setupRound(round: GameRound): void {
     this.options = round.options;
     this.moles = this.HOLES.map(h => ({

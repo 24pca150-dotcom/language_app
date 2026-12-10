@@ -1,4 +1,5 @@
 import { Component, signal, computed, inject, ViewChild, ElementRef, effect, untracked } from '@angular/core';
+import { isEmptyGame } from '../activity-engine/shared/game-data';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -821,6 +822,11 @@ export class ActivityBuilder {
       } else {
         data_json = this.engineData;
       }
+    }
+
+    if (isEmptyGame(type, data_json)) {
+      this.notificationService.show('error', 'Please add at least one question with its answers to this game');
+      return;
     }
 
     this.isSaving.set(true);

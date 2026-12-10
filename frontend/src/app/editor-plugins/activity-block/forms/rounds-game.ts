@@ -13,7 +13,6 @@ export interface RoundsGameFormConfig {
   color: string;        // banner accent
   roundLabel: string;   // "Catch", "Pad", "Round"
   optionLabel: string;  // "Fish", "Lily Pad", "Mole"
-  sample: { question: string; options: { text: string; isCorrect: boolean }[] };
 }
 
 export const ROUNDS_GAME_FORMS: Record<string, RoundsGameFormConfig> = {
@@ -24,15 +23,7 @@ export const ROUNDS_GAME_FORMS: Record<string, RoundsGameFormConfig> = {
     description: 'Fish swim across the sea carrying answer words. The player moves the boat and casts the hook to catch the fish with the correct answer.',
     color: '#0891b2',
     roundLabel: 'Catch',
-    optionLabel: 'Fish',
-    sample: {
-      question: "Catch the Past Tense of 'Swim':",
-      options: [
-        { text: 'Swam', isCorrect: true },
-        { text: 'Swimmed', isCorrect: false },
-        { text: 'Swimming', isCorrect: false }
-      ]
-    }
+    optionLabel: 'Fish'
   },
   frog_jump: {
     key: 'frog',
@@ -41,15 +32,7 @@ export const ROUNDS_GAME_FORMS: Record<string, RoundsGameFormConfig> = {
     description: 'Lily pads float on the river, each with an answer. The player jumps the frog onto the correct pad before the timer ends — wrong pads sink.',
     color: '#16a34a',
     roundLabel: 'Pad Jump',
-    optionLabel: 'Lily Pad',
-    sample: {
-      question: "Jump to the Opposite of 'Hot':",
-      options: [
-        { text: 'Cold', isCorrect: true },
-        { text: 'Warm', isCorrect: false },
-        { text: 'Sunny', isCorrect: false }
-      ]
-    }
+    optionLabel: 'Lily Pad'
   },
   whack_word: {
     key: 'whack',
@@ -58,26 +41,25 @@ export const ROUNDS_GAME_FORMS: Record<string, RoundsGameFormConfig> = {
     description: 'Moles pop out of holes holding answer signs. The player whacks the mole with the correct answer and avoids the wrong ones.',
     color: '#d97706',
     roundLabel: 'Round',
-    optionLabel: 'Mole',
-    sample: {
-      question: 'Whack the Adjective!',
-      options: [
-        { text: 'Happy', isCorrect: true },
-        { text: 'Run', isCorrect: false },
-        { text: 'Table', isCorrect: false }
-      ]
-    }
+    optionLabel: 'Mole'
   }
 };
 
 export const ROUNDS_GAME_TYPES = Object.keys(ROUNDS_GAME_FORMS);
 
-/** Fills in default rounds/speed for a rounds game if missing. */
+/** Fills in a blank round and the speed for a rounds game if missing. */
 export function ensureRoundsGameData(type: string, data: any): void {
   const cfg = ROUNDS_GAME_FORMS[type];
   if (!cfg) return;
   if (!Array.isArray(data.rounds) || data.rounds.length === 0) {
-    data.rounds = [JSON.parse(JSON.stringify(cfg.sample))];
+    data.rounds = [{
+      question: '',
+      options: [
+        { text: '', isCorrect: true },
+        { text: '', isCorrect: false },
+        { text: '', isCorrect: false }
+      ]
+    }];
   }
   if (!['gentle', 'normal', 'fast'].includes(data.speed)) {
     data.speed = 'normal';
@@ -188,7 +170,7 @@ export function renderRoundsGameForm(
         </div>
         <div style="margin-bottom: 0.75rem;">
           <label style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: block; margin-bottom: 0.25rem;">Question / Clue</label>
-          <input type="text" class="round-question-input" style="${inputStyle}" placeholder="e.g. ${esc(cfg.sample.question)}" value="${esc(round.question)}">
+          <input type="text" class="round-question-input" style="${inputStyle}" placeholder="Type your question" value="${esc(round.question)}">
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">${optionsHtml}</div>
         ${round.options.length < 4 ? `

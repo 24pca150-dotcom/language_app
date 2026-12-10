@@ -8,6 +8,7 @@ import { switchMap, map, catchError } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { ActivityRenderer } from '../activity-engine/activity-renderer/activity-renderer';
+import { isEmptyGame } from '../activity-engine/shared/game-data';
 import { AudioService } from '../../services/audio.service';
 import { AuthService } from '../../services/auth';
 
@@ -482,6 +483,8 @@ export class UserActivity implements OnInit, OnDestroy {
 
             // Still a reference here means the activity no longer exists
             if (actType === 'activity_reference') return;
+            // Nor is there anything to play in a game without questions
+            if (isEmptyGame(actType.replace(/-/g, '_'), block.data)) return;
 
             // The same activity linked twice in a chapter is one game
             const activityId: number | undefined = block.data.activityReferenceId;
