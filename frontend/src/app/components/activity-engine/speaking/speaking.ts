@@ -1,10 +1,6 @@
 import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-<<<<<<< HEAD
 import { AudioService } from '../../../services/audio.service';
-=======
-import { applyIndianVoice } from '../../../services/audio.service';
->>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
 
 export interface SpeakingData {
   id?: number;
@@ -102,16 +98,6 @@ export class SpeakingComponent implements OnDestroy, OnChanges {
   playSample(): void {
     if (!this.activity?.targetText) return;
 
-<<<<<<< HEAD
-=======
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(this.activity.targetText);
-    applyIndianVoice(utter, 'en-IN');
-
-    utter.onend = () => this.isPlaying.set(false);
-    utter.onerror = () => this.isPlaying.set(false);
-
->>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
     this.isPlaying.set(true);
     this.audioService.speak(this.activity.targetText, {
       lang: 'en-US',

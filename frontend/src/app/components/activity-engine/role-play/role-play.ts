@@ -1,11 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, SimpleChanges, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-<<<<<<< HEAD
 import { inject } from '@angular/core';
 import { AudioService } from '../../../services/audio.service';
-=======
-import { applyIndianVoice } from '../../../services/audio.service';
->>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
 
 export interface DialogueLine {
   role: 'system' | 'student';
@@ -126,20 +122,11 @@ export class RolePlayComponent implements OnInit, OnDestroy, OnChanges {
   private audioService = inject(AudioService);
 
   speakSystemLine(text: string, callback: () => void): void {
-<<<<<<< HEAD
     this.audioService.speak(text, {
       lang: 'en-US',
       onEnd: () => callback(),
       onError: () => callback() // keep the dialogue going even if speech fails
     });
-=======
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    applyIndianVoice(utter, 'en-IN');
-    utter.onend = () => callback();
-    utter.onerror = () => callback(); // fallback in case of synthesis error
-    window.speechSynthesis.speak(utter);
->>>>>>> 2a367c4fdbbd685291a8d6dbd183ba8a0b030689
   }
 
   toggleRecording(): void {
