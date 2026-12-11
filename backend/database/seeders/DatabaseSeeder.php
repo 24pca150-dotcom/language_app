@@ -129,8 +129,8 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Children', 'description' => 'Children Track', 'is_active' => true]
         );
 
-        // $this->call(WritingSkillSeeder::class);
-        // $this->call(ListeningSkillSeeder::class); // seeder removed: content is entered through the admin panel
+        $this->call(ContentSnapshotSeeder::class);
+        $this->call(GamesSeeder::class); // seeder removed: content is entered through the admin panel
         // $this->call(ReadingSkillSeeder::class);
         // $this->call(SpeakingSkillSeeder::class);
         // $this->call(AllActivitiesSeeder::class);
